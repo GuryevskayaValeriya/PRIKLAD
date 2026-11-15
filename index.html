@@ -4198,27 +4198,133 @@
                     <span class="badge">Low-Rank Compression</span>
                 </div>
                 <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
-                    Исследуйте теорему Эккарта-Юнга на матрице $16 \times 16$. Выберите целевой ранг $k \in [1..16]$ и тип структуры: наблюдайте сжатую матрицу $A_k$, карту остатков $|A - A_k|$ и спектральную долю сохранённой энергии:
+                    Исследуйте теорему Эккарта-Юнга на аналитической матрице весов $16 \times 16$ или на реальном фото. Выберите режим стенда, меняйте ранг $k$ и наблюдайте сжатое приближение $A_k$, карту остатков $|A - A_k|$ и выигрыш в памяти:
                 </p>
-                <div class="controls-grid">
-                    <div class="control-group">
-                        <label>Целевой ранг $k$: <span id="val-eckart-k">2</span> (из 16)</label>
-                        <input type="range" id="slider-eckart-k" min="1" max="16" value="2" step="1">
-                    </div>
-                    <div class="control-group">
-                        <label>Паттерн матрицы $A$:</label>
-                        <select id="select-eckart-pattern">
-                            <option value="smooth_cross">Гладкий градиент + крест (быстрый спад спектра)</option>
-                            <option value="checkerboard">Шахматная доска (средний спад)</option>
-                            <option value="noisy_matrix">Зашумлённая матрица (медленный спад спектра)</option>
-                        </select>
+                <div class="controls-grid" style="align-items:center; margin-bottom: 0.8rem;">
+                    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+                        <span style="font-size:0.88rem; font-weight:600; color:var(--text-primary);">Режим стенда:</span>
+                        <button class="btn btn-secondary" id="btn-eckart-mode-matrix">Матрица весов 16×16</button>
+                        <button class="btn btn-primary" id="btn-eckart-mode-image">Сжатие реального изображения (SVD)</button>
                     </div>
                 </div>
-                <div class="grid-2" style="margin-top:1rem;">
-                    <div id="plot-eckart-matrix" class="plot-container"></div>
-                    <div id="plot-eckart-spectrum" class="plot-container"></div>
+
+                <!-- РЕЖИМ 1: Матрица весов 16x16 (по умолчанию скрыта, открывается по кнопке) -->
+                <div id="eckart-matrix-container-view" style="display:none;">
+                    <div class="controls-grid">
+                        <div class="control-group">
+                            <label>Целевой ранг $k$: <span id="val-eckart-k">2</span> (из 16)</label>
+                            <input type="range" id="slider-eckart-k" min="1" max="16" value="2" step="1">
+                        </div>
+                        <div class="control-group">
+                            <label>Паттерн матрицы $A$:</label>
+                            <select id="select-eckart-pattern">
+                                <option value="smooth_cross">Гладкий градиент + крест (быстрый спад спектра)</option>
+                                <option value="checkerboard">Шахматная доска (средний спад)</option>
+                                <option value="noisy_matrix">Зашумлённая матрица (медленный спад спектра)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-2" style="margin-top:1rem;">
+                        <div id="plot-eckart-matrix" class="plot-container"></div>
+                        <div id="plot-eckart-spectrum" class="plot-container"></div>
+                    </div>
+                    <div id="eckart-energy-stats" class="callout callout-theory" style="margin-top:1rem;"></div>
                 </div>
-                <div id="eckart-energy-stats" class="callout callout-theory" style="margin-top:1rem;"></div>
+
+                <!-- РЕЖИМ 2: Сжатие реального изображения через SVD -->
+                <div id="eckart-image-container-view">
+                    <!-- Панель загрузки и пресетов -->
+                    <div class="image-upload-panel" id="image-upload-dropzone">
+                        <div style="display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center; justify-content:space-between;">
+                            <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+                                <span style="font-weight:600; font-size:0.86rem; color:var(--text-main);">Готовые пресеты:</span>
+                                <button class="btn btn-secondary btn-sm active" id="btn-img-preset-portrait">Портрет (Эйнштейн)</button>
+                                <button class="btn btn-secondary btn-sm" id="btn-img-preset-cat">Кот</button>
+                                <button class="btn btn-secondary btn-sm" id="btn-img-preset-geo">Геометрия</button>
+                            </div>
+                            <div>
+                                <label for="input-svd-image-file" class="btn btn-primary btn-sm" style="cursor:pointer; display:inline-flex; align-items:center; gap:0.4rem; margin:0;">
+                                    <span>Загрузить своё фото</span>
+                                </label>
+                                <input type="file" id="input-svd-image-file" accept="image/*" style="display:none;">
+                            </div>
+                        </div>
+                        <div id="image-drop-hint" style="font-size:0.8rem; color:var(--text-muted); margin-top:0.5rem;">
+                            Поддерживаются JPG, PNG, WebP. Вы также можете перетащить изображение прямо в эту область.
+                        </div>
+                    </div>
+
+                    <!-- Управление рангом k -->
+                    <div class="controls-grid" style="margin-top:1.2rem; align-items:center;">
+                        <div class="control-group" style="flex:1;">
+                            <label style="display:flex; justify-content:space-between; align-items:center; font-weight:600; flex-wrap:wrap; gap:0.4rem;">
+                                <span>Целевой ранг $k$: <span id="val-img-rank" style="color:var(--primary); font-size:1.1rem;">10</span> (из <span id="val-img-max-rank">72</span>)</span>
+                                <span id="val-img-compression-badge" class="badge" style="background:var(--primary-light); color:var(--primary-hover); font-weight:700;">Объём данных: 27.8% от оригинала</span>
+                            </label>
+                            <input type="range" id="slider-img-rank" min="1" max="72" value="10" step="1" style="width:100%; margin-top:0.35rem;">
+                        </div>
+                    </div>
+
+                    <!-- Быстрые кнопки выбора ранга -->
+                    <div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-top:0.6rem; align-items:center;">
+                        <span style="font-size:0.8rem; font-weight:600; color:var(--text-muted); margin-right:0.3rem;">Быстрый ранг:</span>
+                        <button class="btn btn-secondary btn-xs" id="btn-quick-rank-1">k = 1</button>
+                        <button class="btn btn-secondary btn-xs" id="btn-quick-rank-3">k = 3</button>
+                        <button class="btn btn-secondary btn-xs" id="btn-quick-rank-8">k = 8</button>
+                        <button class="btn btn-secondary btn-xs" id="btn-quick-rank-15">k = 15</button>
+                        <button class="btn btn-secondary btn-xs" id="btn-quick-rank-25">k = 25</button>
+                        <button class="btn btn-secondary btn-xs" id="btn-quick-rank-40">k = 40</button>
+                        <button class="btn btn-secondary btn-xs" id="btn-img-rank-max">k = Max (100%)</button>
+                    </div>
+
+                    <!-- Сетка из трёх холстов изображений -->
+                    <div class="grid-3 image-compare-grid" style="margin-top:1.2rem; gap:1rem;">
+                        <!-- Холст 1: Оригинал -->
+                        <div class="img-preview-card">
+                            <div class="img-preview-title">
+                                1. Исходное фото $A$
+                            </div>
+                            <div class="img-canvas-box">
+                                <canvas id="canvas-img-original" width="72" height="72"></canvas>
+                            </div>
+                            <div class="img-preview-meta">
+                                Ранг $r =$ <span id="val-orig-rank">72</span> &bull; $100\%$ памяти
+                            </div>
+                        </div>
+
+                        <!-- Холст 2: Сжатое по Эккарту-Юнгу -->
+                        <div class="img-preview-card img-preview-highlight">
+                            <div class="img-preview-title" style="color:var(--primary-hover);">
+                                2. Сжатое $A_k = U_k \Sigma_k V_k^T$
+                            </div>
+                            <div class="img-canvas-box">
+                                <canvas id="canvas-img-reconstructed" width="72" height="72"></canvas>
+                            </div>
+                            <div class="img-preview-meta" style="color:var(--primary); font-weight:600;">
+                                Ранг $k =$ <span id="val-rec-k-sub">10</span> &bull; Сохранено <span id="val-rec-energy-sub">95.4%</span>
+                            </div>
+                        </div>
+
+                        <!-- Холст 3: Карта остатков / ошибки -->
+                        <div class="img-preview-card">
+                            <div class="img-preview-title" style="color:var(--danger);">
+                                3. Карта невязки $|A - A_k|$
+                            </div>
+                            <div class="img-canvas-box">
+                                <canvas id="canvas-img-residual" width="72" height="72"></canvas>
+                            </div>
+                            <div class="img-preview-meta" style="color:var(--text-muted);">
+                                Отброшенная энергия: &asymp; <span id="val-res-energy-sub">4.6%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- График спектра Plotly -->
+                    <div id="plot-img-spectrum" class="plot-container" style="margin-top:1.2rem; min-height:300px; height:320px; background:#ffffff;"></div>
+
+                    <!-- Живые математические метрики сжатия -->
+                    <div id="image-compression-stats" class="callout callout-theory" style="margin-top:1rem;"></div>
+                </div>
             </div>
         </section>
 
@@ -4392,6 +4498,54 @@
                 <b>Главная опасность:</b> вектор формы <code>(100,)</code> и столбец формы <code>(100, 1)</code> при сложении не вызывают ошибки, а дают матрицу <code>(100, 100)</code> внешнего сложения! Код работает, но вычисляет не то, что задумано. Практическое правило: после любой операции с тензорами разной формы явно проверять <code>.shape</code> результата.
             </div>
 
+            <div class="callout callout-example">
+                <div class="callout-title">Пример 1: Пошаговый расчёт Broadcasting на числах и ловушка размерностей</div>
+                Рассмотрим практическую задачу центрирования матрицы признаков $X \in \mathbb{R}^{3 \times 2}$ (3 объекта, 2 признака: рост в см и вес в кг) вычитанием вектора средних $\mu \in \mathbb{R}^2$:
+                $$X = \begin{pmatrix} 170 & 65 \\ 180 & 80 \\ 190 & 95 \end{pmatrix}, \qquad \mu = \begin{pmatrix} 180 & 80 \end{pmatrix}$$
+
+                <b>1. Сопоставление размерностей справа налево:</b>
+                <table class="data-table" style="margin-top:0.5rem; margin-bottom:0.8rem; font-size:0.88rem;">
+                    <thead>
+                        <tr>
+                            <th>Тензор</th>
+                            <th>Ось 0 (объекты)</th>
+                            <th>Ось 1 (признаки)</th>
+                            <th>Механизм выравнивания</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>$X$ <code>(3, 2)</code></td>
+                            <td>$3$</td>
+                            <td>$2$</td>
+                            <td>Исходная матрица данных</td>
+                        </tr>
+                        <tr>
+                            <td>$\mu$ <code>(2,)</code> &rarr; <code>(1, 2)</code></td>
+                            <td>$1$ (дополнено слева)</td>
+                            <td>$2$ (совпадает)</td>
+                            <td>Ось 0 размера 1 виртуально тиражируется на 3 строки</td>
+                        </tr>
+                        <tr style="font-weight:700; background:var(--primary-light);">
+                            <td>Результат $X - \mu$</td>
+                            <td>$3 = \max(3, 1)$</td>
+                            <td>$2 = \max(2, 2)$</td>
+                            <td>Форма <code>(3, 2)</code> полностью совместима!</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <b>2. Результат вычитания:</b>
+                $$X - \mu = \begin{pmatrix} 170 - 180 & 65 - 80 \\ 180 - 180 & 80 - 80 \\ 190 - 180 & 95 - 80 \end{pmatrix} = \begin{pmatrix} -10 & -15 \\ 0 & 0 \\ 10 & 15 \end{pmatrix}$$
+
+                <div style="margin-top:0.6rem; padding:0.6rem 0.8rem; background:#fff8f4; border-left:3px solid var(--danger); border-radius:4px; font-size:0.87rem;">
+                    <b>Внимание: Классический тихий баг (Silent Outer Product Bug):</b><br>
+                    Если случайно сложить вектор $a$ формы <code>(100,)</code> со столбцом $b$ формы <code>(100, 1)</code>:
+                    форма <code>(1, 100) + (100, 1)</code> вернёт матрицу <code>(100, 100)</code> внешнего сложения! В коде не возникнет ошибки, но вместо $N$ чисел будет выделено $N^2$ памяти ($O(N^2)$ аллокация).
+                </div>
+            </div>
+
+
             <div class="callout callout-theory">
                 <div class="callout-title">Соглашение о суммировании Эйнштейна (Einsum)</div>
                 Многие операции (матричное умножение, транспонирование, след, батч-умножение) являются частными случаями одной операции: суммирования произведения элементов по повторяющимся индексам.
@@ -4405,6 +4559,36 @@
                 </div>
             </div>
 
+            <div class="callout callout-ml">
+                <div class="callout-title">Пример 2: Einsum в трансформерах (Multi-Head Attention) и сравнение с matmul</div>
+                В архитектуре Transformer (GPT-4, LLaMA) на этапе Self-Attention вычисляются матричные произведения тензоров запросов $Q$ и ключей $K$.
+                <br><br>
+                <b>Контекст задачи:</b>
+                Пусть батч текстов обработан $H$ головами внимания. Тензоры имеют форму:
+                $$Q \in \mathbb{R}^{B \times H \times S \times D}, \qquad K \in \mathbb{R}^{B \times H \times S \times D}$$
+                где $B$ — батч, $H$ — число голов, $S$ — длина последовательности токенов, $D$ — размерность головы.
+                <br><br>
+                Нужно вычислить матрицу попарного внимания токенов: $\text{Attention}(i, j) = \sum_{d=1}^D Q_{b, h, i, d} K_{b, h, j, d}$.
+
+                <div class="grid-2" style="gap:1rem; margin-top:0.7rem; font-size:0.88rem;">
+                    <div style="background:var(--surface); padding:0.75rem; border-radius:6px; border:1px solid var(--border);">
+                        <b>Способ 1: Стандартный PyTorch Matmul</b>
+                        <pre style="margin-top:0.4rem; font-size:0.82rem; background:#221915; color:#f5f1eb; padding:0.5rem; border-radius:4px; overflow-x:auto;"><code># Требуется явное транспонирование последних осей:
+K_t = K.transpose(-2, -1)     # (B, H, D, S)
+scores = torch.matmul(Q, K_t) # (B, H, S, S)</code></pre>
+                        <span style="color:var(--text-muted); font-size:0.82rem;">Недостаток: нужно отслеживать отрицательные индексы осей при изменении ранга тензора.</span>
+                    </div>
+                    <div style="background:var(--surface); padding:0.75rem; border-radius:6px; border:1px solid var(--border);">
+                        <b>Способ 2: Декларативный Einsum</b>
+                        <pre style="margin-top:0.4rem; font-size:0.82rem; background:#221915; color:#f5f1eb; padding:0.5rem; border-radius:4px; overflow-x:auto;"><code># Индекс d повторяется на входе и отсутствует на выходе -> сумма!
+scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
+# Результат: форма (B, H, S, S)</code></pre>
+                        <span style="color:var(--primary); font-weight:600; font-size:0.82rem;">Преимущество: читаемость и надёжность — порядок осей $i$ и $j$ задан прямо в формуле.</span>
+                    </div>
+                </div>
+            </div>
+
+
             <!-- Интерактивный валидатор Broadcasting -->
             <div class="interactive-card" style="margin-top:1.5rem;">
                 <div class="card-title-row">
@@ -4414,6 +4598,13 @@
                 <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
                     Введите формы двух тензоров через запятую (например, <code>16, 3, 64, 64</code> и <code>3, 1, 1</code>), чтобы проверить их совместимость по правилам broadcast:
                 </p>
+                <div style="margin-bottom:0.8rem; display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+                    <span style="font-size:0.85rem; font-weight:600; color:var(--text-muted);">Быстрые пресеты:</span>
+                    <button class="btn btn-secondary btn-xs" id="btn-bc-preset-conv">ConvNet батч (16,3,64,64 + 3,1,1)</button>
+                    <button class="btn btn-secondary btn-xs" id="btn-bc-preset-linear">Linear Bias (32,512 + 512)</button>
+                    <button class="btn btn-secondary btn-xs" id="btn-bc-preset-bug">Ловушка бага (100 + 100,1)</button>
+                    <button class="btn btn-secondary btn-xs" id="btn-bc-preset-err">Ошибка несовместимости (8,64,32,32 + 64,16)</button>
+                </div>
                 <div class="controls-grid">
                     <div class="control-group">
                         <label>Форма тензора A:</label>
@@ -4424,7 +4615,7 @@
                         <input type="text" id="input-broadcast-b" value="3, 1, 1" placeholder="например 128">
                     </div>
                 </div>
-                <button class="btn btn-primary" id="btn-check-broadcast" style="margin-top:0.8rem;">⚡ Проверить совместимость Broadcasting</button>
+                <button class="btn btn-primary" id="btn-check-broadcast" style="margin-top:0.8rem;">Проверить совместимость Broadcasting</button>
                 <div id="broadcast-result-box" class="callout callout-theory" style="margin-top:1rem;"></div>
             </div>
         </section>
@@ -4456,6 +4647,106 @@
                 <br><br>
                 Формально применение линейного слоя к батчу — это батч-операция вида <code>einsum('nd, dk -> nk', X, W)</code>, требующая строгого контроля за тем, какая ось что означает.
             </div>
+        
+            <div class="callout callout-example">
+                <div class="callout-title">Пример 1: Полный численный расчёт сжатия слоя Linear(4096, 4096) по SVD</div>
+                Рассмотрим проекционный слой $W$ блока внимания в языковой модели (скрытая размерность $d_{\text{model}} = 4096$).
+                <br><br>
+                <b>1. Параметры и память исходного полносвязного слоя:</b>
+                <ul style="margin:0.2rem 0 0.6rem 1.2rem;">
+                    <li>Форма матрицы весов: $W \in \mathbb{R}^{4096 \times 4096}$.</li>
+                    <li>Количество скаляров: $4096 \times 4096 = 16\,777\,216$ параметров ($\approx 16.78\text{M}$).</li>
+                    <li>Объём в памяти (FP32, 4 байта на число): $16\,777\,216 \times 4 = \mathbf{67.11\,\text{MB}}$ (в FP16 / BF16: $33.55\,\text{MB}$).</li>
+                    <li>Вычислительная сложность $y = W x$ для одного токена: $2 \times 4096^2 \approx \mathbf{33.55 \times 10^6 \text{ FLOPs}}$.</li>
+                </ul>
+
+                <b>2. Факторизация ранга $k = 64$ (Truncated SVD / Low-Rank Factorization):</b>
+                Заменяем один слой $W$ на два последовательных линейных слоя без промежуточной функции активации:
+                $$y = W x \approx B \cdot (A \cdot x), \qquad A \in \mathbb{R}^{64 \times 4096}, \quad B \in \mathbb{R}^{4096 \times 64}$$
+                <ul style="margin:0.2rem 0 0.6rem 1.2rem;">
+                    <li>Новое количество параметров: $4096 \times 64 + 64 \times 4096 = 2 \times 262\,144 = \mathbf{524\,288}$ параметров ($\approx 0.52\text{M}$).</li>
+                    <li>Объём в памяти (FP32): $524\,288 \times 4 = \mathbf{2.10\,\text{MB}}$.</li>
+                    <li><b>Экономия памяти:</b> $\frac{16\,777\,216}{524\,288} = \mathbf{32\times}$ (сокращение на $96.88\%$).</li>
+                    <li>Вычислительная сложность: $2 \times (4096 \times 64) + 2 \times (64 \times 4096) \approx \mathbf{1.05 \times 10^6 \text{ FLOPs}}$ — <b>ускорение инференса ровно в 32 раза!</b></li>
+                </ul>
+            </div>
+
+            <div class="callout callout-ml">
+                <div class="callout-title">Пример 2: Архитектура LoRA — Секрет нулевой инициализации и слияние весов</div>
+                В методе <b>LoRA (Low-Rank Adaptation)</b> исходная матрица модели $W_0$ замораживается (градиенты не вычисляются), а параллельно обучается низкоранговая факторизованная добавка:
+                $$h = W_0 x + \Delta W x = W_0 x + \frac{\alpha}{r} (B \cdot A) x$$
+
+                <div class="grid-2" style="gap:1rem; margin-top:0.7rem; font-size:0.88rem;">
+                    <div style="background:var(--surface); padding:0.75rem; border-radius:6px; border:1px solid var(--border);">
+                        <b>1. Инициализация (Zero-Init Trick):</b>
+                        <ul style="margin:0.3rem 0 0 1.1rem; padding:0;">
+                            <li>Матрица $A \in \mathbb{R}^{r \times d}$ инициализируется нормальным шумом $\mathcal{N}(0, \sigma^2)$.</li>
+                            <li>Матрица $B \in \mathbb{R}^{d \times r}$ инициализируется <b>строго нулями ($B = 0$)</b>.</li>
+                            <li>В момент начала обучения:
+                            $$\Delta W = B \cdot A = 0 \cdot A = 0$$
+                            Модель стартует <i>абсолютно идентично предобученной</i>, без начального взрыва лосса (loss spike).</li>
+                        </ul>
+                    </div>
+                    <div style="background:var(--surface); padding:0.75rem; border-radius:6px; border:1px solid var(--border);">
+                        <b>2. Бесплатный деплой (Zero Latency Overhead):</b>
+                        <ul style="margin:0.3rem 0 0 1.1rem; padding:0;">
+                            <li>При инференсе два слоя вычислять не нужно!</li>
+                            <li>Благодаря дистрибутивности матричного умножения:
+                            $$W_{\text{deploy}} = W_0 + \frac{\alpha}{r} (B A)$$
+                            Веса суммируются один раз офлайн. В продакшене работает ровно одна матрица стандартного размера, без единой миллисекунды задержки.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Интерактивный калькулятор экономии LoRA -->
+            <div class="interactive-card" style="margin-top:1.5rem;">
+                <div class="card-title-row">
+                    <h3>Интерактивный калькулятор параметров LoRA и экономии VRAM</h3>
+                    <span class="badge">LoRA Efficiency Lab</span>
+                </div>
+                <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
+                    Выберите архитектуру LLM, целевой ранг $r$ и коэффициенты, чтобы в реальном времени рассчитать объём обучаемых параметров и экономию видеопамяти при дообучении:
+                </p>
+
+                <!-- Пресеты моделей -->
+                <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:1rem; align-items:center;">
+                    <span style="font-size:0.85rem; font-weight:600; color:var(--text-muted);">Пресеты моделей:</span>
+                    <button class="btn btn-primary btn-xs active" id="btn-lora-preset-llama3">LLaMA-3 8B (d=4096, 32 слоя)</button>
+                    <button class="btn btn-secondary btn-xs" id="btn-lora-preset-mistral">Mistral 7B (d=4096, 32 слоя)</button>
+                    <button class="btn btn-secondary btn-xs" id="btn-lora-preset-gpt2">GPT-2 XL (d=1600, 48 слоёв)</button>
+                    <button class="btn btn-secondary btn-xs" id="btn-lora-preset-bert">BERT-Base (d=768, 12 слоёв)</button>
+                </div>
+
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Скрытая размерность $d_{\text{model}}$: <span id="val-lora-d">4096</span></label>
+                        <input type="range" id="slider-lora-d" min="512" max="8192" step="256" value="4096">
+                    </div>
+                    <div class="control-group">
+                        <label>Число слоёв модели $L$: <span id="val-lora-layers">32</span></label>
+                        <input type="range" id="slider-lora-layers" min="6" max="80" step="2" value="32">
+                    </div>
+                    <div class="control-group">
+                        <label>Ранг адаптера $r$: <span id="val-lora-r" style="color:var(--primary); font-weight:700;">8</span></label>
+                        <input type="range" id="slider-lora-r" min="1" max="64" step="1" value="8">
+                    </div>
+                    <div class="control-group">
+                        <label>Целевые матрицы адаптера:</label>
+                        <select id="select-lora-targets">
+                            <option value="qv" selected>Только W_q, W_v (Классический LoRA)</option>
+                            <option value="qkvo">Все проекции внимания W_q, W_k, W_v, W_o</option>
+                            <option value="all">Внимание + MLP (W_q, W_k, W_v, W_o, Gate, Up, Down)</option>
+                        </select>
+                    </div>
+                </div>
+
+
+
+                <!-- Результаты расчёта LoRA -->
+                <div id="lora-calculation-results" class="callout callout-theory" style="margin-top:1.2rem;"></div>
+            </div>
+
         </section>
 
         <!-- sec-3-quiz: Контрольные вопросы -->

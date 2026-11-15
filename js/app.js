@@ -1110,7 +1110,15 @@ function triggerRenderForSection(sectionId) {
     } else if (sectionId === 'sec-3-7') {
         renderConditionSimulator();
     } else if (sectionId === 'sec-3-8') {
-        renderEckartYoungCompression(parseInt(document.getElementById('slider-eckart-k')?.value || 2), document.getElementById('select-eckart-pattern')?.value || 'smooth_cross');
+        const matrixView = document.getElementById('eckart-matrix-container-view');
+        const isMatrixActive = matrixView && matrixView.style.display !== 'none';
+        if (isMatrixActive) {
+            renderEckartYoungCompression(parseInt(document.getElementById('slider-eckart-k')?.value || 2), document.getElementById('select-eckart-pattern')?.value || 'smooth_cross');
+        } else {
+            initOrRenderImageSvdLab();
+        }
+    } else if (sectionId === 'sec-3-11') {
+        renderLoraCalculator();
     } else if (sectionId === 'sec-3-9') {
         renderPCAStepper(currentPcaStep || 5, parseFloat(document.getElementById('slider-pca-angle')?.value || 35), parseFloat(document.getElementById('slider-pca-noise')?.value || 0.3));
     } else if (sectionId === 'sec-3-seminar') {
@@ -1374,6 +1382,154 @@ function setupMobileNav() {
         });
     }));
 }
+
+
+// ============================================================================
+// 3.11 ИНТЕРАКТИВНЫЙ КАЛЬКУЛЯТОР LORA (LOW-RANK ADAPTATION)
+// ============================================================================
+
+function renderLoraCalculator() {
+    const resBox = document.getElementById('lora-calculation-results');
+    if (!resBox) return;
+
+    const d = parseInt(document.getElementById('slider-lora-d')?.value || 4096);
+    const layers = parseInt(document.getElementById('slider-lora-layers')?.value || 32);
+    const r = parseInt(document.getElementById('slider-lora-r')?.value || 8);
+    const targetsMode = document.getElementById('select-lora-targets')?.value || 'qv';
+
+    // Обновление span значений
+    const spanD = document.getElementById('val-lora-d');
+    if (spanD) spanD.textContent = d;
+    const spanL = document.getElementById('val-lora-layers');
+    if (spanL) spanL.textContent = layers;
+    const spanR = document.getElementById('val-lora-r');
+    if (spanR) spanR.textContent = r;
+
+    // Количество целевых матриц в каждом трансформерном блоке
+    let targetMatricesPerLayer = 2; // q, v
+    let targetDesc = 'Проекции W_q, W_v (Классический LoRA)';
+    if (targetsMode === 'qkvo') {
+        targetMatricesPerLayer = 4;
+        targetDesc = 'Все проекции внимания W_q, W_k, W_v, W_o';
+    } else if (targetsMode === 'all') {
+        targetMatricesPerLayer = 7; // W_q, W_k, W_v, W_o + Gate, Up, Down в SwiGLU MLP
+        targetDesc = 'Все линейные слои (Attention + MLP Gate/Up/Down)';
+    }
+
+    // Базовые параметры в целевых слоях
+    // Для простоты и точности: каждая матрица d x d (в MLP SwiGLU d x (8/3 d), усредняем)
+    const baseParamsPerMatrix = d * d;
+    const totalBaseParams = targetMatricesPerLayer * baseParamsPerMatrix * layers;
+
+    // Параметры LoRA: для каждой матрицы W (d x d) обучаются B (d x r) и A (r x d)
+    const loraParamsPerMatrix = 2 * d * r;
+    const totalLoraParams = targetMatricesPerLayer * loraParamsPerMatrix * layers;
+
+    const reductionRatio = totalBaseParams / totalLoraParams;
+    const loraPercent = (totalLoraParams / totalBaseParams) * 100;
+
+    // Расчёт видеопамяти под состояния оптимизатора AdamW:
+    // В AdamW на каждый обучаемый параметр требуется 16 байт:
+    // 4 байта (FP32 master weight) + 4 байта (FP32 gradient) + 4 байта (1st moment m) + 4 байта (2nd moment v)
+    const bytesPerParam = 16;
+    const fullVRAM_MB = (totalBaseParams * bytesPerParam) / (1024 * 1024);
+    const fullVRAM_GB = fullVRAM_MB / 1024;
+
+    const loraVRAM_MB = (totalLoraParams * bytesPerParam) / (1024 * 1024);
+    const loraVRAM_GB = loraVRAM_MB / 1024;
+    const vramSavedMB = fullVRAM_MB - loraVRAM_MB;
+    const vramSavedPercent = (vramSavedMB / fullVRAM_MB) * 100;
+
+    resBox.innerHTML = `
+        <div class="callout-title" style="color:var(--primary-hover);">
+            Результаты расчёта эффективности LoRA для r = ${r} (d = ${d}, L = ${layers})
+        </div>
+        <div style="font-size:0.9rem; line-height:1.55;">
+            <div class="grid-2" style="gap:1rem; margin-top:0.5rem;">
+                <div>
+                    <b>1. Сокращение обучаемых параметров:</b>
+                    <ul style="margin:0.25rem 0 0 1.2rem; padding:0;">
+                        <li>Целевые слои: <b>${targetDesc}</b> (${targetMatricesPerLayer} матриц на слой).</li>
+                        <li>Базовые параметры в этих слоях: <b>${(totalBaseParams / 1e6).toFixed(2)}M</b> (${totalBaseParams.toLocaleString('ru-RU')} чисел).</li>
+                        <li>Обучаемые параметры LoRA: <b style="color:var(--primary); font-size:1.02rem;">${(totalLoraParams / 1e6).toFixed(3)}M</b> (${totalLoraParams.toLocaleString('ru-RU')} чисел).</li>
+                        <li>Доля от полной модели: <b style="color:var(--primary);">${loraPercent.toFixed(2)}%</b> (сокращение в <b>${reductionRatio.toFixed(1)}× раз</b>!).</li>
+                    </ul>
+                </div>
+                <div>
+                    <b>2. Расход памяти VRAM под оптимизатор AdamW:</b>
+                    <ul style="margin:0.25rem 0 0 1.2rem; padding:0;">
+                        <li>Full Fine-Tuning (16 байт на вес): <b>${fullVRAM_GB >= 1 ? fullVRAM_GB.toFixed(2) + ' GB' : fullVRAM_MB.toFixed(1) + ' MB'}</b> только под оптимизатор!</li>
+                        <li>LoRA Fine-Tuning: <b style="color:var(--primary); font-size:1.02rem;">${loraVRAM_GB >= 1 ? loraVRAM_GB.toFixed(2) + ' GB' : loraVRAM_MB.toFixed(1) + ' MB'}</b>.</li>
+                        <li>Экономия видеопамяти: <b style="color:var(--primary);">${vramSavedPercent.toFixed(1)}%</b> (${(vramSavedMB >= 1024 ? (vramSavedMB/1024).toFixed(1) + ' GB' : vramSavedMB.toFixed(0) + ' MB')} сэкономлено).</li>
+                    </ul>
+                </div>
+            </div>
+            <div style="margin-top:0.7rem; padding:0.6rem 0.8rem; background:var(--surface); border-radius:4px; border:1px solid var(--border); font-size:0.86rem;">
+                <b>Математический смысл факторизации:</b> Каждый весовой сдвиг $\\Delta W \\in \\mathbb{R}^{${d} \\times ${d}}$ раскладывается в произведение $B \\cdot A$, где $B \\in \\mathbb{R}^{${d} \\times ${r}}$, $A \\in \\mathbb{R}^{${r} \\times ${d}}$. Ранг матрицы $\\operatorname{rank}(\\Delta W) \\le ${r}$, что отражает гипотезу Агаджаняна (2020) о низкой внутренней размерности (intrinsic rank) градиентных адаптаций больших языковых моделей.
+            </div>
+        </div>
+    `;
+
+    if (window.renderMathInElement) {
+        window.renderMathInElement(resBox, {
+            delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+        });
+    }
+}
+
+// Быстрая установка ранга LoRA
+window.setLoraRank = function(rank) {
+    const slider = document.getElementById('slider-lora-r');
+    if (slider) slider.value = rank;
+    renderLoraCalculator();
+};
+
+// Пресеты моделей для LoRA
+window.setLoraModelPreset = function(presetKey) {
+    const sliderD = document.getElementById('slider-lora-d');
+    const sliderL = document.getElementById('slider-lora-layers');
+    const selectT = document.getElementById('select-lora-targets');
+
+    if (presetKey === 'llama3') {
+        if (sliderD) sliderD.value = 4096;
+        if (sliderL) sliderL.value = 32;
+        if (selectT) selectT.value = 'qv';
+    } else if (presetKey === 'mistral') {
+        if (sliderD) sliderD.value = 4096;
+        if (sliderL) sliderL.value = 32;
+        if (selectT) selectT.value = 'qkvo';
+    } else if (presetKey === 'gpt2') {
+        if (sliderD) sliderD.value = 1600;
+        if (sliderL) sliderL.value = 48;
+        if (selectT) selectT.value = 'qv';
+    } else if (presetKey === 'bert') {
+        if (sliderD) sliderD.value = 768;
+        if (sliderL) sliderL.value = 12;
+        if (selectT) selectT.value = 'qv';
+    }
+
+    // Подсветка кнопок
+    const presets = ['llama3', 'mistral', 'gpt2', 'bert'];
+    presets.forEach(p => {
+        const btn = document.getElementById(`btn-lora-preset-${p}`);
+        if (btn) {
+            if (p === presetKey) {
+                btn.classList.add('active', 'btn-primary');
+                btn.classList.remove('btn-secondary');
+            } else {
+                btn.classList.remove('active', 'btn-primary');
+                btn.classList.add('btn-secondary');
+            }
+        }
+    });
+
+    renderLoraCalculator();
+};
+
 
 document.addEventListener('DOMContentLoaded', () => {
     setupMobileNav();
@@ -1688,6 +1844,99 @@ document.addEventListener('DOMContentLoaded', () => {
         renderEckartYoungCompression(k, pat);
     });
     sliderEckartK?.addEventListener('input', updateEckartPlot);
+
+    // 3.8 Переключение режимов: Матрица весов 16x16 vs Сжатие фото (SVD)
+    const btnModeMatrix = document.getElementById('btn-eckart-mode-matrix');
+    const btnModeImage = document.getElementById('btn-eckart-mode-image');
+    const viewMatrix = document.getElementById('eckart-matrix-container-view');
+    const viewImage = document.getElementById('eckart-image-container-view');
+
+    btnModeMatrix?.addEventListener('click', () => {
+        if (viewMatrix) viewMatrix.style.display = 'block';
+        if (viewImage) viewImage.style.display = 'none';
+        btnModeMatrix.classList.remove('btn-secondary');
+        btnModeMatrix.classList.add('btn-primary');
+        btnModeImage?.classList.remove('btn-primary');
+        btnModeImage?.classList.add('btn-secondary');
+        renderEckartYoungCompression(parseInt(sliderEckartK?.value || 2), selectEckartPat?.value || 'smooth_cross');
+    });
+
+    btnModeImage?.addEventListener('click', () => {
+        if (viewMatrix) viewMatrix.style.display = 'none';
+        if (viewImage) viewImage.style.display = 'block';
+        btnModeImage.classList.remove('btn-secondary');
+        btnModeImage.classList.add('btn-primary');
+        btnModeMatrix?.classList.remove('btn-primary');
+        btnModeMatrix?.classList.add('btn-secondary');
+        initOrRenderImageSvdLab();
+    });
+
+    // Пресеты изображений
+    document.getElementById('btn-img-preset-portrait')?.addEventListener('click', () => loadSvdImagePreset('portrait'));
+    document.getElementById('btn-img-preset-cat')?.addEventListener('click', () => loadSvdImagePreset('cat'));
+    document.getElementById('btn-img-preset-geo')?.addEventListener('click', () => loadSvdImagePreset('geo'));
+
+    // Слайдер ранга изображений
+    const sliderImgRank = document.getElementById('slider-img-rank');
+    sliderImgRank?.addEventListener('input', rafThrottle(() => {
+        renderImageSvd(parseInt(sliderImgRank.value));
+    }));
+
+    // Быстрые кнопки ранга
+    document.getElementById('btn-quick-rank-1')?.addEventListener('click', () => window.setImgRank(1));
+    document.getElementById('btn-quick-rank-3')?.addEventListener('click', () => window.setImgRank(3));
+    document.getElementById('btn-quick-rank-8')?.addEventListener('click', () => window.setImgRank(8));
+    document.getElementById('btn-quick-rank-15')?.addEventListener('click', () => window.setImgRank(15));
+    document.getElementById('btn-quick-rank-25')?.addEventListener('click', () => window.setImgRank(25));
+    document.getElementById('btn-quick-rank-40')?.addEventListener('click', () => window.setImgRank(40));
+    document.getElementById('btn-img-rank-max')?.addEventListener('click', () => window.setImgRank(72));
+
+    // Загрузка файла пользователя
+    const fileInput = document.getElementById('input-svd-image-file');
+    fileInput?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const img = new Image();
+            img.onload = () => processCustomUploadedImage(img);
+            img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // Drag-and-drop на панели
+    const dropzone = document.getElementById('image-upload-dropzone');
+    if (dropzone) {
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropzone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.add('dragover');
+            });
+        });
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropzone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.remove('dragover');
+            });
+        });
+        dropzone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const file = dt?.files?.[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => processCustomUploadedImage(img);
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
     selectEckartPat?.addEventListener('change', updateEckartPlot);
 
     // 3.9 Пошаговый PCA (Шаги 1–5)
@@ -1748,6 +1997,46 @@ document.addEventListener('DOMContentLoaded', () => {
         const sB = document.getElementById('input-broadcast-b')?.value || '3, 1, 1';
         checkBroadcasting(sA, sB);
     });
+
+    // 3.10 Пресеты Broadcasting
+    document.getElementById('btn-bc-preset-conv')?.addEventListener('click', () => {
+        const iA = document.getElementById('input-broadcast-a');
+        const iB = document.getElementById('input-broadcast-b');
+        if (iA && iB) { iA.value = '16, 3, 64, 64'; iB.value = '3, 1, 1'; }
+        checkBroadcasting('16, 3, 64, 64', '3, 1, 1');
+    });
+    document.getElementById('btn-bc-preset-linear')?.addEventListener('click', () => {
+        const iA = document.getElementById('input-broadcast-a');
+        const iB = document.getElementById('input-broadcast-b');
+        if (iA && iB) { iA.value = '32, 512'; iB.value = '512'; }
+        checkBroadcasting('32, 512', '512');
+    });
+    document.getElementById('btn-bc-preset-bug')?.addEventListener('click', () => {
+        const iA = document.getElementById('input-broadcast-a');
+        const iB = document.getElementById('input-broadcast-b');
+        if (iA && iB) { iA.value = '100'; iB.value = '100, 1'; }
+        checkBroadcasting('100', '100, 1');
+    });
+    document.getElementById('btn-bc-preset-err')?.addEventListener('click', () => {
+        const iA = document.getElementById('input-broadcast-a');
+        const iB = document.getElementById('input-broadcast-b');
+        if (iA && iB) { iA.value = '8, 64, 32, 32'; iB.value = '64, 16'; }
+        checkBroadcasting('8, 64, 32, 32', '64, 16');
+    });
+
+    // 3.11 LoRA Калькулятор
+    document.getElementById('slider-lora-d')?.addEventListener('input', rafThrottle(renderLoraCalculator));
+    document.getElementById('slider-lora-layers')?.addEventListener('input', rafThrottle(renderLoraCalculator));
+    document.getElementById('slider-lora-r')?.addEventListener('input', rafThrottle(renderLoraCalculator));
+    document.getElementById('select-lora-targets')?.addEventListener('change', renderLoraCalculator);
+
+    document.getElementById('btn-lora-preset-llama3')?.addEventListener('click', () => window.setLoraModelPreset('llama3'));
+    document.getElementById('btn-lora-preset-mistral')?.addEventListener('click', () => window.setLoraModelPreset('mistral'));
+    document.getElementById('btn-lora-preset-gpt2')?.addEventListener('click', () => window.setLoraModelPreset('gpt2'));
+    document.getElementById('btn-lora-preset-bert')?.addEventListener('click', () => window.setLoraModelPreset('bert'));
+
+
+
 
     // Семинар 3: селектор 20 вариантов
     document.getElementById('select-seminar3-variant')?.addEventListener('change', (e) => {
@@ -5841,6 +6130,698 @@ function renderEckartYoungCompression(kRank, patternType) {
 let currentPcaStep = 5;
 let currentPcaMode = 'example'; // 'example' (4 точки) или 'cloud' (80 точек)
 
+
+// ============================================================================
+// 3.8 ПРАКТИЧЕСКОЕ СЖАТИЕ ИЗОБРАЖЕНИЙ ЧЕРЕЗ УСЕЧЁННОЕ SVD (ЭККАРТ-ЮНГ)
+// ============================================================================
+const SVD_IMG_N = 72;
+let svdImgMatrix = null;
+let svdImgDecomposition = null;
+let svdImgCurrentK = 10;
+let svdImgActivePreset = 'portrait';
+
+// Одностороннее вычисление SVD Хестенеса (быстрое и численно устойчивое)
+function computeImageHestenesSVD(matrix, n) {
+    const B = [];
+    for (let r = 0; r < n; r++) {
+        B[r] = new Float64Array(matrix[r]);
+    }
+    const V = [];
+    for (let r = 0; r < n; r++) {
+        V[r] = new Float64Array(n);
+        V[r][r] = 1.0;
+    }
+
+    const maxSweeps = 24;
+    const tol = 1e-11;
+
+    for (let sweep = 0; sweep < maxSweeps; sweep++) {
+        let converged = true;
+        for (let i = 0; i < n - 1; i++) {
+            for (let j = i + 1; j < n; j++) {
+                let alpha = 0.0, beta = 0.0, gamma = 0.0;
+                for (let r = 0; r < n; r++) {
+                    const bir = B[r][i];
+                    const bjr = B[r][j];
+                    alpha += bir * bir;
+                    beta += bjr * bjr;
+                    gamma += bir * bjr;
+                }
+                if (Math.abs(gamma) <= tol * Math.sqrt(alpha * beta) || Math.abs(gamma) < 1e-15) {
+                    continue;
+                }
+                converged = false;
+                const zeta = (beta - alpha) / (2.0 * gamma);
+                const t = (zeta >= 0 ? 1.0 : -1.0) / (Math.abs(zeta) + Math.sqrt(1.0 + zeta * zeta));
+                const c = 1.0 / Math.sqrt(1.0 + t * t);
+                const s = t * c;
+
+                for (let r = 0; r < n; r++) {
+                    const bi = B[r][i];
+                    const bj = B[r][j];
+                    B[r][i] = c * bi - s * bj;
+                    B[r][j] = s * bi + c * bj;
+                }
+                for (let r = 0; r < n; r++) {
+                    const vi = V[r][i];
+                    const vj = V[r][j];
+                    V[r][i] = c * vi - s * vj;
+                    V[r][j] = s * vi + c * vj;
+                }
+            }
+        }
+        if (converged) break;
+    }
+
+    const S = new Float64Array(n);
+    const order = [];
+    for (let j = 0; j < n; j++) {
+        let normSq = 0.0;
+        for (let r = 0; r < n; r++) normSq += B[r][j] * B[r][j];
+        S[j] = Math.sqrt(normSq);
+        order.push(j);
+    }
+    order.sort((a, b) => S[b] - S[a]);
+
+    const sortedS = new Float64Array(n);
+    const sortedU = [];
+    const sortedV = [];
+    for (let r = 0; r < n; r++) sortedU[r] = new Float64Array(n);
+    for (let r = 0; r < n; r++) sortedV[r] = new Float64Array(n);
+
+    let totalEnergy = 0.0;
+    for (let k = 0; k < n; k++) {
+        const origCol = order[k];
+        const sigma = S[origCol];
+        sortedS[k] = sigma;
+        totalEnergy += sigma * sigma;
+
+        const invSigma = sigma > 1e-12 ? 1.0 / sigma : 0.0;
+        for (let r = 0; r < n; r++) {
+            sortedU[r][k] = B[r][origCol] * invSigma;
+        }
+        for (let r = 0; r < n; r++) {
+            sortedV[r][k] = V[r][origCol];
+        }
+    }
+
+    // Предвычисление накопительных ранговых матриц A_k для мгновенного отклика слайдера (<0.1 мс)
+    const cumFrames = [];
+    let currentAk = [];
+    for (let r = 0; r < n; r++) currentAk[r] = new Float32Array(n);
+
+    for (let k = 0; k < n; k++) {
+        const sigma = sortedS[k];
+        const frame = [];
+        for (let r = 0; r < n; r++) {
+            frame[r] = new Float32Array(currentAk[r]);
+            const u_rk = sortedU[r][k];
+            for (let c = 0; c < n; c++) {
+                frame[r][c] += sigma * u_rk * sortedV[c][k];
+            }
+        }
+        cumFrames.push(frame);
+        currentAk = frame;
+    }
+
+    return {
+        U: sortedU,
+        S: sortedS,
+        V: sortedV,
+        totalEnergy: totalEnergy,
+        cumFrames: cumFrames
+    };
+}
+
+// Генерация высококонтрастных процедурных пресетов
+function generateProceduralSvdPreset(presetType, n) {
+    const canvas = document.createElement('canvas');
+    canvas.width = n;
+    canvas.height = n;
+    const ctx = canvas.getContext('2d');
+
+    if (presetType === 'portrait') {
+        // Портрет: лицо с прической, усами и тенями (прототип Эйнштейна)
+        const bgGrad = ctx.createRadialGradient(n/2, n/2, 5, n/2, n/2, n*0.7);
+        bgGrad.addColorStop(0, '#55443d');
+        bgGrad.addColorStop(1, '#1a120e');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, n, n);
+
+        // Буйная шевелюра
+        ctx.fillStyle = '#e5dfd8';
+        for (let i = 0; i < 30; i++) {
+            const hx = n/2 + (Math.sin(i * 1.7) * 26);
+            const hy = 24 + (Math.cos(i * 2.1) * 16);
+            const hr = 7 + (i % 5) * 2;
+            ctx.beginPath();
+            ctx.arc(hx, hy, hr, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Овал лица
+        ctx.fillStyle = '#caa892';
+        ctx.beginPath();
+        ctx.ellipse(n/2, 40, 16, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Тени под скулами и носом
+        ctx.fillStyle = '#8f6853';
+        ctx.beginPath();
+        ctx.ellipse(n/2, 43, 8, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Глаза
+        ctx.fillStyle = '#f8f5f0';
+        ctx.beginPath();
+        ctx.ellipse(n/2 - 7, 34, 4, 3, -0.1, 0, Math.PI * 2);
+        ctx.ellipse(n/2 + 7, 34, 4, 3, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Зрачки
+        ctx.fillStyle = '#1c1512';
+        ctx.beginPath();
+        ctx.arc(n/2 - 7, 34, 1.8, 0, Math.PI * 2);
+        ctx.arc(n/2 + 7, 34, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Густые усы
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(n/2 - 5, 47, 8, 4, -0.2, 0, Math.PI * 2);
+        ctx.ellipse(n/2 + 5, 47, 8, 4, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Пиджак и воротник
+        ctx.fillStyle = '#221915';
+        ctx.beginPath();
+        ctx.moveTo(n/2 - 18, n);
+        ctx.lineTo(n/2 - 8, 56);
+        ctx.lineTo(n/2 + 8, 56);
+        ctx.lineTo(n/2 + 18, n);
+        ctx.closePath();
+        ctx.fill();
+
+    } else if (presetType === 'cat') {
+        // Кот: уши, глаза с вертикальными зрачками, усы и полоски
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, n);
+        bgGrad.addColorStop(0, '#382820');
+        bgGrad.addColorStop(1, '#1b130f');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, n, n);
+
+        // Уши
+        ctx.fillStyle = '#b89078';
+        ctx.beginPath();
+        ctx.moveTo(n/2 - 20, 36);
+        ctx.lineTo(n/2 - 22, 12);
+        ctx.lineTo(n/2 - 5, 26);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(n/2 + 20, 36);
+        ctx.lineTo(n/2 + 22, 12);
+        ctx.lineTo(n/2 + 5, 26);
+        ctx.closePath();
+        ctx.fill();
+
+        // Внутренняя часть ушей
+        ctx.fillStyle = '#f0c0ba';
+        ctx.beginPath();
+        ctx.moveTo(n/2 - 18, 33);
+        ctx.lineTo(n/2 - 20, 16);
+        ctx.lineTo(n/2 - 8, 26);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(n/2 + 18, 33);
+        ctx.lineTo(n/2 + 20, 16);
+        ctx.lineTo(n/2 + 8, 26);
+        ctx.closePath();
+        ctx.fill();
+
+        // Голова
+        ctx.fillStyle = '#caa085';
+        ctx.beginPath();
+        ctx.arc(n/2, 42, 21, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Полоски на лбу
+        ctx.strokeStyle = '#4e3326';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(n/2, 24); ctx.lineTo(n/2, 33);
+        ctx.moveTo(n/2 - 6, 26); ctx.lineTo(n/2 - 4, 34);
+        ctx.moveTo(n/2 + 6, 26); ctx.lineTo(n/2 + 4, 34);
+        ctx.stroke();
+
+        // Зеленые выразительные глаза
+        ctx.fillStyle = '#94c258';
+        ctx.beginPath();
+        ctx.ellipse(n/2 - 9, 40, 5, 4, -0.15, 0, Math.PI * 2);
+        ctx.ellipse(n/2 + 9, 40, 5, 4, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Вертикальные кошачьи зрачки
+        ctx.fillStyle = '#111111';
+        ctx.beginPath();
+        ctx.ellipse(n/2 - 9, 40, 1.5, 3.8, 0, 0, Math.PI * 2);
+        ctx.ellipse(n/2 + 9, 40, 1.5, 3.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Носик и щёчки
+        ctx.fillStyle = '#f09890';
+        ctx.beginPath();
+        ctx.moveTo(n/2 - 3, 47); ctx.lineTo(n/2 + 3, 47); ctx.lineTo(n/2, 50);
+        ctx.closePath();
+        ctx.fill();
+
+        // Тонкие усы (высокочастотные детали)
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(n/2 - 5, 49); ctx.lineTo(n/2 - 28, 44);
+        ctx.moveTo(n/2 - 5, 50); ctx.lineTo(n/2 - 30, 51);
+        ctx.moveTo(n/2 - 5, 51); ctx.lineTo(n/2 - 27, 58);
+        ctx.moveTo(n/2 + 5, 49); ctx.lineTo(n/2 + 28, 44);
+        ctx.moveTo(n/2 + 5, 50); ctx.lineTo(n/2 + 30, 51);
+        ctx.moveTo(n/2 + 5, 51); ctx.lineTo(n/2 + 27, 58);
+        ctx.stroke();
+
+    } else {
+        // Геометрия: концентрические гармоники, волны и сетка
+        ctx.fillStyle = '#151515';
+        ctx.fillRect(0, 0, n, n);
+
+        const imgData = ctx.createImageData(n, n);
+        for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n; c++) {
+                const idx = (r * n + c) * 4;
+                const dist = Math.hypot(r - n/2, c - n/2);
+                const angle = Math.atan2(r - n/2, c - n/2);
+                const wave1 = Math.sin(dist * 0.45);
+                const wave2 = Math.cos(angle * 6.0);
+                const grid = ((Math.floor(r / 6) + Math.floor(c / 6)) % 2 === 0) ? 0.35 : -0.35;
+                const val = Math.max(0, Math.min(255, Math.round((wave1 * 0.4 + wave2 * 0.35 + grid + 0.5) * 255)));
+                imgData.data[idx] = val;
+                imgData.data[idx + 1] = val;
+                imgData.data[idx + 2] = val;
+                imgData.data[idx + 3] = 255;
+            }
+        }
+        ctx.putImageData(imgData, 0, 0);
+    }
+
+    // Извлечение яркости в матрицу [n][n] со значениями в [0, 1]
+    const rawData = ctx.getImageData(0, 0, n, n).data;
+    const matrix = [];
+    for (let r = 0; r < n; r++) {
+        matrix[r] = new Float64Array(n);
+        for (let c = 0; c < n; c++) {
+            const idx = (r * n + c) * 4;
+            // ITU-R BT.601 яркость
+            const lum = (0.299 * rawData[idx] + 0.587 * rawData[idx + 1] + 0.114 * rawData[idx + 2]) / 255.0;
+            matrix[r][c] = lum;
+        }
+    }
+    return matrix;
+}
+
+// Загрузка пресета и запуск SVD
+function loadSvdImagePreset(presetKey) {
+    svdImgActivePreset = presetKey; window.svdImgActivePreset = presetKey;
+    const n = SVD_IMG_N;
+    svdImgMatrix = generateProceduralSvdPreset(presetKey, n);
+    svdImgDecomposition = computeImageHestenesSVD(svdImgMatrix, n);
+    renderImageSvd(svdImgCurrentK);
+
+    // Подсветка активной кнопки пресета
+    const btnIds = ['btn-img-preset-portrait', 'btn-img-preset-cat', 'btn-img-preset-geo'];
+    const keys = ['portrait', 'cat', 'geo'];
+    btnIds.forEach((id, idx) => {
+        const btn = document.getElementById(id);
+        if (btn) {
+            if (keys[idx] === presetKey) {
+                btn.classList.add('active');
+                btn.classList.remove('btn-secondary');
+                btn.classList.add('btn-primary');
+            } else {
+                btn.classList.remove('active');
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-secondary');
+            }
+        }
+    });
+}
+
+// Загрузка пользовательского изображения
+function processCustomUploadedImage(imgElement) {
+    const n = SVD_IMG_N;
+    const canvas = document.createElement('canvas');
+    canvas.width = n;
+    canvas.height = n;
+    const ctx = canvas.getContext('2d');
+
+    // Квадратное кадрирование по центру (center crop)
+    const sw = imgElement.naturalWidth || imgElement.width;
+    const sh = imgElement.naturalHeight || imgElement.height;
+    const minDim = Math.min(sw, sh);
+    const sx = (sw - minDim) / 2;
+    const sy = (sh - minDim) / 2;
+
+    ctx.drawImage(imgElement, sx, sy, minDim, minDim, 0, 0, n, n);
+
+    const rawData = ctx.getImageData(0, 0, n, n).data;
+    const matrix = [];
+    for (let r = 0; r < n; r++) {
+        matrix[r] = new Float64Array(n);
+        for (let c = 0; c < n; c++) {
+            const idx = (r * n + c) * 4;
+            const lum = (0.299 * rawData[idx] + 0.587 * rawData[idx + 1] + 0.114 * rawData[idx + 2]) / 255.0;
+            matrix[r][c] = lum;
+        }
+    }
+
+    svdImgActivePreset = 'custom'; window.svdImgActivePreset = 'custom';
+    svdImgMatrix = matrix;
+    svdImgDecomposition = computeImageHestenesSVD(matrix, n);
+    renderImageSvd(svdImgCurrentK);
+
+    // Снимаем подсветку со стандартных пресетов
+    ['btn-img-preset-portrait', 'btn-img-preset-cat', 'btn-img-preset-geo'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) {
+            btn.classList.remove('active');
+            btn.classList.remove('btn-primary');
+            btn.classList.add('btn-secondary');
+        }
+    });
+}
+
+// Отрисовка 3 холстов, графика спектра и метрик сжатия
+function renderImageSvd(kRank) {
+    const n = SVD_IMG_N;
+    const k = Math.max(1, Math.min(n, parseInt(kRank) || 10));
+    svdImgCurrentK = k;
+
+    if (!svdImgMatrix || !svdImgDecomposition) {
+        loadSvdImagePreset('portrait');
+        return;
+    }
+
+    const decomp = svdImgDecomposition;
+    const Ak = decomp.cumFrames[k - 1];
+
+    // Холст 1: Оригинал
+    const canvasOrig = document.getElementById('canvas-img-original');
+    if (canvasOrig) {
+        const ctxOrig = canvasOrig.getContext('2d');
+        const imgDataOrig = ctxOrig.createImageData(n, n);
+        for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n; c++) {
+                const idx = (r * n + c) * 4;
+                const val = Math.max(0, Math.min(255, Math.round(svdImgMatrix[r][c] * 255)));
+                imgDataOrig.data[idx] = val;
+                imgDataOrig.data[idx + 1] = val;
+                imgDataOrig.data[idx + 2] = val;
+                imgDataOrig.data[idx + 3] = 255;
+            }
+        }
+        ctxOrig.putImageData(imgDataOrig, 0, 0);
+    }
+
+    // Холст 2: Реконструкция A_k
+    const canvasRec = document.getElementById('canvas-img-reconstructed');
+    if (canvasRec) {
+        const ctxRec = canvasRec.getContext('2d');
+        const imgDataRec = ctxRec.createImageData(n, n);
+        for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n; c++) {
+                const idx = (r * n + c) * 4;
+                const val = Math.max(0, Math.min(255, Math.round(Ak[r][c] * 255)));
+                imgDataRec.data[idx] = val;
+                imgDataRec.data[idx + 1] = val;
+                imgDataRec.data[idx + 2] = val;
+                imgDataRec.data[idx + 3] = 255;
+            }
+        }
+        ctxRec.putImageData(imgDataRec, 0, 0);
+    }
+
+    // Холст 3: Карта остатков |A - A_k| с тёплой янтарной термокартой
+    const canvasRes = document.getElementById('canvas-img-residual');
+    if (canvasRes) {
+        const ctxRes = canvasRes.getContext('2d');
+        const imgDataRes = ctxRes.createImageData(n, n);
+        for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n; c++) {
+                const idx = (r * n + c) * 4;
+                const diff = Math.abs(svdImgMatrix[r][c] - Ak[r][c]);
+                // Усиливаем контраст невязки в 3.5 раза для наглядности мелких ошибок
+                const amp = Math.min(255, Math.round(diff * 255 * 3.5));
+                imgDataRes.data[idx] = amp;
+                imgDataRes.data[idx + 1] = Math.min(255, Math.round(amp * 0.55));
+                imgDataRes.data[idx + 2] = Math.min(255, Math.round(amp * 0.12));
+                imgDataRes.data[idx + 3] = 255;
+            }
+        }
+        ctxRes.putImageData(imgDataRes, 0, 0);
+    }
+
+    // Математические расчёты энергии и сжатия
+    let keptEnergy = 0.0;
+    for (let r = 0; r < k; r++) {
+        keptEnergy += decomp.S[r] * decomp.S[r];
+    }
+    const energyRatio = Math.min(1.0, keptEnergy / (decomp.totalEnergy || 1.0));
+    const lostEnergyRatio = Math.max(0.0, 1.0 - energyRatio);
+
+    // Теорема Эккарта-Юнга: спектральная норма = sigma_{k+1}
+    const spectralError = (k < n) ? decomp.S[k] : 0.0;
+    // Норма Фробениуса ошибки = sqrt(sum_{i=k+1}^n sigma_i^2)
+    let frobErrSq = 0.0;
+    for (let r = k; r < n; r++) {
+        frobErrSq += decomp.S[r] * decomp.S[r];
+    }
+    const frobError = Math.sqrt(frobErrSq);
+
+    const originalElements = n * n; // 5184
+    const compressedElements = k * (n + n + 1); // k * 145 (U_k: 72*k, Sigma_k: k, V_k: 72*k)
+    const compressionRatio = (compressedElements / originalElements) * 100.0;
+
+    // Обновление текстовых меток под холстами
+    const valRankEl = document.getElementById('val-img-rank');
+    if (valRankEl) valRankEl.textContent = k;
+
+    const valRecKSub = document.getElementById('val-rec-k-sub');
+    if (valRecKSub) valRecKSub.textContent = k;
+
+    const valRecEnergySub = document.getElementById('val-rec-energy-sub');
+    if (valRecEnergySub) valRecEnergySub.textContent = `${(energyRatio * 100).toFixed(1)}%`;
+
+    const valResEnergySub = document.getElementById('val-res-energy-sub');
+    if (valResEnergySub) valResEnergySub.textContent = `${(lostEnergyRatio * 100).toFixed(1)}%`;
+
+    const valBadge = document.getElementById('val-img-compression-badge');
+    if (valBadge) {
+        valBadge.textContent = `Объём данных: ${compressionRatio.toFixed(1)}% (${compressedElements} / ${originalElements} чисел)`;
+        if (compressionRatio < 50) {
+            valBadge.style.background = '#eaf3e6';
+            valBadge.style.color = '#5f7a4e';
+        } else if (compressionRatio <= 100) {
+            valBadge.style.background = '#fbf0e8';
+            valBadge.style.color = '#75523c';
+        } else {
+            valBadge.style.background = '#fbeae8';
+            valBadge.style.color = '#b34a3b';
+        }
+    }
+
+    const slider = document.getElementById('slider-img-rank');
+    if (slider && parseInt(slider.value) !== k) {
+        slider.value = k;
+    }
+
+    // График спектра Plotly с белым фоном
+    const plotEl = document.getElementById('plot-img-spectrum');
+    if (plotEl) {
+        const xVals = [];
+        const ySigmas = [];
+        const barColors = [];
+        const cumEnergyCurve = [];
+        let runningCum = 0.0;
+
+        for (let i = 0; i < n; i++) {
+            xVals.push(i + 1);
+            ySigmas.push(decomp.S[i]);
+            barColors.push(i < k ? '#75523c' : '#e6e0d9');
+            runningCum += decomp.S[i] * decomp.S[i];
+            cumEnergyCurve.push((runningCum / decomp.totalEnergy) * 100.0);
+        }
+
+        const traceBars = {
+            x: xVals,
+            y: ySigmas,
+            type: 'bar',
+            name: 'Сингулярные числа σ_i',
+            marker: { color: barColors },
+            hovertemplate: 'Компонента i = %{x}<br>σ_%{x} = %{y:.2f}<extra></extra>'
+        };
+
+        const traceEnergy = {
+            x: xVals,
+            y: cumEnergyCurve,
+            type: 'scatter',
+            mode: 'lines',
+            name: 'Накопленная энергия (%)',
+            yaxis: 'y2',
+            line: { color: '#5f7a4e', width: 2.2 },
+            hovertemplate: 'Ранг %{x}: %{y:.1f}% энергии<extra></extra>'
+        };
+
+        const shapes = [];
+        if (k < n) {
+            shapes.push({
+                type: 'line',
+                x0: k + 0.5,
+                x1: k + 0.5,
+                y0: 0,
+                y1: 1,
+                yref: 'paper',
+                line: {
+                    color: '#b34a3b',
+                    width: 2,
+                    dash: 'dash'
+                }
+            });
+        }
+
+        const annotations = [];
+        if (k < n) {
+            annotations.push({
+                x: k + 0.5,
+                y: 0.95,
+                yref: 'paper',
+                text: `Порог отсечения: k = ${k}`,
+                showarrow: true,
+                arrowhead: 2,
+                arrowsize: 0.8,
+                arrowcolor: '#b34a3b',
+                ax: k > 35 ? -60 : 60,
+                ay: 0,
+                font: { size: 11, color: '#b34a3b', weight: 600 },
+                bgcolor: '#ffffff',
+                bordercolor: '#b34a3b',
+                borderwidth: 1
+            });
+        }
+
+        const layout = {
+            title: {
+                text: `Спектр сингулярных чисел σ_i и накопленная энергия (ранг k = ${k})`,
+                font: { size: 13, color: '#2a1d17' }
+            },
+            height: 310,
+            autosize: true,
+            paper_bgcolor: '#ffffff',
+            plot_bgcolor: '#ffffff',
+            margin: { l: 45, r: 45, t: 40, b: 35 },
+            xaxis: {
+                title: { text: 'Сингулярная компонента i', font: { size: 11 } },
+                range: [0.5, n + 0.5],
+                gridcolor: '#f0ece6'
+            },
+            yaxis: {
+                title: { text: 'σ_i', font: { size: 11 } },
+                gridcolor: '#f0ece6'
+            },
+            yaxis2: {
+                title: { text: 'Энергия (%)', font: { size: 11 } },
+                overlaying: 'y',
+                side: 'right',
+                range: [0, 105],
+                showgrid: false
+            },
+            shapes: shapes,
+            annotations: annotations,
+            showlegend: true,
+            legend: {
+                orientation: 'h',
+                x: 0.05,
+                y: 1.15,
+                font: { size: 10 }
+            }
+        };
+
+        Plotly.react(plotEl, [traceBars, traceEnergy], layout, { responsive: true, displayModeBar: false });
+    }
+
+    // Живой математический блок с метриками и формулами
+    const statsEl = document.getElementById('image-compression-stats');
+    if (statsEl) {
+        statsEl.innerHTML = `
+            <div class="callout-title" style="color:var(--primary-hover);">
+                Теорема Эккарта-Юнга в действии: Анализ эффективности сжатия для ранга k = ${k}
+            </div>
+            <div style="font-size:0.9rem; line-height:1.55;">
+                <div class="grid-2" style="gap:1rem; margin-top:0.5rem;">
+                    <div>
+                        <b>1. Экономия памяти и параметры:</b>
+                        <ul style="margin:0.25rem 0 0 1.2rem; padding:0;">
+                            <li>Исходная матрица $A \\in \\mathbb{R}^{72 \\times 72}$: <b>${originalElements}</b> чисел ($100\\%$).</li>
+                            <li>Факторы $U_k (72 \\times ${k}) + \\Sigma_k (${k}) + V_k^T (${k} \\times 72)$: <b>${compressedElements}</b> чисел.</li>                           <li>Текущий объём: <b style="color:${compressionRatio > 100 ? 'var(--danger)' : 'var(--primary)'}">${compressionRatio.toFixed(1)}\%</b> (коэффициент сжатия: <b>${(originalElements / compressedElements).toFixed(2)}×</b>).</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <b>2. Точность приближения по Эккарту-Юнгу:</b>
+                        <ul style="margin:0.25rem 0 0 1.2rem; padding:0;">
+                            <li>Сохранённая энергия $\\frac{\\|A_k\\|_F^2}{\\|A\\|_F^2}$: <b style="color:var(--primary);">${(energyRatio * 100).toFixed(2)}%</b>.</li>
+                            <li>Спектральная норма ошибки $\\|A - A_k\\|_2 = \\sigma_{${k < n ? k + 1 : n}}$: <b>${spectralError.toFixed(3)}</b>.</li>
+                            <li>Норма Фробениуса ошибки $\\|A - A_k\\|_F = \\sqrt{\\sum_{i=${k+1}}^{72} \\sigma_i^2}$: <b>${frobError.toFixed(3)}</b>.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div style="margin-top:0.6rem; padding-top:0.5rem; border-top:1px dashed #d8cfc4; font-size:0.86rem; color:var(--text-muted);">
+                    <b>Вывод:</b> ${k <= 12
+                        ? `При малом ранге ($k=${k}$) матрица хранит только глобальные низкочастотные контуры. Потеряно ${(lostEnergyRatio*100).toFixed(1)}% энергии, но экономия памяти составляет ${(100 - compressionRatio).toFixed(0)}%.`
+                        : k <= 30
+                        ? `Оптимальный баланс ($k=${k}$): сохранено ${(energyRatio*100).toFixed(1)}% энергии, глаз практически не отличает $A_k$ от оригинала, а объём составляет всего ${compressionRatio.toFixed(1)}% от исходного!`
+                        : `Высокий ранг ($k=${k}$): восстановлены тончайшие высокочастотные детали. При $k > 35$ хранить тройки $U, \Sigma, V$ требует больше чисел ($>${originalElements}$), чем сама матрица — наглядно видна граница практической пользы факторизации.`
+                    }
+                </div>
+            </div>
+        `;
+        if (window.renderMathInElement) {
+            window.renderMathInElement(statsEl, {
+                delimiters: [
+                    { left: '$$', right: '$$', display: true },
+                    { left: '$', right: '$', display: false }
+                ],
+                throwOnError: false
+            });
+        }
+    }
+}
+
+// Быстрый выбор ранга из кнопок
+window.setImgRank = function(k) {
+    const slider = document.getElementById('slider-img-rank');
+    if (slider) slider.value = k;
+    renderImageSvd(k);
+};
+
+// Инициализация стенда изображений
+function initOrRenderImageSvdLab() {
+    if (!svdImgMatrix) {
+        loadSvdImagePreset('portrait');
+    } else {
+        renderImageSvd(svdImgCurrentK);
+    }
+}
+
+
 function renderPCAStepper(step, angleDeg, noiseVal) {
     currentPcaStep = step;
     const plotEl = document.getElementById('plot-pca-stepper');
@@ -6332,7 +7313,7 @@ function checkBroadcasting(shapeA_str, shapeB_str) {
     const sB = parseShape(shapeB_str);
 
     if (sA.some(isNaN) || sB.some(isNaN) || sA.length === 0 || sB.length === 0) {
-        resBox.innerHTML = `<span style="color:var(--danger); font-weight:700;">❌ Ошибка: Введите корректные целочисленные размеры осей через запятую!</span>`;
+        resBox.innerHTML = `<span style="color:var(--danger); font-weight:700;">Ошибка: Введите корректные целочисленные размеры осей через запятую!</span>`;
         return;
     }
 
@@ -6363,7 +7344,7 @@ function checkBroadcasting(shapeA_str, shapeB_str) {
     if (isCompatible) {
         resBox.innerHTML = `
             <div style="color:var(--success); font-weight:700; font-size:1.05rem; margin-bottom:0.4rem;">
-                ✅ Формы совместимы по правилам Broadcasting!
+                Формы совместимы по правилам Broadcasting!
             </div>
             <b>Форма A:</b> (${sA.join(', ')}) $\\implies$ выравнивание: (${padA.join(', ')})<br>
             <b>Форма B:</b> (${sB.join(', ')}) $\\implies$ выравнивание: (${padB.join(', ')})<br>
@@ -6373,7 +7354,7 @@ function checkBroadcasting(shapeA_str, shapeB_str) {
         const fromRight = maxLen - conflictAxis;
         resBox.innerHTML = `
             <div style="color:var(--danger); font-weight:700; font-size:1.05rem; margin-bottom:0.4rem;">
-                ❌ Ошибка Broadcasting: Несовместимые размерности!
+                Ошибка Broadcasting: Несовместимые размерности!
             </div>
             Конфликт на позиции <b>${fromRight} справа</b>: размер оси A равен <b>${padA[conflictAxis]}</b>, а размер оси B равен <b>${padB[conflictAxis]}</b>.<br>
             Ни один из размеров не равен 1, и они не равны между собой. NumPy / PyTorch выбросит <code>ValueError: operands could not be broadcast together</code>.
