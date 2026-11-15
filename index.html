@@ -790,6 +790,139 @@
 
             </div>
 
+            <!-- Интерактивная лаборатория: Линейная зависимость и СЛАУ -->
+            <div class="interactive-card" style="margin-top:1.5rem;">
+                <div class="card-title-row">
+                    <h3>Интерактивная лаборатория: Линейная зависимость, СЛАУ и геометрия</h3>
+                    <span class="badge">Linear Dependence & SLAE</span>
+                </div>
+                <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
+                    Исследуйте критерий линейной зависимости векторов, геометрическую интерпретацию (коллинеарность в $\mathbb{R}^2$ и компланарность в $\mathbb{R}^3$), а также связь с нетривиальным решением однородной системы $\sum \alpha_i v_i = \mathbf{0}$:
+                </p>
+
+                <!-- Переключатель режимов стенда -->
+                <div class="controls-grid" style="align-items:center; margin-bottom: 0.8rem;">
+                    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+                        <span style="font-size:0.88rem; font-weight:600; color:var(--text-primary);">Размерность пространства:</span>
+                        <button class="btn btn-primary" id="btn-dep-mode-2d">2D Плоскость (Коллинеарность и правило n+1 векторов)</button>
+                        <button class="btn btn-secondary" id="btn-dep-mode-3d">3D Пространство (Компланарность и объем параллелепипеда)</button>
+                    </div>
+                </div>
+
+                <!-- РЕЖИМ 1: 2D Плоскость -->
+                <div id="dep-2d-container-view">
+                    <!-- Пресеты 2D -->
+                    <div style="margin-bottom:0.8rem; display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+                        <span style="font-size:0.85rem; font-weight:600; color:var(--text-muted);">Пресеты:</span>
+                        <button class="btn btn-secondary btn-xs" id="btn-dep-preset-2d-indep">2 вектора: ЛНЗ (неколлинеарны, det ≠ 0)</button>
+                        <button class="btn btn-secondary btn-xs" id="btn-dep-preset-2d-collinear">2 вектора: ЛЗ (коллинеарны, det = 0)</button>
+                        <button class="btn btn-primary btn-xs active" id="btn-dep-preset-2d-3vec">3 вектора в ℝ²: всегда ЛЗ (правило > n)</button>
+                        <button class="btn btn-secondary btn-xs" id="btn-dep-preset-2d-zero">Система с нулевым вектором v₂ = 0 (ЛЗ)</button>
+                    </div>
+
+                    <!-- Переключатель числа векторов в 2D (2 или 3) -->
+                    <div style="margin-bottom:0.8rem; display:flex; gap:0.5rem; align-items:center;">
+                        <span style="font-size:0.85rem; font-weight:600; color:var(--text-muted);">Число векторов:</span>
+                        <label style="font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:0.3rem;">
+                            <input type="radio" name="dep-2d-vec-count" value="2" id="radio-dep-2vec"> 2 вектора (критерий det)
+                        </label>
+                        <label style="font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:0.3rem; margin-left:0.8rem;">
+                            <input type="radio" name="dep-2d-vec-count" value="3" id="radio-dep-3vec" checked> 3 вектора (замкнутый цикл)
+                        </label>
+                    </div>
+
+                    <!-- Сетка ползунков 2D -->
+                    <div class="controls-grid" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
+                        <div class="control-group">
+                            <label style="display:flex; justify-content:space-between; align-items:center;">
+                                <span>Вектор $v_1$</span>
+                                <span style="font-family:var(--font-mono); font-size:0.85rem; font-weight:700; color:var(--primary-color);">(<span id="val-dep-v1x">2</span>, <span id="val-dep-v1y">1</span>)</span>
+                            </label>
+                            <div style="display:grid; grid-template-columns: 24px 1fr; gap:0.35rem 0.6rem; align-items:center; margin-top:0.3rem;">
+                                <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">x₁:</span>
+                                <input type="range" id="slider-dep-v1x" min="-4" max="4" step="0.5" value="2" title="v1_x">
+                                <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">x₂:</span>
+                                <input type="range" id="slider-dep-v1y" min="-4" max="4" step="0.5" value="1" title="v1_y">
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <label style="display:flex; justify-content:space-between; align-items:center;">
+                                <span>Вектор $v_2$</span>
+                                <span style="font-family:var(--font-mono); font-size:0.85rem; font-weight:700; color:var(--success);">(<span id="val-dep-v2x">-1</span>, <span id="val-dep-v2y">2</span>)</span>
+                            </label>
+                            <div style="display:grid; grid-template-columns: 24px 1fr; gap:0.35rem 0.6rem; align-items:center; margin-top:0.3rem;">
+                                <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">x₁:</span>
+                                <input type="range" id="slider-dep-v2x" min="-4" max="4" step="0.5" value="-1" title="v2_x">
+                                <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">x₂:</span>
+                                <input type="range" id="slider-dep-v2y" min="-4" max="4" step="0.5" value="2" title="v2_y">
+                            </div>
+                        </div>
+
+                        <div class="control-group" id="group-dep-v3">
+                            <label style="display:flex; justify-content:space-between; align-items:center;">
+                                <span>Вектор $v_3$</span>
+                                <span style="font-family:var(--font-mono); font-size:0.85rem; font-weight:700; color:var(--danger);">(<span id="val-dep-v3x">1</span>, <span id="val-dep-v3y">3</span>)</span>
+                            </label>
+                            <div style="display:grid; grid-template-columns: 24px 1fr; gap:0.35rem 0.6rem; align-items:center; margin-top:0.3rem;">
+                                <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">x₁:</span>
+                                <input type="range" id="slider-dep-v3x" min="-4" max="4" step="0.5" value="1" title="v3_x">
+                                <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">x₂:</span>
+                                <input type="range" id="slider-dep-v3y" min="-4" max="4" step="0.5" value="3" title="v3_y">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- График Plotly 2D -->
+                    <div id="plot-dep-2d" class="plot-container" style="margin:1rem auto 0 auto; max-width:760px; min-height:480px; height:500px; background:#ffffff;"></div>
+
+                    <!-- Аналитический блок 2D -->
+                    <div id="dep-2d-calc-box" class="callout callout-theory" style="margin-top:1rem;"></div>
+                </div>
+
+                <!-- РЕЖИМ 2: 3D Пространство -->
+                <div id="dep-3d-container-view" style="display:none;">
+                    <!-- Пресеты 3D -->
+                    <div style="margin-bottom:0.8rem; display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+                        <span style="font-size:0.85rem; font-weight:600; color:var(--text-muted);">Пресеты 3D:</span>
+                        <button class="btn btn-primary btn-xs active" id="btn-dep-preset-3d-coplanar">ЛЗ: v₃ в плоскости Span(v₁, v₂) (det = 0, Объем = 0)</button>
+                        <button class="btn btn-secondary btn-xs" id="btn-dep-preset-3d-indep">ЛНЗ: v₃ выходит из плоскости (det ≠ 0, Объем > 0)</button>
+                        <button class="btn btn-secondary btn-xs" id="btn-dep-preset-3d-collinear">ЛЗ: v₁ и v₂ коллинеарны (ранг = 2)</button>
+                    </div>
+
+                    <!-- Ползунки управления высотой и положением в 3D -->
+                    <div class="controls-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                        <div class="control-group">
+                            <label style="display:flex; justify-content:space-between; align-items:center;">
+                                <span>Коэффициент $c_1$ в $\operatorname{Span}$</span>
+                                <span style="font-family:var(--font-mono); font-size:0.85rem; font-weight:700;" id="val-dep-3d-c1">1.2</span>
+                            </label>
+                            <input type="range" id="slider-dep-3d-c1" min="-2" max="2" step="0.2" value="1.2">
+                        </div>
+                        <div class="control-group">
+                            <label style="display:flex; justify-content:space-between; align-items:center;">
+                                <span>Коэффициент $c_2$ в $\operatorname{Span}$</span>
+                                <span style="font-family:var(--font-mono); font-size:0.85rem; font-weight:700;" id="val-dep-3d-c2">-0.8</span>
+                            </label>
+                            <input type="range" id="slider-dep-3d-c2" min="-2" max="2" step="0.2" value="-0.8">
+                        </div>
+                        <div class="control-group">
+                            <label style="display:flex; justify-content:space-between; align-items:center;">
+                                <span>Смещение по нормали $h$ (высота над плоскостью)</span>
+                                <span style="font-family:var(--font-mono); font-size:0.85rem; font-weight:700; color:var(--danger);" id="val-dep-3d-h">0.0</span>
+                            </label>
+                            <input type="range" id="slider-dep-3d-h" min="-2" max="2" step="0.2" value="0.0">
+                        </div>
+                    </div>
+
+                    <!-- График Plotly 3D -->
+                    <div id="plot-dep-3d" class="plot-container" style="margin:1rem auto 0 auto; max-width:850px; min-height:480px; height:500px; background:#ffffff;"></div>
+
+                    <!-- Аналитический блок 3D -->
+                    <div id="dep-3d-calc-box" class="callout callout-theory" style="margin-top:1rem;"></div>
+                </div>
+            </div>
+
         </section>
 
         <!-- 1.5 -->
@@ -907,6 +1040,115 @@
 
                 </ul>
 
+            </div>
+
+        
+            <!-- Интерактивная лаборатория: Базис, размерность и координаты -->
+            <div class="interactive-card" style="margin-top:1.5rem;">
+                <div class="card-title-row">
+                    <h3>Интерактивная лаборатория: Базис, координаты и One-Hot геометрия</h3>
+                    <span class="badge">Basis & Coordinates</span>
+                </div>
+                <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
+                    Исследуйте теорему о единственности разложения вектора по произвольному базису в $\mathbb{R}^2$ или изучите геометрию стандартного базиса и One-Hot кодирования в $\mathbb{R}^3$:
+                </p>
+
+                <!-- Переключатель режимов стенда -->
+                <div class="controls-grid" style="align-items:center; margin-bottom: 0.8rem;">
+                    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+                        <span style="font-size:0.88rem; font-weight:600; color:var(--text-primary);">Режим стенда:</span>
+                        <button class="btn btn-primary" id="btn-basis-mode-2d">Разложение вектора в произвольном базисе 2D</button>
+                        <button class="btn btn-secondary" id="btn-basis-mode-onehot">Стандартный базис и One-Hot симплекс 3D</button>
+                    </div>
+                </div>
+
+                <!-- РЕЖИМ 1: Произвольный базис в 2D -->
+                <div id="basis-2d-container-view">
+                    <!-- Пресеты базиса -->
+                    <div style="margin-bottom:0.8rem; display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+                        <span style="font-size:0.85rem; font-weight:600; color:var(--text-muted);">Пресеты базиса:</span>
+                        <button class="btn btn-primary btn-xs active" id="btn-basis-preset-std">Ортонормированный (1,0) и (0,1)</button>
+                        <button class="btn btn-secondary btn-xs" id="btn-basis-preset-skew">Косоугольный (2, 0.5) и (1, 2)</button>
+                        <button class="btn btn-secondary btn-xs" id="btn-basis-preset-scaled">Масштабированный (2, 1) и (-1, 2)</button>
+                        <button class="btn btn-secondary btn-xs" id="btn-basis-preset-degen">Вырожденный случай (2, 1) и (4, 2)</button>
+                    </div>
+
+                    <div class="controls-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                        <div class="control-group">
+                            <label style="display:flex; justify-content:space-between; align-items:center;">
+                                <span>Базисный вектор $e_1$</span>
+                                <span style="font-family:var(--font-mono); font-size:0.85rem; font-weight:700; color:var(--primary-hover);">(<span id="val-basis-e1x">1</span>, <span id="val-basis-e1y">0</span>)</span>
+                            </label>
+                            <div style="display:grid; grid-template-columns: 24px 1fr; gap:0.35rem 0.6rem; align-items:center; margin-top:0.3rem;">
+                                <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">x₁:</span>
+                                <input type="range" id="slider-basis-e1x" min="-4" max="4" step="0.5" value="1" title="e1_x">
+                                <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">x₂:</span>
+                                <input type="range" id="slider-basis-e1y" min="-4" max="4" step="0.5" value="0" title="e1_y">
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label style="display:flex; justify-content:space-between; align-items:center;">
+                                <span>Базисный вектор $e_2$</span>
+                                <span style="font-family:var(--font-mono); font-size:0.85rem; font-weight:700; color:var(--success);">(<span id="val-basis-e2x">0</span>, <span id="val-basis-e2y">1</span>)</span>
+                            </label>
+                            <div style="display:grid; grid-template-columns: 24px 1fr; gap:0.35rem 0.6rem; align-items:center; margin-top:0.3rem;">
+                                <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">x₁:</span>
+                                <input type="range" id="slider-basis-e2x" min="-4" max="4" step="0.5" value="0" title="e2_x">
+                                <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">x₂:</span>
+                                <input type="range" id="slider-basis-e2y" min="-4" max="4" step="0.5" value="1" title="e2_y">
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label style="display:flex; justify-content:space-between; align-items:center;">
+                                <span>Целевой вектор $x$</span>
+                                <span style="font-family:var(--font-mono); font-size:0.85rem; font-weight:700; color:var(--primary-color);">(<span id="val-basis-x1">3</span>, <span id="val-basis-x2">2</span>)</span>
+                            </label>
+                            <div style="display:grid; grid-template-columns: 24px 1fr; gap:0.35rem 0.6rem; align-items:center; margin-top:0.3rem;">
+                                <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">x₁:</span>
+                                <input type="range" id="slider-basis-x1" min="-5" max="5" step="0.5" value="3" title="x_1">
+                                <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">x₂:</span>
+                                <input type="range" id="slider-basis-x2" min="-5" max="5" step="0.5" value="2" title="x_2">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- График Plotly 2D -->
+                    <div id="plot-basis-2d" class="plot-container" style="margin:1rem auto 0 auto; max-width:760px; min-height:480px; height:500px; background:#ffffff;"></div>
+
+                    <!-- Аналитический блок координат и теоремы о единственности -->
+                    <div id="basis-2d-calc-box" class="callout callout-theory" style="margin-top:1rem;"></div>
+                </div>
+
+                <!-- РЕЖИМ 2: Стандартный базис и One-Hot в 3D -->
+                <div id="basis-onehot-container-view" style="display:none;">
+                    <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.8rem;">
+                        Векторы стандартного базиса $e_1, e_2, e_3$ образуют вершины 2-симплекса в $\mathbb{R}^3$. Любая точка на симплексе соответствует вероятностному распределению (вектору Softmax), координаты которого суть коэффициенты разложения $\sum p_i e_i = 1$:
+                    </p>
+                    <div class="controls-grid">
+                        <div class="control-group">
+                            <label>Вероятность $p_1$ (Кот, $e_1$): <span id="val-onehot-p1">0.60</span></label>
+                            <input type="range" id="slider-onehot-p1" min="0" max="1" step="0.05" value="0.6">
+                        </div>
+                        <div class="control-group">
+                            <label>Вероятность $p_2$ (Собака, $e_2$): <span id="val-onehot-p2">0.25</span></label>
+                            <input type="range" id="slider-onehot-p2" min="0" max="1" step="0.05" value="0.25">
+                        </div>
+                        <div class="control-group">
+                            <label>Вероятность $p_3$ (Птица, $e_3 = 1 - p_1 - p_2$): <span id="val-onehot-p3" style="font-weight:700; color:var(--primary);">0.15</span></label>
+                            <div style="height:20px; margin-top:0.4rem; background:#f0ece6; border-radius:4px; overflow:hidden; display:flex;">
+                                <div id="bar-onehot-p1" style="width:60%; background:#2a1d17;" title="Кот"></div>
+                                <div id="bar-onehot-p2" style="width:25%; background:#75523c;" title="Собака"></div>
+                                <div id="bar-onehot-p3" style="width:15%; background:#5f7a4e;" title="Птица"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- График Plotly 3D -->
+                    <div id="plot-onehot-3d" class="plot-container" style="margin-top:1rem; min-height:420px; height:460px; background:#ffffff;"></div>
+
+                    <!-- Аналитический блок One-Hot геометрии -->
+                    <div id="onehot-stats-box" class="callout callout-theory" style="margin-top:1rem;"></div>
+                </div>
             </div>
 
         </section>

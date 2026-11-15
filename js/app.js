@@ -308,6 +308,1128 @@ function renderUnitBalls3D(normType = 'L2') {
 }
 
 // 1.3 Линейная оболочка Span в 3D
+
+// ============================================================================
+// 1.5 ИНТЕРАКТИВНАЯ ВИЗУАЛИЗАЦИЯ: БАЗИС, КООРДИНАТЫ И ONE-HOT
+// ============================================================================
+
+// ==========================================
+// 1.4 ЛИНЕЙНАЯ ЗАВИСИМОСТЬ, СЛАУ И ГЕОМЕТРИЯ
+// ==========================================
+
+function renderDep2D() {
+    const plotEl = document.getElementById('plot-dep-2d');
+    const calcBox = document.getElementById('dep-2d-calc-box');
+    if (!plotEl) return;
+
+    const is3Vec = document.getElementById('radio-dep-3vec')?.checked ?? true;
+    const v3Group = document.getElementById('group-dep-v3');
+    if (v3Group) v3Group.style.display = is3Vec ? 'block' : 'none';
+
+    const v1x = parseFloat(document.getElementById('slider-dep-v1x')?.value || 2);
+    const v1y = parseFloat(document.getElementById('slider-dep-v1y')?.value || 1);
+    const v2x = parseFloat(document.getElementById('slider-dep-v2x')?.value || -1);
+    const v2y = parseFloat(document.getElementById('slider-dep-v2y')?.value || 2);
+    const v3x = parseFloat(document.getElementById('slider-dep-v3x')?.value || 1);
+    const v3y = parseFloat(document.getElementById('slider-dep-v3y')?.value || 3);
+
+    const sV1x = document.getElementById('val-dep-v1x'); if (sV1x) sV1x.textContent = v1x;
+    const sV1y = document.getElementById('val-dep-v1y'); if (sV1y) sV1y.textContent = v1y;
+    const sV2x = document.getElementById('val-dep-v2x'); if (sV2x) sV2x.textContent = v2x;
+    const sV2y = document.getElementById('val-dep-v2y'); if (sV2y) sV2y.textContent = v2y;
+    const sV3x = document.getElementById('val-dep-v3x'); if (sV3x) sV3x.textContent = v3x;
+    const sV3y = document.getElementById('val-dep-v3y'); if (sV3y) sV3y.textContent = v3y;
+
+    const det12 = v1x * v2y - v1y * v2x;
+    const isV1Zero = Math.abs(v1x) < 1e-4 && Math.abs(v1y) < 1e-4;
+    const isV2Zero = Math.abs(v2x) < 1e-4 && Math.abs(v2y) < 1e-4;
+    const isV3Zero = Math.abs(v3x) < 1e-4 && Math.abs(v3y) < 1e-4;
+
+    const maxAbsCoord = Math.max(
+        Math.abs(v1x), Math.abs(v1y),
+        Math.abs(v2x), Math.abs(v2y),
+        is3Vec ? Math.max(Math.abs(v3x), Math.abs(v3y)) : 0,
+        2.5
+    );
+    const rLimit = Math.min(8.0, Math.max(4.2, Math.ceil((maxAbsCoord + 0.8) * 2) / 2));
+
+    const traces = [];
+    const arrowAnnotations = [];
+
+    if (!is3Vec) {
+        // --- 2 ВЕКТОРА В R² ---
+        const isCollinear = Math.abs(det12) < 1e-4;
+        const area = Math.abs(det12);
+
+        // Параллелограмм на v1 и v2
+        traces.push({
+            x: [0, v1x, v1x + v2x, v2x, 0],
+            y: [0, v1y, v1y + v2y, v2y, 0],
+            mode: 'lines',
+            type: 'scatter',
+            fill: 'toself',
+            fillcolor: isCollinear ? 'rgba(179, 74, 59, 0.1)' : 'rgba(184, 134, 59, 0.14)',
+            name: `Параллелограмм (S = ${area.toFixed(2)})`,
+            line: { color: isCollinear ? '#b34a3b' : '#b8863b', width: 1.6, dash: 'dash' },
+            hoverinfo: 'none'
+        });
+
+        // Вектор v1
+        traces.push({
+            x: [0, v1x], y: [0, v1y],
+            mode: 'lines+text', type: 'scatter',
+            name: 'Вектор v₁',
+            line: { color: '#75523c', width: 3.5 },
+            text: ['', 'v₁'], textposition: 'top right',
+            textfont: { color: '#75523c', size: 14, weight: 700 },
+            hoverinfo: 'text', hovertext: `v₁ = (${v1x}, ${v1y})`
+        });
+        if (!isV1Zero) {
+            arrowAnnotations.push({
+                x: v1x, y: v1y, ax: 0, ay: 0,
+                xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+                showarrow: true, arrowhead: 2, arrowsize: 1.0, arrowwidth: 3.0, arrowcolor: '#75523c'
+            });
+        }
+
+        // Вектор v2
+        traces.push({
+            x: [0, v2x], y: [0, v2y],
+            mode: 'lines+text', type: 'scatter',
+            name: 'Вектор v₂',
+            line: { color: '#5f7a4e', width: 3.5 },
+            text: ['', 'v₂'], textposition: 'top left',
+            textfont: { color: '#5f7a4e', size: 14, weight: 700 },
+            hoverinfo: 'text', hovertext: `v₂ = (${v2x}, ${v2y})`
+        });
+        if (!isV2Zero) {
+            arrowAnnotations.push({
+                x: v2x, y: v2y, ax: 0, ay: 0,
+                xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+                showarrow: true, arrowhead: 2, arrowsize: 1.0, arrowwidth: 3.0, arrowcolor: '#5f7a4e'
+            });
+        }
+
+        // Аналитика 2 вектора
+        if (calcBox) {
+            if (isCollinear) {
+                let alpha1 = 0, alpha2 = 0;
+                if (!isV1Zero && !isV2Zero) {
+                    alpha1 = (Math.abs(v1x) > 1e-4) ? (v2x / v1x) : (v2y / v1y);
+                    alpha2 = -1;
+                } else if (isV1Zero && !isV2Zero) {
+                    alpha1 = 1; alpha2 = 0;
+                } else {
+                    alpha1 = 0; alpha2 = 1;
+                }
+                calcBox.innerHTML = `
+                    <div class="callout-title" style="color:var(--danger);">
+                        Результат: Система векторов {v₁, v₂} линейно зависима (ЛЗ)
+                    </div>
+                    <div style="font-size:0.9rem; line-height:1.55;">
+                        <div class="grid-2" style="gap:1rem; margin-top:0.4rem;">
+                            <div>
+                                <b>1. Матрица векторов и определитель:</b>
+                                $$V = \\begin{pmatrix} ${v1x} & ${v2x} \\\\ ${v1y} & ${v2y} \\end{pmatrix}, \\quad \\det(V) = (${v1x})(${v2y}) - (${v1y})(${v2x}) = \\mathbf{${det12.toFixed(2)}} = 0$$
+                                Площадь натянутого параллелограмма $S = |\\det(V)| = 0$. Векторы лежат на одной прямой (коллинеарны).
+                            </div>
+                            <div>
+                                <b>2. Нетривиальное решение однородной СЛАУ:</b>
+                                Уравнение $\\alpha_1 v_1 + \\alpha_2 v_2 = \\mathbf{0}$ имеет бесконечно много ненулевых решений. Например:
+                                $$\alpha = \\begin{pmatrix} ${alpha1.toFixed(2)} \\\\ ${alpha2.toFixed(2)} \\end{pmatrix} \\ne \\mathbf{0}$$
+                                $$(${alpha1.toFixed(2)}) \\begin{pmatrix} ${v1x} \\\\ ${v1y} \\end{pmatrix} + (${alpha2.toFixed(2)}) \\begin{pmatrix} ${v2x} \\\\ ${v2y} \\end{pmatrix} = \\begin{pmatrix} 0.00 \\\\ 0.00 \\end{pmatrix} = \\mathbf{0}$$
+                            </div>
+                        </div>
+                        <div style="margin-top:0.6rem; padding-top:0.5rem; border-top:1px dashed #d8cfc4; font-size:0.87rem; color:var(--text-muted);">
+                            <b>Вывод по теореме о критерии ЛЗ:</b> Векторы выражаются друг через друга (один пропорционален другому), поэтому система не может образовывать базис плоскости.
+                        </div>
+                    </div>
+                `;
+            } else {
+                calcBox.innerHTML = `
+                    <div class="callout-title" style="color:var(--success);">
+                        Результат: Система векторов {v₁, v₂} линейно независима (ЛНЗ)
+                    </div>
+                    <div style="font-size:0.9rem; line-height:1.55;">
+                        <div class="grid-2" style="gap:1rem; margin-top:0.4rem;">
+                            <div>
+                                <b>1. Матрица векторов и определитель:</b>
+                                $$V = \\begin{pmatrix} ${v1x} & ${v2x} \\\\ ${v1y} & ${v2y} \\end{pmatrix}, \\quad \\det(V) = (${v1x})(${v2y}) - (${v1y})(${v2x}) = \\mathbf{${det12.toFixed(2)}} \\ne 0$$
+                                Площадь натянутого параллелограмма $S = |\\det(V)| = ${area.toFixed(2)} > 0$. Векторы не лежат на одной прямой.
+                            </div>
+                            <div>
+                                <b>2. Однородная система уравнений:</b>
+                                $$V \\alpha = \\mathbf{0} \\iff \\begin{pmatrix} ${v1x} & ${v2x} \\\\ ${v1y} & ${v2y} \\end{pmatrix} \\begin{pmatrix} \\alpha_1 \\\\ \\alpha_2 \\end{pmatrix} = \\begin{pmatrix} 0 \\\\ 0 \\end{pmatrix}$$
+                                Так как $\\det(V) \\ne 0$, матрица обратима: единственным решением является <b>строго тривиальное</b> $\\alpha_1 = 0, \\alpha_2 = 0$.
+                            </div>
+                        </div>
+                        <div style="margin-top:0.6rem; padding-top:0.5rem; border-top:1px dashed #d8cfc4; font-size:0.87rem; color:var(--text-muted);">
+                            <b>Вывод по определению:</b> Ни один из векторов не выражается через другой. Система образует базис двумерного пространства $\\mathbb{R}^2$ ($\\dim = 2$).
+                        </div>
+                    </div>
+                `;
+            }
+        }
+    } else {
+        // --- 3 ВЕКТОРА В R² (Свойство > n векторов) ---
+        let c1 = 0, c2 = 0;
+        let canDecompose = false;
+
+        if (Math.abs(det12) > 1e-4) {
+            c1 = (v3x * v2y - v3y * v2x) / det12;
+            c2 = (-v3x * v1y + v3y * v1x) / det12;
+            canDecompose = true;
+        }
+
+        const p1x = canDecompose ? c1 * v1x : 0;
+        const p1y = canDecompose ? c1 * v1y : 0;
+        const p2x = canDecompose ? c2 * v2x : 0;
+        const p2y = canDecompose ? c2 * v2y : 0;
+
+        // Замкнутый векторный многоугольник: 0 -> c1*v1 -> c1*v1 + c2*v2 (=v3) -> 0
+        if (canDecompose) {
+            traces.push({
+                x: [0, p1x, v3x, 0],
+                y: [0, p1y, v3y, 0],
+                mode: 'lines',
+                type: 'scatter',
+                name: 'Замкнутый контур c₁v₁ + c₂v₂ - v₃ = 0',
+                line: { color: '#8c7d70', width: 2, dash: 'dot' },
+                hoverinfo: 'none'
+            });
+
+            // Параллелограмм разложения
+            traces.push({
+                x: [p1x, v3x, null, p2x, v3x],
+                y: [p1y, v3y, null, p2y, v3y],
+                mode: 'lines',
+                type: 'scatter',
+                name: 'Разложение v₃ = c₁v₁ + c₂v₂',
+                line: { color: '#b34a3b', width: 1.4, dash: 'dash' },
+                hoverinfo: 'none'
+            });
+        }
+
+        // Вектор v1
+        traces.push({
+            x: [0, v1x], y: [0, v1y],
+            mode: 'lines+text', type: 'scatter',
+            name: 'Вектор v₁',
+            line: { color: '#75523c', width: 3.5 },
+            text: ['', 'v₁'], textposition: 'top right',
+            textfont: { color: '#75523c', size: 14, weight: 700 },
+            hoverinfo: 'text', hovertext: `v₁ = (${v1x}, ${v1y})`
+        });
+        if (!isV1Zero) {
+            arrowAnnotations.push({
+                x: v1x, y: v1y, ax: 0, ay: 0,
+                xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+                showarrow: true, arrowhead: 2, arrowsize: 1.0, arrowwidth: 3.0, arrowcolor: '#75523c'
+            });
+        }
+
+        // Вектор v2
+        traces.push({
+            x: [0, v2x], y: [0, v2y],
+            mode: 'lines+text', type: 'scatter',
+            name: 'Вектор v₂',
+            line: { color: '#5f7a4e', width: 3.5 },
+            text: ['', 'v₂'], textposition: 'top left',
+            textfont: { color: '#5f7a4e', size: 14, weight: 700 },
+            hoverinfo: 'text', hovertext: `v₂ = (${v2x}, ${v2y})`
+        });
+        if (!isV2Zero) {
+            arrowAnnotations.push({
+                x: v2x, y: v2y, ax: 0, ay: 0,
+                xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+                showarrow: true, arrowhead: 2, arrowsize: 1.0, arrowwidth: 3.0, arrowcolor: '#5f7a4e'
+            });
+        }
+
+        // Вектор v3
+        traces.push({
+            x: [0, v3x], y: [0, v3y],
+            mode: 'lines+text', type: 'scatter',
+            name: 'Вектор v₃',
+            line: { color: '#b34a3b', width: 3.5 },
+            text: ['', 'v₃'], textposition: 'top right',
+            textfont: { color: '#b34a3b', size: 14, weight: 700 },
+            hoverinfo: 'text', hovertext: `v₃ = (${v3x}, ${v3y})`
+        });
+        if (!isV3Zero) {
+            arrowAnnotations.push({
+                x: v3x, y: v3y, ax: 0, ay: 0,
+                xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+                showarrow: true, arrowhead: 2, arrowsize: 1.0, arrowwidth: 3.0, arrowcolor: '#b34a3b'
+            });
+        }
+
+        if (calcBox) {
+            calcBox.innerHTML = `
+                <div class="callout-title" style="color:var(--danger);">
+                    Фундаментальный факт: Любые 3 вектора в ℝ² всегда линейно зависимы (k = 3 > n = 2)
+                </div>
+                <div style="font-size:0.9rem; line-height:1.55;">
+                    <div class="grid-2" style="gap:1rem; margin-top:0.4rem;">
+                        <div>
+                            <b>1. Матрица системы размера 2 × 3:</b>
+                            $$V = \\begin{pmatrix} ${v1x} & ${v2x} & ${v3x} \\\\ ${v1y} & ${v2y} & ${v3y} \\end{pmatrix}, \\quad \\operatorname{rank}(V) \\le 2 < 3$$
+                            Число неизвестных ($3$) превышает число уравнений ($2$). Дефект ядра $\\operatorname{nullity}(V) = 3 - \\operatorname{rank}(V) \\ge 1$, поэтому нетривиальное решение гарантированно существует!
+                        </div>
+                        <div>
+                            <b>2. Нетривиальная линейная комбинация, равная 0:</b>
+                            ${canDecompose ? `
+                            Вектор $v_3$ выражается через $v_1, v_2$:
+                            $$v_3 = ${c1.toFixed(2)} v_1 + ${c2.toFixed(2)} v_2$$
+                            Перенося $v_3$ в левую часть, получаем нетривиальный вектор коэффициентов $\\alpha = (${c1.toFixed(2)}, ${c2.toFixed(2)}, -1) \\ne \\mathbf{0}$:
+                            $$${c1.toFixed(2)} v_1 + ${c2.toFixed(2)} v_2 - 1.00 v_3 = \\mathbf{0}$$
+                            ` : `
+                            Векторы $v_1$ и $v_2$ коллинеарны, поэтому нетривиальная комбинация существует уже для пары $\{v_1, v_2\}$.
+                            `}
+                        </div>
+                    </div>
+                    <div style="margin-top:0.6rem; padding-top:0.5rem; border-top:1px dashed #d8cfc4; font-size:0.87rem; color:var(--text-muted);">
+                        <b>Геометрический смысл:</b> Цепочка сложения векторов $c_1 v_1 + c_2 v_2 + (-v_3)$ замыкается точно в начало координат $(0,0)$ (пунктирный треугольник на графике).
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    const isMobile = window.innerWidth < 800;
+    const layout = {
+        title: {
+            text: !is3Vec
+                ? (Math.abs(det12) < 1e-4 ? 'Коллинеарные векторы (det = 0, Линейно Зависимы)' : 'Неколлинеарные векторы (det ≠ 0, Линейно Независимы)')
+                : '3 вектора на плоскости (гарантированно Линейно Зависимы, k > n)',
+            font: { size: 14, color: '#2a1d17', family: 'Inter, sans-serif' }
+        },
+        autosize: true,
+        height: 500,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        xaxis: {
+            title: { text: 'x₁', font: { size: 13, color: '#55443d' } },
+            range: [-rLimit, rLimit],
+            zeroline: true, zerolinecolor: '#8c7d70', zerolinewidth: 1.5,
+            gridcolor: '#ede8e1'
+        },
+        yaxis: {
+            title: { text: 'x₂', font: { size: 13, color: '#55443d' } },
+            range: [-rLimit, rLimit],
+            scaleanchor: 'x', scaleratio: 1,
+            zeroline: true, zerolinecolor: '#8c7d70', zerolinewidth: 1.5,
+            gridcolor: '#ede8e1'
+        },
+        annotations: arrowAnnotations,
+        margin: isMobile 
+            ? { l: 45, r: 20, t: 45, b: 90 }
+            : { l: 45, r: 180, t: 45, b: 45 },
+        showlegend: true,
+        legend: isMobile
+            ? {
+                orientation: 'h', x: 0.5, xanchor: 'center', y: -0.22,
+                font: { size: 10 }, bgcolor: '#faf8f5', bordercolor: '#e8e2d9', borderwidth: 1
+            }
+            : {
+                orientation: 'v', x: 1.02, xanchor: 'left', y: 0.5, yanchor: 'middle',
+                font: { size: 11 }, bgcolor: '#faf8f5', bordercolor: '#e8e2d9', borderwidth: 1
+            }
+    };
+
+    Plotly.react(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+
+    if (calcBox && window.renderMathInElement) {
+        window.renderMathInElement(calcBox, {
+            delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+        });
+    }
+}
+
+function renderDep3D() {
+    const plotEl = document.getElementById('plot-dep-3d');
+    const calcBox = document.getElementById('dep-3d-calc-box');
+    if (!plotEl) return;
+
+    const c1 = parseFloat(document.getElementById('slider-dep-3d-c1')?.value || 1.2);
+    const c2 = parseFloat(document.getElementById('slider-dep-3d-c2')?.value || -0.8);
+    const h = parseFloat(document.getElementById('slider-dep-3d-h')?.value || 0.0);
+
+    const sC1 = document.getElementById('val-dep-3d-c1'); if (sC1) sC1.textContent = c1.toFixed(1);
+    const sC2 = document.getElementById('val-dep-3d-c2'); if (sC2) sC2.textContent = c2.toFixed(1);
+    const sH = document.getElementById('val-dep-3d-h'); if (sH) sH.textContent = h.toFixed(1);
+
+    const v1 = [1.5, 0.2, 0.4];
+    const v2 = [0.3, 1.4, 0.4];
+
+    // Нормаль n = v1 x v2
+    const nx = v1[1] * v2[2] - v1[2] * v2[1];
+    const ny = v1[2] * v2[0] - v1[0] * v2[2];
+    const nz = v1[0] * v2[1] - v1[1] * v2[0];
+    const nLen = Math.sqrt(nx * nx + ny * ny + nz * nz);
+    const unx = nx / nLen, uny = ny / nLen, unz = nz / nLen;
+
+    // Проекция на плоскость Span(v1, v2)
+    const px0 = c1 * v1[0] + c2 * v2[0];
+    const py0 = c1 * v1[1] + c2 * v2[1];
+    const pz0 = c1 * v1[2] + c2 * v2[2];
+
+    // Вектор v3 с подъемом h по нормали
+    const v3 = [
+        px0 + h * unx,
+        py0 + h * uny,
+        pz0 + h * unz
+    ];
+
+    // Сетка плоскости Span(v1, v2)
+    const meshX = [], meshY = [], meshZ = [];
+    const steps = [-1.5, -0.75, 0, 0.75, 1.5];
+    for (let s of steps) {
+        const rowX = [], rowY = [], rowZ = [];
+        for (let t of steps) {
+            rowX.push(s * v1[0] + t * v2[0]);
+            rowY.push(s * v1[1] + t * v2[1]);
+            rowZ.push(s * v1[2] + t * v2[2]);
+        }
+        meshX.push(rowX);
+        meshY.push(rowY);
+        meshZ.push(rowZ);
+    }
+
+    // Определитель 3x3 матрицы V = [v1 | v2 | v3]
+    const det = v1[0] * (v2[1] * v3[2] - v2[2] * v3[1])
+              - v1[1] * (v2[0] * v3[2] - v2[2] * v3[0])
+              + v1[2] * (v2[0] * v3[1] - v2[1] * v3[0]);
+    const vol = Math.abs(det);
+    const isCoplanar = Math.abs(h) < 0.05 || vol < 0.02;
+
+    const traces = [
+        // Поверхность плоскости Span(v1, v2)
+        {
+            type: 'surface',
+            x: meshX, y: meshY, z: meshZ,
+            colorscale: 'YlOrBr',
+            opacity: 0.35,
+            showscale: false,
+            name: 'Плоскость Span(v₁, v₂)',
+            hoverinfo: 'name'
+        },
+        // Вектор v1
+        {
+            type: 'scatter3d', mode: 'lines+markers+text',
+            x: [0, v1[0]], y: [0, v1[1]], z: [0, v1[2]],
+            line: { color: '#2a1d17', width: 7 },
+            marker: { size: [0, 5], color: '#2a1d17' },
+            text: ['', 'v₁'], textposition: 'top center',
+            textfont: { color: '#2a1d17', size: 14, weight: 700 },
+            name: 'Вектор v₁'
+        },
+        // Вектор v2
+        {
+            type: 'scatter3d', mode: 'lines+markers+text',
+            x: [0, v2[0]], y: [0, v2[1]], z: [0, v2[2]],
+            line: { color: '#5f7a4e', width: 7 },
+            marker: { size: [0, 5], color: '#5f7a4e' },
+            text: ['', 'v₂'], textposition: 'top center',
+            textfont: { color: '#5f7a4e', size: 14, weight: 700 },
+            name: 'Вектор v₂'
+        },
+        // Вектор v3
+        {
+            type: 'scatter3d', mode: 'lines+markers+text',
+            x: [0, v3[0]], y: [0, v3[1]], z: [0, v3[2]],
+            line: { color: isCoplanar ? '#b34a3b' : '#b8863b', width: 7 },
+            marker: { size: [0, 6], color: isCoplanar ? '#b34a3b' : '#b8863b' },
+            text: ['', 'v₃'], textposition: 'top center',
+            textfont: { color: isCoplanar ? '#b34a3b' : '#b8863b', size: 14, weight: 700 },
+            name: isCoplanar ? 'Вектор v₃ (в плоскости → ЛЗ)' : 'Вектор v₃ (вне плоскости → ЛНЗ)'
+        }
+    ];
+
+    // Пунктир опускания высоты на плоскость, если h != 0
+    if (!isCoplanar) {
+        traces.push({
+            type: 'scatter3d', mode: 'lines',
+            x: [v3[0], px0], y: [v3[1], py0], z: [v3[2], pz0],
+            line: { color: '#b34a3b', width: 4, dash: 'dash' },
+            name: `Высота h = ${h.toFixed(1)} над плоскостью`,
+            hoverinfo: 'name'
+        });
+    }
+
+    const layout = {
+        title: {
+            text: isCoplanar
+                ? 'Векторы компланарны: det = 0, Объем = 0 (Линейно Зависимы)'
+                : `Векторы некомпланарны: det = ${det.toFixed(2)}, Объем = ${vol.toFixed(2)} > 0 (Линейно Независимы)`,
+            font: { size: 14, color: '#2a1d17', family: 'Inter, sans-serif' }
+        },
+        height: 500,
+        autosize: true,
+        uirevision: 'dep-3d',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        font: { family: 'Inter, sans-serif', color: '#2a1d17' },
+        scene: {
+            xaxis: { title: 'X', range: [-2.5, 2.5], gridcolor: '#ede8e1', zerolinecolor: '#8c7d70' },
+            yaxis: { title: 'Y', range: [-2.5, 2.5], gridcolor: '#ede8e1', zerolinecolor: '#8c7d70' },
+            zaxis: { title: 'Z', range: [-2.5, 2.5], gridcolor: '#ede8e1', zerolinecolor: '#8c7d70' },
+            aspectmode: 'cube',
+            uirevision: 'dep-3d'
+        },
+        margin: { l: 0, r: 0, t: 40, b: 0 }
+    };
+
+    Plotly.react(plotEl, traces, layout, { responsive: true });
+
+    if (calcBox) {
+        if (isCoplanar) {
+            calcBox.innerHTML = `
+                <div class="callout-title" style="color:var(--danger);">
+                    Результат: Система {v₁, v₂, v₃} линейно зависима (компланарность)
+                </div>
+                <div style="font-size:0.9rem; line-height:1.55;">
+                    <div class="grid-2" style="gap:1rem; margin-top:0.4rem;">
+                        <div>
+                            <b>1. Матрица векторов и определитель (смешанное произведение):</b>
+                            $$V = \\begin{pmatrix} 1.5 & 0.3 & ${v3[0].toFixed(2)} \\\\ 0.2 & 1.4 & ${v3[1].toFixed(2)} \\\\ 0.4 & 0.4 & ${v3[2].toFixed(2)} \\end{pmatrix}, \\quad \\det(V) = \\mathbf{${det.toFixed(2)}} = 0$$
+                            Объем натянутого параллелепипеда $V_{\\text{vol}} = |\\det(V)| = 0$. Вектор $v_3$ полностью лежит в плоскости $\\operatorname{Span}(v_1, v_2)$.
+                        </div>
+                        <div>
+                            <b>2. Выражение через остальные векторы:</b>
+                            $$v_3 = ${c1.toFixed(1)} v_1 + (${c2.toFixed(1)}) v_2$$
+                            Нетривиальная комбинация, доказывающая равенство нулю:
+                            $$${c1.toFixed(1)} v_1 + (${c2.toFixed(1)}) v_2 - 1.00 v_3 = \\mathbf{0}$$
+                            где вектор коэффициентов $\\alpha = (${c1.toFixed(1)}, ${c2.toFixed(1)}, -1.0) \\ne \\mathbf{0}$.
+                        </div>
+                    </div>
+                    <div style="margin-top:0.6rem; padding-top:0.5rem; border-top:1px dashed #d8cfc4; font-size:0.87rem; color:var(--text-muted);">
+                        <b>Вывод:</b> Система из 3 векторов не способна породить все трехмерное пространство $\\mathbb{R}^3$, так как размерность оболочки $\\dim \\operatorname{Span}(v_1, v_2, v_3) = 2 < 3$.
+                    </div>
+                </div>
+            `;
+        } else {
+            calcBox.innerHTML = `
+                <div class="callout-title" style="color:var(--success);">
+                    Результат: Система {v₁, v₂, v₃} линейно независима (образует базис в ℝ³)
+                </div>
+                <div style="font-size:0.9rem; line-height:1.55;">
+                    <div class="grid-2" style="gap:1rem; margin-top:0.4rem;">
+                        <div>
+                            <b>1. Матрица векторов и определитель:</b>
+                            $$V = \\begin{pmatrix} 1.5 & 0.3 & ${v3[0].toFixed(2)} \\\\ 0.2 & 1.4 & ${v3[1].toFixed(2)} \\\\ 0.4 & 0.4 & ${v3[2].toFixed(2)} \\end{pmatrix}, \\quad \\det(V) = \\mathbf{${det.toFixed(2)}} \\ne 0$$
+                            Объем натянутого параллелепипеда $V_{\\text{vol}} = |\\det(V)| = ${vol.toFixed(2)} > 0$. Векторы не лежат в одной плоскости (некомпланарны).
+                        </div>
+                        <div>
+                            <b>2. Однородная система СЛАУ:</b>
+                            $$V \\alpha = \\mathbf{0} \\iff \\alpha = \\mathbf{0}$$
+                            Так как $\\det(V) \\ne 0$, однородная система имеет <b>только тривиальное</b> решение $\\alpha_1 = \\alpha_2 = \\alpha_3 = 0$. Ни один вектор не выражается через два других.
+                        </div>
+                    </div>
+                    <div style="margin-top:0.6rem; padding-top:0.5rem; border-top:1px dashed #d8cfc4; font-size:0.87rem; color:var(--text-muted);">
+                        <b>Вывод:</b> Система $\{v_1, v_2, v_3\}$ линейно независима, имеет полный ранг $\\operatorname{rank} = 3$ и образует полноценный базис трехмерного пространства $\\mathbb{R}^3$.
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    if (calcBox && window.renderMathInElement) {
+        window.renderMathInElement(calcBox, {
+            delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+        });
+    }
+}
+
+// Пресеты для 1.4
+window.setDep2DPreset = function(type) {
+    const v1x = document.getElementById('slider-dep-v1x');
+    const v1y = document.getElementById('slider-dep-v1y');
+    const v2x = document.getElementById('slider-dep-v2x');
+    const v2y = document.getElementById('slider-dep-v2y');
+    const v3x = document.getElementById('slider-dep-v3x');
+    const v3y = document.getElementById('slider-dep-v3y');
+    const r2 = document.getElementById('radio-dep-2vec');
+    const r3 = document.getElementById('radio-dep-3vec');
+
+    const btns = ['btn-dep-preset-2d-indep', 'btn-dep-preset-2d-collinear', 'btn-dep-preset-2d-3vec', 'btn-dep-preset-2d-zero'];
+    btns.forEach(id => {
+        const b = document.getElementById(id);
+        if (b) {
+            b.classList.remove('btn-primary', 'active');
+            b.classList.add('btn-secondary');
+        }
+    });
+
+    if (type === 'indep') {
+        if (v1x) v1x.value = 2; if (v1y) v1y.value = 1;
+        if (v2x) v2x.value = -1; if (v2y) v2y.value = 2;
+        if (r2) r2.checked = true;
+        document.getElementById('btn-dep-preset-2d-indep')?.classList.add('btn-primary', 'active');
+        document.getElementById('btn-dep-preset-2d-indep')?.classList.remove('btn-secondary');
+    } else if (type === 'collinear') {
+        if (v1x) v1x.value = 1.5; if (v1y) v1y.value = 1;
+        if (v2x) v2x.value = 3; if (v2y) v2y.value = 2;
+        if (r2) r2.checked = true;
+        document.getElementById('btn-dep-preset-2d-collinear')?.classList.add('btn-primary', 'active');
+        document.getElementById('btn-dep-preset-2d-collinear')?.classList.remove('btn-secondary');
+    } else if (type === '3vec') {
+        if (v1x) v1x.value = 2; if (v1y) v1y.value = 1;
+        if (v2x) v2x.value = -1; if (v2y) v2y.value = 2;
+        if (v3x) v3x.value = 1; if (v3y) v3y.value = 3;
+        if (r3) r3.checked = true;
+        document.getElementById('btn-dep-preset-2d-3vec')?.classList.add('btn-primary', 'active');
+        document.getElementById('btn-dep-preset-2d-3vec')?.classList.remove('btn-secondary');
+    } else if (type === 'zero') {
+        if (v1x) v1x.value = 2; if (v1y) v1y.value = 1;
+        if (v2x) v2x.value = 0; if (v2y) v2y.value = 0;
+        if (r2) r2.checked = true;
+        document.getElementById('btn-dep-preset-2d-zero')?.classList.add('btn-primary', 'active');
+        document.getElementById('btn-dep-preset-2d-zero')?.classList.remove('btn-secondary');
+    }
+    renderDep2D();
+};
+
+window.setDep3DPreset = function(type) {
+    const sC1 = document.getElementById('slider-dep-3d-c1');
+    const sC2 = document.getElementById('slider-dep-3d-c2');
+    const sH = document.getElementById('slider-dep-3d-h');
+
+    const btns = ['btn-dep-preset-3d-coplanar', 'btn-dep-preset-3d-indep', 'btn-dep-preset-3d-collinear'];
+    btns.forEach(id => {
+        const b = document.getElementById(id);
+        if (b) {
+            b.classList.remove('btn-primary', 'active');
+            b.classList.add('btn-secondary');
+        }
+    });
+
+    if (type === 'coplanar') {
+        if (sC1) sC1.value = 1.2;
+        if (sC2) sC2.value = -0.8;
+        if (sH) sH.value = 0.0;
+        document.getElementById('btn-dep-preset-3d-coplanar')?.classList.add('btn-primary', 'active');
+        document.getElementById('btn-dep-preset-3d-coplanar')?.classList.remove('btn-secondary');
+    } else if (type === 'indep') {
+        if (sC1) sC1.value = 1.0;
+        if (sC2) sC2.value = 0.5;
+        if (sH) sH.value = 1.6;
+        document.getElementById('btn-dep-preset-3d-indep')?.classList.add('btn-primary', 'active');
+        document.getElementById('btn-dep-preset-3d-indep')?.classList.remove('btn-secondary');
+    } else if (type === 'collinear') {
+        if (sC1) sC1.value = 1.5;
+        if (sC2) sC2.value = 0.0;
+        if (sH) sH.value = 0.0;
+        document.getElementById('btn-dep-preset-3d-collinear')?.classList.add('btn-primary', 'active');
+        document.getElementById('btn-dep-preset-3d-collinear')?.classList.remove('btn-secondary');
+    }
+    renderDep3D();
+};
+
+function renderBasis2D() {
+    const plotEl = document.getElementById('plot-basis-2d');
+    const calcBox = document.getElementById('basis-2d-calc-box');
+    if (!plotEl) return;
+
+    const e1x = parseFloat(document.getElementById('slider-basis-e1x')?.value || 1);
+    const e1y = parseFloat(document.getElementById('slider-basis-e1y')?.value || 0);
+    const e2x = parseFloat(document.getElementById('slider-basis-e2x')?.value || 0);
+    const e2y = parseFloat(document.getElementById('slider-basis-e2y')?.value || 1);
+    const x1 = parseFloat(document.getElementById('slider-basis-x1')?.value || 3);
+    const x2 = parseFloat(document.getElementById('slider-basis-x2')?.value || 2);
+
+    const sE1x = document.getElementById('val-basis-e1x'); if (sE1x) sE1x.textContent = e1x;
+    const sE1y = document.getElementById('val-basis-e1y'); if (sE1y) sE1y.textContent = e1y;
+    const sE2x = document.getElementById('val-basis-e2x'); if (sE2x) sE2x.textContent = e2x;
+    const sE2y = document.getElementById('val-basis-e2y'); if (sE2y) sE2y.textContent = e2y;
+    const sX1 = document.getElementById('val-basis-x1'); if (sX1) sX1.textContent = x1;
+    const sX2 = document.getElementById('val-basis-x2'); if (sX2) sX2.textContent = x2;
+
+    const det = e1x * e2y - e1y * e2x;
+    const isDegenerate = Math.abs(det) < 1e-5;
+    const isOrthonormal = Math.abs(e1x - 1) < 1e-4 && Math.abs(e1y) < 1e-4 && Math.abs(e2x) < 1e-4 && Math.abs(e2y - 1) < 1e-4;
+
+    let c1 = 0, c2 = 0;
+    if (!isDegenerate) {
+        c1 = (x1 * e2y - x2 * e2x) / det;
+        c2 = (-x1 * e1y + x2 * e1x) / det;
+    }
+
+    const p1x = !isDegenerate ? c1 * e1x : 0;
+    const p1y = !isDegenerate ? c1 * e1y : 0;
+    const p2x = !isDegenerate ? c2 * e2x : 0;
+    const p2y = !isDegenerate ? c2 * e2y : 0;
+
+    const maxAbsCoord = Math.max(
+        Math.abs(x1), Math.abs(x2),
+        Math.abs(e1x), Math.abs(e1y),
+        Math.abs(e2x), Math.abs(e2y),
+        Math.abs(p1x), Math.abs(p1y),
+        Math.abs(p2x), Math.abs(p2y),
+        2.5
+    );
+    const rLimit = Math.min(8.0, Math.max(4.2, Math.ceil((maxAbsCoord + 0.8) * 2) / 2));
+
+    const traces = [];
+
+    // Косоугольная координатная сетка (рисуется только для неортонормированного базиса)
+    if (!isDegenerate && !isOrthonormal) {
+        const gridX = [];
+        const gridY = [];
+        const range = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
+        const spanT = rLimit * 2.0;
+
+        for (let k of range) {
+            gridX.push(k * e1x - spanT * e2x, k * e1x + spanT * e2x, null);
+            gridY.push(k * e1y - spanT * e2y, k * e1y + spanT * e2y, null);
+        }
+        for (let m of range) {
+            gridX.push(-spanT * e1x + m * e2x, spanT * e1x + m * e2x, null);
+            gridY.push(-spanT * e1y + m * e2y, spanT * e1y + m * e2y, null);
+        }
+
+        traces.push({
+            x: gridX,
+            y: gridY,
+            mode: 'lines',
+            type: 'scatter',
+            name: 'Косоугольная сетка',
+            showlegend: false,
+            line: { color: '#e5ded5', width: 1, dash: 'dot' },
+            hoverinfo: 'none'
+        });
+    }
+
+    if (!isDegenerate) {
+        // Параллелограмм разложения
+        traces.push({
+            x: [p1x, x1, null, p2x, x1],
+            y: [p1y, x2, null, p2y, x2],
+            mode: 'lines',
+            type: 'scatter',
+            name: 'Параллелограмм',
+            showlegend: false,
+            line: { color: '#b34a3b', width: 1.5, dash: 'dash' },
+            hoverinfo: 'none'
+        });
+
+        // Проекции c1*e1 и c2*e2
+        traces.push({
+            x: [0, p1x],
+            y: [0, p1y],
+            mode: 'lines',
+            type: 'scatter',
+            name: `c₁ e₁ = ${c1.toFixed(2)} e₁`,
+            line: { color: '#2a1d17', width: 2.2, dash: 'dashdot' },
+            hoverinfo: 'text',
+            text: `c₁ e₁ = (${p1x.toFixed(2)}, ${p1y.toFixed(2)})`
+        });
+
+        traces.push({
+            x: [0, p2x],
+            y: [0, p2y],
+            mode: 'lines',
+            type: 'scatter',
+            name: `c₂ e₂ = ${c2.toFixed(2)} e₂`,
+            line: { color: '#5f7a4e', width: 2.2, dash: 'dashdot' },
+            hoverinfo: 'text',
+            text: `c₂ e₂ = (${p2x.toFixed(2)}, ${p2y.toFixed(2)})`
+        });
+    }
+
+    // Вектор e1
+    traces.push({
+        x: [0, e1x],
+        y: [0, e1y],
+        mode: 'lines+text',
+        type: 'scatter',
+        name: 'Базис e₁',
+        line: { color: '#2a1d17', width: 3.5 },
+        text: ['', 'e₁'],
+        textposition: (Math.abs(e1y) < 0.3) ? 'bottom right' : 'top right',
+        textfont: { color: '#2a1d17', size: 14, weight: 700 },
+        hoverinfo: 'text',
+        hovertext: `e₁ = (${e1x}, ${e1y})`
+    });
+
+    // Вектор e2
+    traces.push({
+        x: [0, e2x],
+        y: [0, e2y],
+        mode: 'lines+text',
+        type: 'scatter',
+        name: 'Базис e₂',
+        line: { color: '#5f7a4e', width: 3.5 },
+        text: ['', 'e₂'],
+        textposition: (Math.abs(e2x) < 0.3) ? 'top left' : 'top right',
+        textfont: { color: '#5f7a4e', size: 14, weight: 700 },
+        hoverinfo: 'text',
+        hovertext: `e₂ = (${e2x}, ${e2y})`
+    });
+
+    // Целевой вектор x
+    traces.push({
+        x: [0, x1],
+        y: [0, x2],
+        mode: 'lines+text',
+        type: 'scatter',
+        name: 'Вектор x',
+        line: { color: '#8c4320', width: 4.5 },
+        text: ['', 'x'],
+        textposition: 'top right',
+        textfont: { color: '#8c4320', size: 15, weight: 700 },
+        hoverinfo: 'text',
+        hovertext: `x = (${x1}, ${x2})`
+    });
+
+    // Аккуратные стрелочные наконечники без кружков
+    const arrowAnnotations = [
+        {
+            x: e1x, y: e1y, ax: 0, ay: 0,
+            xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+            showarrow: true, arrowhead: 2, arrowsize: 1.0, arrowwidth: 3.0, arrowcolor: '#2a1d17'
+        },
+        {
+            x: e2x, y: e2y, ax: 0, ay: 0,
+            xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+            showarrow: true, arrowhead: 2, arrowsize: 1.0, arrowwidth: 3.0, arrowcolor: '#5f7a4e'
+        },
+        {
+            x: x1, y: x2, ax: 0, ay: 0,
+            xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+            showarrow: true, arrowhead: 2, arrowsize: 1.1, arrowwidth: 3.5, arrowcolor: '#8c4320'
+        }
+    ];
+
+    const isMobile = window.innerWidth < 800;
+    const layout = {
+        title: {
+            text: isDegenerate
+                ? 'Вырожденная система: векторы коллинеарны (det = 0, НЕ базис)'
+                : `Разложение: x = ${c1.toFixed(2)} e₁ + ${c2.toFixed(2)} e₂ (координаты: (${c1.toFixed(2)}, ${c2.toFixed(2)}))`,
+            font: { size: 14, color: '#2a1d17', family: 'Inter, sans-serif' }
+        },
+        autosize: true,
+        height: 500,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        xaxis: {
+            title: { text: 'x₁', font: { size: 13, color: '#55443d' } },
+            range: [-rLimit, rLimit],
+            zeroline: true,
+            zerolinecolor: '#8c7d70',
+            zerolinewidth: 1.5,
+            gridcolor: '#ede8e1'
+        },
+        yaxis: {
+            title: { text: 'x₂', font: { size: 13, color: '#55443d' } },
+            range: [-rLimit, rLimit],
+            scaleanchor: 'x',
+            scaleratio: 1,
+            zeroline: true,
+            zerolinecolor: '#8c7d70',
+            zerolinewidth: 1.5,
+            gridcolor: '#ede8e1'
+        },
+        annotations: arrowAnnotations,
+        margin: isMobile 
+            ? { l: 45, r: 20, t: 45, b: 90 }
+            : { l: 45, r: 180, t: 45, b: 45 },
+        showlegend: true,
+        legend: isMobile
+            ? {
+                orientation: 'h',
+                x: 0.5,
+                xanchor: 'center',
+                y: -0.22,
+                font: { size: 10 },
+                bgcolor: '#faf8f5',
+                bordercolor: '#e8e2d9',
+                borderwidth: 1
+            }
+            : {
+                orientation: 'v',
+                x: 1.02,
+                xanchor: 'left',
+                y: 0.5,
+                yanchor: 'middle',
+                font: { size: 11 },
+                bgcolor: '#faf8f5',
+                bordercolor: '#e8e2d9',
+                borderwidth: 1
+            }
+    };
+
+    Plotly.react(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+
+    if (calcBox) {
+        if (isDegenerate) {
+            calcBox.innerHTML = `
+                <div class="callout-title" style="color:var(--danger);">
+                    Внимание: Векторы e₁ и e₂ линейно зависимы!
+                </div>
+                <div style="font-size:0.9rem; line-height:1.55;">
+                    Определитель матрицы перехода $\\det(E) = e_{1x} e_{2y} - e_{1y} e_{2x} = ${det.toFixed(3)} = 0$.
+                    <br>
+                    Векторы лежат на одной прямой: линейная оболочка $\\operatorname{Span}(e_1, e_2)$ имеет размерность $\\dim = 1 < 2$.
+                    <br>
+                    <b>Вывод:</b> Система векторов $\{e_1, e_2\}$ не образует базис $\\mathbb{R}^2$. Произвольный вектор плоскости разложить по ним невозможно (если он не лежит на той же прямой) либо коэффициенты определяются неединственным образом.
+                </div>
+            `;
+        } else {
+            const checkX = c1 * e1x + c2 * e2x;
+            const checkY = c1 * e1y + c2 * e2y;
+            calcBox.innerHTML = `
+                <div class="callout-title" style="color:var(--primary-hover);">
+                    Аналитический расчёт координат вектора x в базисе {e₁, e₂}
+                </div>
+                <div style="font-size:0.9rem; line-height:1.55;">
+                    <div class="grid-2" style="gap:1rem; margin-top:0.4rem;">
+                        <div>
+                            <b>1. Матрица перехода и определитель:</b>
+                            $$E = \\begin{pmatrix} ${e1x} & ${e2x} \\\\ ${e1y} & ${e2y} \\end{pmatrix}, \\quad \\det(E) = (${e1x})(${e2y}) - (${e1y})(${e2x}) = ${det.toFixed(2)} \\ne 0$$
+                            Так как $\\det(E) \\ne 0$, векторы $e_1, e_2$ линейно независимы и образуют базис $\\mathbb{R}^2$ (размерность $\\dim = 2$).
+                        </div>
+                        <div>
+                            <b>2. Координаты вектора (по формуле Крамера / $E^{-1} x$):</b>
+                            $$c_1 = \\frac{(${x1})(${e2y}) - (${x2})(${e2x})}{${det.toFixed(2)}} = \\mathbf{${c1.toFixed(3)}}$$
+                            $$c_2 = \\frac{-(${x1})(${e1y}) + (${x2})(${e1x})}{${det.toFixed(2)}} = \\mathbf{${c2.toFixed(3)}}$$
+                        </div>
+                    </div>
+                    <div style="margin-top:0.6rem; padding-top:0.5rem; border-top:1px dashed #d8cfc4; font-size:0.87rem; color:var(--text-muted);">
+                        <b>Проверка теоремы о единственности разложения:</b><br>
+                        $c_1 e_1 + c_2 e_2 = ${c1.toFixed(2)} \\begin{pmatrix} ${e1x} \\\\ ${e1y} \\end{pmatrix} + ${c2.toFixed(2)} \\begin{pmatrix} ${e2x} \\\\ ${e2y} \\end{pmatrix} = \\begin{pmatrix} ${checkX.toFixed(2)} \\\\ ${checkY.toFixed(2)} \\end{pmatrix} = x$.
+                        Координаты $(c_1, c_2) = (${c1.toFixed(2)}, ${c2.toFixed(2)})$ определены <b>строго единственным образом</b>!
+                    </div>
+                </div>
+            `;
+        }
+
+        if (window.renderMathInElement) {
+            window.renderMathInElement(calcBox, {
+                delimiters: [
+                    { left: '$$', right: '$$', display: true },
+                    { left: '$', right: '$', display: false }
+                ],
+                throwOnError: false
+            });
+        }
+    }
+}
+
+function renderOneHot3D() {
+    const plotEl = document.getElementById('plot-onehot-3d');
+    const statsBox = document.getElementById('onehot-stats-box');
+    if (!plotEl) return;
+
+    let p1 = parseFloat(document.getElementById('slider-onehot-p1')?.value || 0.6);
+    let p2 = parseFloat(document.getElementById('slider-onehot-p2')?.value || 0.25);
+
+    if (p1 + p2 > 1.0) {
+        p2 = Math.max(0, 1.0 - p1);
+        const sliderP2 = document.getElementById('slider-onehot-p2');
+        if (sliderP2) sliderP2.value = p2;
+    }
+    const p3 = Math.max(0, 1.0 - p1 - p2);
+
+    const sP1 = document.getElementById('val-onehot-p1'); if (sP1) sP1.textContent = p1.toFixed(2);
+    const sP2 = document.getElementById('val-onehot-p2'); if (sP2) sP2.textContent = p2.toFixed(2);
+    const sP3 = document.getElementById('val-onehot-p3'); if (sP3) sP3.textContent = p3.toFixed(2);
+
+    const bar1 = document.getElementById('bar-onehot-p1');
+    const bar2 = document.getElementById('bar-onehot-p2');
+    const bar3 = document.getElementById('bar-onehot-p3');
+    if (bar1) bar1.style.width = (p1 * 100) + '%';
+    if (bar2) bar2.style.width = (p2 * 100) + '%';
+    if (bar3) bar3.style.width = (p3 * 100) + '%';
+
+    const simplexMesh = {
+        type: 'mesh3d',
+        x: [1, 0, 0],
+        y: [0, 1, 0],
+        z: [0, 0, 1],
+        i: [0],
+        j: [1],
+        k: [2],
+        color: '#d4c2b2',
+        opacity: 0.35,
+        name: '2-Симплекс (p₁ + p₂ + p₃ = 1)',
+        hoverinfo: 'name'
+    };
+
+    const edges = {
+        type: 'scatter3d',
+        mode: 'lines',
+        x: [1, 0, 0, 1],
+        y: [0, 1, 0, 0],
+        z: [0, 0, 1, 0],
+        line: { color: '#75523c', width: 4 },
+        name: 'Ребра симплекса (расстояние √2)',
+        hoverinfo: 'none'
+    };
+
+    const basisPoints = {
+        type: 'scatter3d',
+        mode: 'markers+text',
+        x: [1, 0, 0],
+        y: [0, 1, 0],
+        z: [0, 0, 1],
+        marker: { size: 7, color: ['#2a1d17', '#75523c', '#5f7a4e'] },
+        text: ['e₁ (Кот)', 'e₂ (Собака)', 'e₃ (Птица)'],
+        textposition: 'top center',
+        textfont: { size: 12, color: '#2a1d17', weight: 700 },
+        name: 'Стандартный базис e₁, e₂, e₃'
+    };
+
+    const probPoint = {
+        type: 'scatter3d',
+        mode: 'markers+text',
+        x: [p1],
+        y: [p2],
+        z: [p3],
+        marker: { size: 9, color: '#b34a3b', symbol: 'circle' },
+        text: [`p = (${p1.toFixed(2)}, ${p2.toFixed(2)}, ${p3.toFixed(2)})`],
+        textposition: 'top center',
+        textfont: { size: 12, color: '#b34a3b', weight: 700 },
+        name: 'Вектор вероятностей p'
+    };
+
+    const vectorRay = {
+        type: 'scatter3d',
+        mode: 'lines',
+        x: [0, p1],
+        y: [0, p2],
+        z: [0, p3],
+        line: { color: '#b34a3b', width: 5 },
+        name: 'Вектор p = p₁ e₁ + p₂ e₂ + p₃ e₃'
+    };
+
+    const layout = {
+        title: {
+            text: `One-Hot геометрия в ℝ³: p = ${p1.toFixed(2)} e₁ + ${p2.toFixed(2)} e₂ + ${p3.toFixed(2)} e₃`,
+            font: { size: 13, color: '#2a1d17' }
+        },
+        autosize: true,
+        height: 450,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        margin: { l: 20, r: 20, t: 35, b: 70 },
+        scene: {
+            xaxis: { title: 'e₁ (Кот)', range: [0, 1.2], gridcolor: '#f0ece6' },
+            yaxis: { title: 'e₂ (Собака)', range: [0, 1.2], gridcolor: '#f0ece6' },
+            zaxis: { title: 'e₃ (Птица)', range: [0, 1.2], gridcolor: '#f0ece6' },
+            camera: {
+                eye: { x: 1.5, y: 1.5, z: 1.3 }
+            }
+        },
+        showlegend: true,
+        legend: {
+            orientation: 'h',
+            x: 0.5,
+            xanchor: 'center',
+            y: -0.15,
+            font: { size: 11 },
+            bgcolor: 'rgba(255, 255, 255, 0.9)',
+            bordercolor: '#e8e2d9',
+            borderwidth: 1
+        }
+    };
+
+    Plotly.react(plotEl, [simplexMesh, edges, basisPoints, vectorRay, probPoint], layout, { responsive: true, displayModeBar: false });
+
+    if (statsBox) {
+        statsBox.innerHTML = `
+            <div class="callout-title" style="color:var(--primary-hover);">
+                Геометрические свойства стандартного базиса в машинном обучении
+            </div>
+            <div style="font-size:0.9rem; line-height:1.55;">
+                <div class="grid-2" style="gap:1rem; margin-top:0.4rem;">
+                    <div>
+                        <b>1. Равноудалённость и ортогональность:</b>
+                        <ul style="margin:0.25rem 0 0 1.2rem; padding:0;">
+                            <li>Скалярное произведение: $\\langle e_i, e_j \\rangle = 0$ при $i \\ne j$ (категории полностью ортогональны).</li>
+                            <li>Евклидово расстояние: $\\|e_i - e_j\\|_2 = \\sqrt{1^2 + (-1)^2 + 0^2} = \\sqrt{2} \\approx 1.414$ для любой пары.</li>
+                            <li>Ни одна категория не ближе к другой: исключается искусственная иерархия признаков.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <b>2. Разложение вероятностей классификатора (Softmax):</b>
+                        <ul style="margin:0.25rem 0 0 1.2rem; padding:0;">
+                            <li>Координаты вектора $p$: $p = ${p1.toFixed(2)} e_1 + ${p2.toFixed(2)} e_2 + ${p3.toFixed(2)} e_3$.</li>
+                            <li>Условие нормировки: $p_1 + p_2 + p_3 = ${p1.toFixed(2)} + ${p2.toFixed(2)} + ${p3.toFixed(2)} = 1.00$.</li>
+                            <li>Множество всех вероятностных предсказаний — это <b>2-симплекс</b> с вершинами в базисных векторах One-Hot.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        `;
+        if (window.renderMathInElement) {
+            window.renderMathInElement(statsBox, {
+                delimiters: [
+                    { left: '$$', right: '$$', display: true },
+                    { left: '$', right: '$', display: false }
+                ],
+                throwOnError: false
+            });
+        }
+    }
+}
+
+// Пресеты базиса 2D
+window.setBasis2DPreset = function(presetKey) {
+    const sE1x = document.getElementById('slider-basis-e1x');
+    const sE1y = document.getElementById('slider-basis-e1y');
+    const sE2x = document.getElementById('slider-basis-e2x');
+    const sE2y = document.getElementById('slider-basis-e2y');
+
+    if (presetKey === 'std') {
+        if (sE1x) sE1x.value = 1;
+        if (sE1y) sE1y.value = 0;
+        if (sE2x) sE2x.value = 0;
+        if (sE2y) sE2y.value = 1;
+    } else if (presetKey === 'skew') {
+        if (sE1x) sE1x.value = 2;
+        if (sE1y) sE1y.value = 0.5;
+        if (sE2x) sE2x.value = 1;
+        if (sE2y) sE2y.value = 2;
+    } else if (presetKey === 'scaled') {
+        if (sE1x) sE1x.value = 2;
+        if (sE1y) sE1y.value = 1;
+        if (sE2x) sE2x.value = -1;
+        if (sE2y) sE2y.value = 2;
+    } else if (presetKey === 'degen') {
+        if (sE1x) sE1x.value = 2;
+        if (sE1y) sE1y.value = 1;
+        if (sE2x) sE2x.value = 4;
+        if (sE2y) sE2y.value = 2;
+    }
+
+    const presets = ['std', 'skew', 'scaled', 'degen'];
+    presets.forEach(p => {
+        const btn = document.getElementById(`btn-basis-preset-${p}`);
+        if (btn) {
+            if (p === presetKey) {
+                btn.classList.add('active', 'btn-primary');
+                btn.classList.remove('btn-secondary');
+            } else {
+                btn.classList.remove('active', 'btn-primary');
+                btn.classList.add('btn-secondary');
+            }
+        }
+    });
+
+    renderBasis2D();
+};
+
+
 function renderSpan3D(isDependent = true) {
     const container = document.getElementById('plot-span-3d');
     if (!container) return;
@@ -1057,7 +2179,21 @@ function setupNavigation() {
 }
 
 function triggerRenderForSection(sectionId) {
-    if (sectionId === 'sec-1-3') {
+    if (sectionId === 'sec-1-4') {
+        const is2D = document.getElementById('dep-2d-container-view')?.style.display !== 'none';
+        if (is2D) {
+            renderDep2D();
+        } else {
+            renderDep3D();
+        }
+    } else if (sectionId === 'sec-1-5') {
+        const is2D = document.getElementById('basis-2d-container-view')?.style.display !== 'none';
+        if (is2D) {
+            renderBasis2D();
+        } else {
+            renderOneHot3D();
+        }
+    } else if (sectionId === 'sec-1-3') {
         renderSpan3D(true);
     } else if (sectionId === 'sec-1-6') {
         renderRankCollapse3D(false);
@@ -1311,7 +2447,7 @@ function runLabExperiment() {
     Plotly.react('plot-lab-overlap', [trace12, trace2c, trace2inf], layoutOverlap, { responsive: true });
 
     document.getElementById('lab-conclusion-box').innerHTML = `
-        <h4>📝 Заключение по вопросу индивидуального варианта №${studentId}</h4>
+        <h4>Заключение по вопросу индивидуального варианта №${studentId}</h4>
         <p><b>Вопрос:</b> <i>${info.question}</i></p>
         <p style="margin-top:0.5rem;">
             <b>Анализ экспериментальных данных:</b><br>
@@ -1532,6 +2668,100 @@ window.setLoraModelPreset = function(presetKey) {
 
 
 document.addEventListener('DOMContentLoaded', () => {
+
+    // 1.4 Линейная зависимость, СЛАУ и геометрия
+    const btnDep2D = document.getElementById('btn-dep-mode-2d');
+    const btnDep3D = document.getElementById('btn-dep-mode-3d');
+    const viewDep2D = document.getElementById('dep-2d-container-view');
+    const viewDep3D = document.getElementById('dep-3d-container-view');
+
+    btnDep2D?.addEventListener('click', () => {
+        if (viewDep2D) viewDep2D.style.display = 'block';
+        if (viewDep3D) viewDep3D.style.display = 'none';
+        btnDep2D.classList.remove('btn-secondary');
+        btnDep2D.classList.add('btn-primary');
+        btnDep3D?.classList.remove('btn-primary');
+        btnDep3D?.classList.add('btn-secondary');
+        renderDep2D();
+    });
+
+    btnDep3D?.addEventListener('click', () => {
+        if (viewDep2D) viewDep2D.style.display = 'none';
+        if (viewDep3D) viewDep3D.style.display = 'block';
+        btnDep3D.classList.remove('btn-secondary');
+        btnDep3D.classList.add('btn-primary');
+        btnDep2D?.classList.remove('btn-primary');
+        btnDep2D?.classList.add('btn-secondary');
+        renderDep3D();
+    });
+
+    // Пресеты 1.4 2D
+    document.getElementById('btn-dep-preset-2d-indep')?.addEventListener('click', () => window.setDep2DPreset('indep'));
+    document.getElementById('btn-dep-preset-2d-collinear')?.addEventListener('click', () => window.setDep2DPreset('collinear'));
+    document.getElementById('btn-dep-preset-2d-3vec')?.addEventListener('click', () => window.setDep2DPreset('3vec'));
+    document.getElementById('btn-dep-preset-2d-zero')?.addEventListener('click', () => window.setDep2DPreset('zero'));
+
+    // Радиокнопки числа векторов
+    document.getElementById('radio-dep-2vec')?.addEventListener('change', () => renderDep2D());
+    document.getElementById('radio-dep-3vec')?.addEventListener('change', () => renderDep2D());
+
+    // Ползунки 2D
+    ['v1x', 'v1y', 'v2x', 'v2y', 'v3x', 'v3y'].forEach(s => {
+        document.getElementById(`slider-dep-${s}`)?.addEventListener('input', rafThrottle(renderDep2D));
+    });
+
+    // Пресеты 1.4 3D
+    document.getElementById('btn-dep-preset-3d-coplanar')?.addEventListener('click', () => window.setDep3DPreset('coplanar'));
+    document.getElementById('btn-dep-preset-3d-indep')?.addEventListener('click', () => window.setDep3DPreset('indep'));
+    document.getElementById('btn-dep-preset-3d-collinear')?.addEventListener('click', () => window.setDep3DPreset('collinear'));
+
+    // Ползунки 3D
+    ['c1', 'c2', 'h'].forEach(s => {
+        document.getElementById(`slider-dep-3d-${s}`)?.addEventListener('input', rafThrottle(renderDep3D));
+    });
+
+    // 1.5 Базис, координаты и One-Hot
+    const btnBasis2D = document.getElementById('btn-basis-mode-2d');
+    const btnBasisOneHot = document.getElementById('btn-basis-mode-onehot');
+    const viewBasis2D = document.getElementById('basis-2d-container-view');
+    const viewBasisOneHot = document.getElementById('basis-onehot-container-view');
+
+    btnBasis2D?.addEventListener('click', () => {
+        if (viewBasis2D) viewBasis2D.style.display = 'block';
+        if (viewBasisOneHot) viewBasisOneHot.style.display = 'none';
+        btnBasis2D.classList.remove('btn-secondary');
+        btnBasis2D.classList.add('btn-primary');
+        btnBasisOneHot?.classList.remove('btn-primary');
+        btnBasisOneHot?.classList.add('btn-secondary');
+        renderBasis2D();
+    });
+
+    btnBasisOneHot?.addEventListener('click', () => {
+        if (viewBasis2D) viewBasis2D.style.display = 'none';
+        if (viewBasisOneHot) viewBasisOneHot.style.display = 'block';
+        btnBasisOneHot.classList.remove('btn-secondary');
+        btnBasisOneHot.classList.add('btn-primary');
+        btnBasis2D?.classList.remove('btn-primary');
+        btnBasis2D?.classList.add('btn-secondary');
+        renderOneHot3D();
+    });
+
+    // Пресеты базиса
+    document.getElementById('btn-basis-preset-std')?.addEventListener('click', () => window.setBasis2DPreset('std'));
+    document.getElementById('btn-basis-preset-skew')?.addEventListener('click', () => window.setBasis2DPreset('skew'));
+    document.getElementById('btn-basis-preset-scaled')?.addEventListener('click', () => window.setBasis2DPreset('scaled'));
+    document.getElementById('btn-basis-preset-degen')?.addEventListener('click', () => window.setBasis2DPreset('degen'));
+
+    // Ползунки 2D базиса
+    const basisSliders = ['e1x', 'e1y', 'e2x', 'e2y', 'x1', 'x2'];
+    basisSliders.forEach(s => {
+        document.getElementById(`slider-basis-${s}`)?.addEventListener('input', rafThrottle(renderBasis2D));
+    });
+
+    // Ползунки One-Hot симплекса
+    document.getElementById('slider-onehot-p1')?.addEventListener('input', rafThrottle(renderOneHot3D));
+    document.getElementById('slider-onehot-p2')?.addEventListener('input', rafThrottle(renderOneHot3D));
+
     setupMobileNav();
     setupNavigation();
     TTSController.init();
@@ -5128,7 +6358,7 @@ function runLab2Experiment() {
     const conclEl = document.getElementById('lab2-conclusion-box');
     if (conclEl) {
         conclEl.innerHTML = `
-            <h4>📝 Заключение по индивидуальному варианту №${studentId}</h4>
+            <h4>Заключение по индивидуальному варианту №${studentId}</h4>
             <p><b>Вопрос варианта:</b> <i>${params.question}</i></p>
             <p style="margin-top:0.6rem;">
                 <b>Численный вердикт:</b><br>
@@ -7828,10 +9058,10 @@ function splitIntoSpeechSentences(text) {
 function cleanVoiceLabel(v) {
     if (!v || !v.name) return 'По умолчанию';
     const name = v.name;
-    if (name.includes('Dmitry') && name.includes('Natural')) return 'Дмитрий (Natural ⭐)';
-    if (name.includes('Svetlana') && name.includes('Natural')) return 'Светлана (Natural ⭐)';
-    if (name.includes('Google') && (name.includes('ru') || name.includes('русский'))) return 'Google русский ⭐';
-    if (name.includes('Yandex')) return 'Яндекс голос ⭐';
+    if (name.includes('Dmitry') && name.includes('Natural')) return 'Дмитрий (Natural)';
+    if (name.includes('Svetlana') && name.includes('Natural')) return 'Светлана (Natural)';
+    if (name.includes('Google') && (name.includes('ru') || name.includes('русский'))) return 'Google русский (Natural)';
+    if (name.includes('Yandex')) return 'Яндекс голос';
     if (name.includes('Irina')) return 'Ирина (Windows)';
     if (name.includes('Pavel')) return 'Павел (Windows)';
     if (name.includes('Dmitry')) return 'Дмитрий';
@@ -8112,7 +9342,7 @@ const TTSController = {
     finishPlayback() {
         this.clearHighlights();
         if (this.activeSectionId) {
-            this.updateStatus(this.activeSectionId, 'Завершено ✓');
+            this.updateStatus(this.activeSectionId, 'Завершено');
             setTimeout(() => {
                 this.stop();
             }, 2500);
@@ -8302,7 +9532,7 @@ const DocxProcessor = {
         this.selectedFile = file;
         if (this.fileNameEl) {
             this.fileNameEl.style.display = 'inline-block';
-            this.fileNameEl.textContent = `📄 ${file.name} (${(file.size / 1024).toFixed(1)} КБ)`;
+            this.fileNameEl.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} КБ)`;
         }
         if (this.btnProcess) this.btnProcess.disabled = false;
         if (this.feedbackBox) this.feedbackBox.style.display = 'none';
@@ -8332,7 +9562,7 @@ const DocxProcessor = {
         const isErr = type === 'error';
         this.feedbackBox.innerHTML = `
             <div style="background:${isErr ? '#fdf2f2' : '#f0fdf4'}; border:1px solid ${isErr ? '#fca5a5' : '#86efac'}; color:${isErr ? '#991b1b' : '#166534'}; padding:0.8rem 1rem; border-radius:8px; font-size:0.9rem; line-height:1.5;">
-                ${isErr ? '❌ ' : '✅ '} ${message}
+                ${isErr ? '[Ошибка] ' : '[Успешно] '} ${message}
             </div>
         `;
     },
