@@ -1951,6 +1951,369 @@ function renderVoronoiMetrics(metric = 'l2') {
 let currentGaussRows = 3;
 let currentGaussCols = 3;
 
+
+// ==========================================
+// 1.8 ИНТЕРАКТИВНЫЙ КЛАССИФИКАТОР k-NN В R^784
+// ==========================================
+
+let knnPrototypesCache = null;
+let knnIsInitialized = false;
+
+function getKnnDigitPrototypes() {
+    if (knnPrototypesCache) return knnPrototypesCache;
+    const protos = [];
+    const off = document.createElement('canvas');
+    off.width = 28;
+    off.height = 28;
+    const ctx = off.getContext('2d', { willReadFrequently: true });
+
+    const styles = [
+        { font: 'bold 22px sans-serif', dx: 0, dy: 0, rot: 0 },
+        { font: 'bold 20px serif', dx: 0, dy: 0, rot: 0 },
+        { font: 'bold 21px sans-serif', dx: -1, dy: 0, rot: -0.10 },
+        { font: 'bold 21px sans-serif', dx: 1, dy: 0, rot: 0.10 }
+    ];
+
+    for (let digit = 0; digit <= 9; digit++) {
+        styles.forEach((st, sIdx) => {
+            ctx.save();
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, 28, 28);
+            ctx.translate(14 + st.dx, 14 + st.dy);
+            if (st.rot !== 0) ctx.rotate(st.rot);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = st.font;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(digit), 0, 0);
+            ctx.restore();
+
+            const imgData = ctx.getImageData(0, 0, 28, 28).data;
+            const vec = new Float32Array(784);
+            for (let i = 0; i < 784; i++) {
+                vec[i] = imgData[i * 4] / 255.0;
+            }
+            const thumbUrl = off.toDataURL();
+            protos.push({ digit, vec, thumbUrl, id: `${digit}_${sIdx}` });
+        });
+    }
+    knnPrototypesCache = protos;
+    return protos;
+}
+
+function initOrRenderKnnDigitLab() {
+    const drawCanvas = document.getElementById('canvas-knn-draw');
+    if (!drawCanvas) return;
+
+    if (!knnIsInitialized) {
+        knnIsInitialized = true;
+        setupKnnCanvasEvents(drawCanvas);
+
+        document.getElementById('btn-knn-clear')?.addEventListener('click', () => {
+            const ctx = drawCanvas.getContext('2d', { willReadFrequently: true });
+            ctx.fillStyle = '#1a1412';
+            ctx.fillRect(0, 0, 224, 224);
+            // Снять активность с пресетов
+            document.querySelectorAll('.btn-knn-preset').forEach(b => b.classList.remove('btn-primary', 'active'));
+            document.querySelectorAll('.btn-knn-preset').forEach(b => b.classList.add('btn-secondary'));
+            runKnnClassification();
+        });
+
+        document.getElementById('btn-knn-noise')?.addEventListener('click', () => {
+            addKnnNoise(drawCanvas);
+            runKnnClassification();
+        });
+
+        document.querySelectorAll('.btn-knn-preset').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const d = parseInt(btn.getAttribute('data-digit') || '0', 10);
+                document.querySelectorAll('.btn-knn-preset').forEach(b => {
+                    b.classList.remove('btn-primary', 'active');
+                    b.classList.add('btn-secondary');
+                });
+                btn.classList.add('btn-primary', 'active');
+                btn.classList.remove('btn-secondary');
+                drawKnnPresetDigit(drawCanvas, d);
+                runKnnClassification();
+            });
+        });
+
+        document.getElementById('select-knn-metric')?.addEventListener('change', () => {
+            runKnnClassification();
+        });
+
+        document.getElementById('slider-knn-k')?.addEventListener('input', (e) => {
+            const valEl = document.getElementById('val-knn-k');
+            if (valEl) valEl.textContent = e.target.value;
+            runKnnClassification();
+        });
+
+        // Начальная отрисовка пресета "3"
+        drawKnnPresetDigit(drawCanvas, 3);
+    }
+
+    runKnnClassification();
+}
+
+function setupKnnCanvasEvents(canvas) {
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    let isDrawing = false;
+    let lastX = 0, lastY = 0;
+
+    function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        return {
+            x: (clientX - rect.left) * scaleX,
+            y: (clientY - rect.top) * scaleY
+        };
+    }
+
+    function startDraw(e) {
+        isDrawing = true;
+        const pos = getPos(e);
+        lastX = pos.x;
+        lastY = pos.y;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(lastX, lastY, 8, 0, Math.PI * 2);
+        ctx.fill();
+        // Снять активность с пресетов при ручном рисовании
+        document.querySelectorAll('.btn-knn-preset').forEach(b => b.classList.remove('btn-primary', 'active'));
+    }
+
+    function moveDraw(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 16;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+        lastX = pos.x;
+        lastY = pos.y;
+    }
+
+    function stopDraw() {
+        if (!isDrawing) return;
+        isDrawing = false;
+        runKnnClassification();
+    }
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', stopDraw);
+
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDraw(e); }, { passive: false });
+    canvas.addEventListener('touchmove', moveDraw, { passive: false });
+    window.addEventListener('touchend', stopDraw);
+}
+
+function drawKnnPresetDigit(canvas, digit) {
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = '#1a1412';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 156px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(digit), canvas.width / 2, canvas.height / 2 + 6);
+}
+
+function addKnnNoise(canvas) {
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = '#ffffff';
+    // Добавить 3 точечные кляксы в свободных зонах
+    const spots = [
+        { x: 30, y: 30, w: 14, h: 14 },
+        { x: 190, y: 35, w: 12, h: 12 },
+        { x: 35, y: 185, w: 14, h: 14 }
+    ];
+    spots.forEach(sp => {
+        ctx.fillRect(sp.x, sp.y, sp.w, sp.h);
+    });
+}
+
+function runKnnClassification() {
+    const drawCanvas = document.getElementById('canvas-knn-draw');
+    const previewCanvas = document.getElementById('canvas-knn-preview');
+    if (!drawCanvas || !previewCanvas) return;
+
+    const pCtx = previewCanvas.getContext('2d', { willReadFrequently: true });
+    // Сжимаем 224x224 до 28x28
+    pCtx.drawImage(drawCanvas, 0, 0, 28, 28);
+    const pData = pCtx.getImageData(0, 0, 28, 28).data;
+
+    // Вектор x в R^784
+    const xVec = new Float32Array(784);
+    let normL1 = 0, normL2Sq = 0, normLinf = 0;
+
+    for (let i = 0; i < 784; i++) {
+        const val = pData[i * 4] / 255.0;
+        xVec[i] = val;
+        normL1 += val;
+        normL2Sq += val * val;
+        if (val > normLinf) normLinf = val;
+    }
+    const normL2 = Math.sqrt(normL2Sq);
+
+    // Обновляем плашку норм вектора
+    const elL1 = document.getElementById('val-knn-norm-l1');
+    const elL2 = document.getElementById('val-knn-norm-l2');
+    const elLinf = document.getElementById('val-knn-norm-linf');
+    if (elL1) elL1.textContent = normL1.toFixed(1);
+    if (elL2) elL2.textContent = normL2.toFixed(2);
+    if (elLinf) elLinf.textContent = normLinf.toFixed(2);
+
+    const metric = document.getElementById('select-knn-metric')?.value || 'l2';
+    const k = parseInt(document.getElementById('slider-knn-k')?.value || '3', 10);
+
+    const prototypes = getKnnDigitPrototypes();
+
+    // Вычисляем расстояния до каждого эталона по выбранной норме
+    const distances = prototypes.map(p => {
+        let d1 = 0, d2Sq = 0, dinf = 0;
+        for (let i = 0; i < 784; i++) {
+            const diff = Math.abs(xVec[i] - p.vec[i]);
+            d1 += diff;
+            d2Sq += diff * diff;
+            if (diff > dinf) dinf = diff;
+        }
+        const d2 = Math.sqrt(d2Sq);
+        let dist = d2;
+        if (metric === 'l1') dist = d1;
+        else if (metric === 'linf') dist = dinf;
+
+        return {
+            digit: p.digit,
+            thumbUrl: p.thumbUrl,
+            dist,
+            d1,
+            d2,
+            dinf
+        };
+    });
+
+    distances.sort((a, b) => a.dist - b.dist);
+    const topK = distances.slice(0, k);
+
+    // Голосование k ближайших соседей
+    const votes = {};
+    for (let i = 0; i <= 9; i++) votes[i] = 0;
+    topK.forEach(item => {
+        votes[item.digit] = (votes[item.digit] || 0) + 1;
+    });
+
+    let bestDigit = topK[0]?.digit ?? 0;
+    let maxVotes = -1;
+    for (let d = 0; d <= 9; d++) {
+        if (votes[d] > maxVotes) {
+            maxVotes = votes[d];
+            bestDigit = d;
+        }
+    }
+
+    // Отображение карточек топ-k соседей
+    const neighborsContainer = document.getElementById('knn-top-neighbors');
+    if (neighborsContainer) {
+        neighborsContainer.innerHTML = topK.map((n, idx) => `
+            <div style="display:flex; align-items:center; gap:0.4rem; background:${n.digit === bestDigit ? '#f5f1eb' : '#ffffff'}; border:1px solid ${n.digit === bestDigit ? 'var(--primary-color)' : 'var(--border-color)'}; padding:0.3rem 0.5rem; border-radius:6px; font-size:0.8rem;">
+                <img src="${n.thumbUrl}" style="width:24px; height:24px; border-radius:3px; border:1px solid #d8cfc4; image-rendering:pixelated;">
+                <div>
+                    <b>Цифра ${n.digit}</b>
+                    <span style="color:var(--text-muted); font-size:0.75rem; display:block;">d = ${n.dist.toFixed(1)}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Среднее расстояние по каждому классу для Bar Chart
+    const classAvgDist = [];
+    for (let d = 0; d <= 9; d++) {
+        const classItems = distances.filter(x => x.digit === d);
+        const avg = classItems.reduce((acc, c) => acc + c.dist, 0) / classItems.length;
+        classAvgDist.push(avg);
+    }
+
+    // Отрисовка Plotly Bar Chart
+    const plotEl = document.getElementById('plot-knn-distances');
+    if (plotEl && window.Plotly) {
+        const barColors = classAvgDist.map((_, idx) => idx === bestDigit ? '#5f7a4e' : '#c9beb0');
+        const metricLabel = metric === 'l1' ? 'L₁ (Манхэттен)' : (metric === 'l2' ? 'L₂ (Евклид)' : 'L_∞ (Чебышёв)');
+
+        const trace = {
+            x: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
+            y: classAvgDist,
+            type: 'bar',
+            marker: { color: barColors },
+            hoverinfo: 'x+y'
+        };
+
+        const layout = {
+            title: { text: `Расстояние по норме ${metricLabel} до цифр 0–9`, font: { size: 12, color: '#2a1d17' } },
+            height: 210,
+            autosize: true,
+            paper_bgcolor: '#ffffff',
+            plot_bgcolor: '#ffffff',
+            margin: { l: 35, r: 15, t: 30, b: 30 },
+            xaxis: { title: 'Цифра-эталон', tickfont: { size: 11 } },
+            yaxis: { title: 'Расстояние d', tickfont: { size: 10 } }
+        };
+
+        Plotly.react(plotEl, [trace], layout, { responsive: true, displayModeBar: false });
+    }
+
+    // Аналитический блок
+    const analysisBox = document.getElementById('knn-analysis-box');
+    if (analysisBox) {
+        const nearest = topK[0] || distances[0];
+        const metricName = metric === 'l1' ? 'L_1' : (metric === 'l2' ? 'L_2' : 'L_\infty');
+        const confidence = Math.round((maxVotes / k) * 100);
+
+        analysisBox.innerHTML = `
+            <div class="callout-title" style="color:var(--primary-hover);">
+                Результат классификации: Предсказана цифра ${bestDigit} (уверенность: ${confidence}%, голосов: ${maxVotes}/${k})
+            </div>
+            <div style="font-size:0.9rem; line-height:1.55;">
+                <div class="grid-2" style="gap:1rem; margin-top:0.4rem;">
+                    <div>
+                        <b>1. Проверка теоремы о вложенности норм:</b><br>
+                        Для ближайшего эталона $\\mathbf{y}^*$ (класс ${nearest.digit}) в 784-мерном пространстве выполнено:
+                        $$\\|x - y^*\\|_\\infty \\le \\|x - y^*\\|_2 \\le \\|x - y^*\\|_1$$
+                        $$${nearest.dinf.toFixed(2)} \\le ${nearest.d2.toFixed(2)} \\le ${nearest.d1.toFixed(2)}$$
+                        Неравенство вложенности шаров Минковского строго соблюдается на реальном многомерном векторе!
+                    </div>
+                    <div>
+                        <b>2. Геометрия метрики и робастность:</b><br>
+                        ${metric === 'l1' 
+                            ? 'Выбрана норма $L_1$: она суммирует абсолютные отклонения пикселей $|x_i - y_i|$. Одиночные случайные кляксы дают линейный вклад, поэтому $L_1$ максимально устойчива к шуму.' 
+                            : (metric === 'l2' 
+                                ? 'Выбрана норма $L_2$: она квадратично штрафует отклонения $(x_i - y_i)^2$. Несколько контрастных шумовых пикселей дают резкий всплеск расстояния, что иллюстрирует чувствительность евклидовой нормы к выбросам.'
+                                : 'Выбрана норма $L_\infty$: расстояние определяется исключительно одним самым отличающимся пикселем $\max |x_i - y_i|$. Поэтому $L_\infty$ крайне чувствительна даже к единственной случайной точке!')}
+                    </div>
+                </div>
+            </div>
+        `;
+
+        if (window.renderMathInElement) {
+            window.renderMathInElement(analysisBox, {
+                delimiters: [
+                    { left: '$$', right: '$$', display: true },
+                    { left: '$', right: '$', display: false }
+                ],
+                throwOnError: false
+            });
+        }
+    }
+}
+
 function buildGaussInputGrid(rows = 3, cols = 3, presetValues = null) {
     currentGaussRows = rows;
     currentGaussCols = cols;
@@ -2204,11 +2567,14 @@ function triggerRenderForSection(sectionId) {
         renderUnitBalls2D();
         renderUnitBalls3D('L2');
         renderVoronoiMetrics('l2');
+        initOrRenderKnnDigitLab();
     } else if (sectionId === 'sec-1-9') {
         renderRegularizationContours(2.0);
         renderRegularizationPaths();
     } else if (sectionId === 'sec-1-10') {
         renderAttentionScaling(64);
+    } else if (sectionId === 'sec-3-10') {
+        initOrRenderAttentionSimulator();
     } else if (sectionId === 'sec-seminar') {
         loadSeminarVariant(1);
     } else if (sectionId === 'sec-lab') {
@@ -7488,7 +7854,7 @@ function generateProceduralSvdPreset(presetType, n) {
     const canvas = document.createElement('canvas');
     canvas.width = n;
     canvas.height = n;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
     if (presetType === 'portrait') {
         // Портрет: лицо с прической, усами и тенями (прототип Эйнштейна)
@@ -7712,7 +8078,7 @@ function processCustomUploadedImage(imgElement) {
     const canvas = document.createElement('canvas');
     canvas.width = n;
     canvas.height = n;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
     // Квадратное кадрирование по центру (center crop)
     const sw = imgElement.naturalWidth || imgElement.width;
@@ -7767,7 +8133,7 @@ function renderImageSvd(kRank) {
     // Холст 1: Оригинал
     const canvasOrig = document.getElementById('canvas-img-original');
     if (canvasOrig) {
-        const ctxOrig = canvasOrig.getContext('2d');
+        const ctxOrig = canvasOrig.getContext('2d', { willReadFrequently: true });
         const imgDataOrig = ctxOrig.createImageData(n, n);
         for (let r = 0; r < n; r++) {
             for (let c = 0; c < n; c++) {
@@ -7785,7 +8151,7 @@ function renderImageSvd(kRank) {
     // Холст 2: Реконструкция A_k
     const canvasRec = document.getElementById('canvas-img-reconstructed');
     if (canvasRec) {
-        const ctxRec = canvasRec.getContext('2d');
+        const ctxRec = canvasRec.getContext('2d', { willReadFrequently: true });
         const imgDataRec = ctxRec.createImageData(n, n);
         for (let r = 0; r < n; r++) {
             for (let c = 0; c < n; c++) {
@@ -7803,7 +8169,7 @@ function renderImageSvd(kRank) {
     // Холст 3: Карта остатков |A - A_k| с тёплой янтарной термокартой
     const canvasRes = document.getElementById('canvas-img-residual');
     if (canvasRes) {
-        const ctxRes = canvasRes.getContext('2d');
+        const ctxRes = canvasRes.getContext('2d', { willReadFrequently: true });
         const imgDataRes = ctxRes.createImageData(n, n);
         for (let r = 0; r < n; r++) {
             for (let c = 0; c < n; c++) {
@@ -8597,6 +8963,397 @@ function checkBroadcasting(shapeA_str, shapeB_str) {
 }
 
 // --- 6. СЕМИНАР 3: 20 ВАРИАНТОВ ---
+
+// ==========================================
+// 3.10 ИНТЕРАКТИВНЫЙ СИМУЛЯТОР ATTENTION HEATMAP В TRANSFORMERS
+// ==========================================
+
+let attnSelectedTokenIdx = 7;
+let attnIsInitialized = false;
+
+function initOrRenderAttentionSimulator() {
+    const plotEl = document.getElementById('plot-attn-heatmap');
+    if (!plotEl) return;
+
+    if (!attnIsInitialized) {
+        attnIsInitialized = true;
+
+        document.getElementById('btn-attn-apply')?.addEventListener('click', () => {
+            renderAttentionSimulator();
+        });
+
+        document.getElementById('input-attn-text')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') renderAttentionSimulator();
+        });
+
+        // Пресеты фраз
+        const presets = {
+            cat: 'Кот не перешел дорогу , потому что он устал',
+            bank: 'Банк заблокировал карту из-за подозрительной операции',
+            trophy: 'The trophy did not fit into suitcase',
+            math: 'y = W @ x + b'
+        };
+
+        document.querySelectorAll('.btn-attn-preset').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const pKey = btn.getAttribute('data-preset');
+                if (presets[pKey]) {
+                    const inp = document.getElementById('input-attn-text');
+                    if (inp) inp.value = presets[pKey];
+                    document.querySelectorAll('.btn-attn-preset').forEach(b => {
+                        b.classList.remove('btn-primary', 'active');
+                        b.classList.add('btn-secondary');
+                    });
+                    btn.classList.add('btn-primary', 'active');
+                    btn.classList.remove('btn-secondary');
+                    attnSelectedTokenIdx = (pKey === 'cat') ? 7 : 0;
+                    renderAttentionSimulator();
+                }
+            });
+        });
+
+        document.getElementById('select-attn-head')?.addEventListener('change', () => {
+            renderAttentionSimulator();
+        });
+
+        document.getElementById('slider-attn-temp')?.addEventListener('input', (e) => {
+            const valEl = document.getElementById('val-attn-temp');
+            if (valEl) valEl.textContent = parseFloat(e.target.value).toFixed(1);
+            renderAttentionSimulator();
+        });
+
+        document.getElementById('cb-attn-causal')?.addEventListener('change', () => {
+            renderAttentionSimulator();
+        });
+    }
+
+    renderAttentionSimulator();
+}
+
+function renderAttentionSimulator() {
+    const plotEl = document.getElementById('plot-attn-heatmap');
+    const inputEl = document.getElementById('input-attn-text');
+    if (!plotEl || !inputEl) return;
+
+    let rawText = inputEl.value.trim();
+    if (!rawText) rawText = 'Кот не перешел дорогу , потому что он устал';
+
+    // Разбиваем на токены по пробелам, ограничивая до 12 для читаемости матрицы
+    let tokens = rawText.split(/\s+/).filter(t => t.length > 0).slice(0, 12);
+    if (tokens.length === 0) tokens = ['Кот', 'он'];
+    const S = tokens.length;
+
+    if (attnSelectedTokenIdx >= S) attnSelectedTokenIdx = S - 1;
+
+    const headType = document.getElementById('select-attn-head')?.value || 'semantic';
+    const temp = parseFloat(document.getElementById('slider-attn-temp')?.value || '8.0');
+    const isCausal = document.getElementById('cb-attn-causal')?.checked || false;
+
+    // Вычисляем семантические признаки и скалярные произведения Q_i * K_j
+    const features = tokens.map((tok, i) => {
+        const t = tok.toLowerCase().replace(/[,.:;!?]/g, '');
+        let f = new Float32Array(8);
+        f[7] = i / Math.max(1, S - 1); // Позиция
+
+        if (['кот', 'трофей', 'банк', 'карта', 'suitcase', 'trophy', 'w', 'x', 'y'].includes(t)) f[0] = 1.0;
+        if (['перешел', 'заблокировал', 'fit', 'fit into', 'прошел'].includes(t)) f[1] = 1.0;
+        if (['дорогу', 'карту', 'операции', 'suitcase', 'чемодан', 'b'].includes(t)) f[2] = 1.0;
+        if (['он', 'она', 'оно', 'они', 'it', 'they', 'его', 'ее'].includes(t)) f[3] = 1.0;
+        if (['устал', 'подозрительной', 'large', 'слишком', 'большой'].includes(t)) f[4] = 1.0;
+        if (['не', 'not', 'no'].includes(t)) f[5] = 1.0;
+        if (['потому', 'что', 'из-за', 'because', 'due', 'to', ',', '@', '+'].includes(t)) f[6] = 1.0;
+
+        let h = 0;
+        for (let c = 0; c < t.length; c++) h = (h * 31 + t.charCodeAt(c)) & 0xff;
+        f[0] += ((h % 5) - 2) * 0.12;
+        f[1] += (((h >> 2) % 5) - 2) * 0.12;
+        return f;
+    });
+
+    // Матрица сырых скоров S_ij
+    const scores = [];
+    for (let i = 0; i < S; i++) {
+        scores[i] = new Float32Array(S);
+        const fi = features[i];
+        for (let j = 0; j < S; j++) {
+            const fj = features[j];
+            let dot = 2.0;
+
+            if (headType === 'semantic') {
+                if (fi[3] > 0.5 && fj[0] > 0.5) dot += 15.0; // Местоимение -> Субъект
+                if (fi[3] > 0.5 && fj[4] > 0.5) dot += 9.0;  // Местоимение -> Состояние
+                if (fi[4] > 0.5 && fj[0] > 0.5) dot += 8.0;  // Состояние -> Субъект
+                if (fi[5] > 0.5 && fj[1] > 0.5) dot += 12.0; // Отрицание -> Глагол
+                if (i === j) dot += 4.0;
+                dot += (fi[0]*fj[0] + fi[1]*fj[1] + fi[2]*fj[2]) * 3.5;
+            } else if (headType === 'syntax') {
+                if (fi[1] > 0.5 && (fj[0] > 0.5 || fj[2] > 0.5)) dot += 14.0; // Глагол -> Субъект/Объект
+                if (fi[2] > 0.5 && fj[1] > 0.5) dot += 11.0; // Объект -> Глагол
+                if (fi[6] > 0.5 && (fj[0] > 0.5 || fj[2] > 0.5)) dot += 7.0;
+                if (i === j) dot += 3.0;
+            } else {
+                // Positional head
+                const dist = Math.abs(i - j);
+                if (dist === 0) dot += 12.0;
+                else if (dist === 1) dot += 7.0;
+                else if (dist === 2) dot += 3.5;
+                if (j === 0) dot += 4.0;
+            }
+            scores[i][j] = dot;
+        }
+    }
+
+    // Scaled Dot-Product & Softmax
+    const attnWeights = [];
+    for (let i = 0; i < S; i++) {
+        attnWeights[i] = new Float32Array(S);
+        const scaled = new Float32Array(S);
+        let maxVal = -Infinity;
+
+        for (let j = 0; j < S; j++) {
+            if (isCausal && j > i) {
+                scaled[j] = -1e9;
+            } else {
+                scaled[j] = scores[i][j] / Math.max(0.5, temp);
+            }
+            if (scaled[j] > maxVal) maxVal = scaled[j];
+        }
+
+        let sumExp = 0;
+        for (let j = 0; j < S; j++) {
+            if (isCausal && j > i) {
+                attnWeights[i][j] = 0.0;
+            } else {
+                const ev = Math.exp(scaled[j] - maxVal);
+                attnWeights[i][j] = ev;
+                sumExp += ev;
+            }
+        }
+
+        for (let j = 0; j < S; j++) {
+            if (sumExp > 0 && !(isCausal && j > i)) {
+                attnWeights[i][j] /= sumExp;
+            } else {
+                attnWeights[i][j] = 0.0;
+            }
+        }
+    }
+
+    // Подготовка данных для Plotly Heatmap
+    // Инвертируем строки по оси Y, чтобы токен 0 был вверху (привычная матрица)
+    const reversedTokensY = [...tokens].reverse();
+    const zData = [];
+    const textData = [];
+
+    for (let ri = S - 1; ri >= 0; ri--) {
+        const rowZ = [];
+        const rowText = [];
+        for (let cj = 0; cj < S; cj++) {
+            const val = attnWeights[ri][cj];
+            rowZ.push(val);
+            const pct = Math.round(val * 100);
+            rowText.push(pct > 1 ? `${pct}%` : '');
+        }
+        zData.push(rowZ);
+        textData.push(rowText);
+    }
+
+    const annotations = [];
+    for (let rowIdx = 0; rowIdx < S; rowIdx++) {
+        const origI = (S - 1) - rowIdx;
+        for (let colIdx = 0; colIdx < S; colIdx++) {
+            const val = zData[rowIdx][colIdx];
+            const pct = Math.round(val * 100);
+            if (pct >= 2) {
+                annotations.push({
+                    x: tokens[colIdx],
+                    y: reversedTokensY[rowIdx],
+                    text: `${pct}%`,
+                    showarrow: false,
+                    font: {
+                        color: val > 0.45 ? '#faf8f5' : '#2a1d17',
+                        size: S > 8 ? 10 : 11,
+                        weight: val > 0.3 ? 700 : 400
+                    }
+                });
+            }
+        }
+    }
+
+    const trace = {
+        x: tokens,
+        y: reversedTokensY,
+        z: zData,
+        type: 'heatmap',
+        colorscale: [
+            [0.0, '#faf8f5'],
+            [0.15, '#f0ece6'],
+            [0.35, '#d8cfc4'],
+            [0.65, '#8c6b54'],
+            [1.0, '#382218']
+        ],
+        showscale: true,
+        colorbar: {
+            title: { text: 'Вес Softmax', side: 'right', font: { size: 10 } },
+            len: 0.85,
+            thickness: 14
+        },
+        hoverongaps: false,
+        hovertemplate: 'Query (i): %{y}<br>Key (j): %{x}<br>Вес внимания: %{z:.3f}<extra></extra>'
+    };
+
+    const layout = {
+        title: {
+            text: `Матрица Attention(Q, K) [${headType === 'semantic' ? 'Head 1: Смысл' : (headType === 'syntax' ? 'Head 2: Синтаксис' : 'Head 3: Позиция')}], деление на √d_k = ${temp.toFixed(1)}`,
+            font: { size: 13, color: '#2a1d17', family: 'Inter, sans-serif' }
+        },
+        height: 490,
+        autosize: true,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        margin: { l: 80, r: 60, t: 45, b: 100 },
+        xaxis: {
+            title: { text: 'Key (k_j) ➔ куда направлено внимание', font: { size: 12, color: '#55443d' } },
+            tickmode: 'array',
+            tickvals: tokens,
+            ticktext: tokens,
+            tickangle: -35,
+            tickfont: { size: S > 8 ? 11 : 12, weight: 600, color: '#2a1d17' },
+            side: 'bottom'
+        },
+        yaxis: {
+            title: { text: 'Query (q_i) ➔ текущий токен', font: { size: 12, color: '#55443d' } },
+            tickfont: { size: S > 8 ? 10 : 12, weight: 600 },
+            autorange: true
+        },
+        annotations: annotations
+    };
+
+    if (window.Plotly) {
+        Plotly.react(plotEl, [trace], layout, { responsive: true, displayModeBar: false });
+    }
+
+    // Отрисовка интерактивной ленты токенов
+    renderAttnTokensBar(tokens, attnWeights);
+
+    // Аналитический блок
+    renderAttnAnalysisBox(tokens, attnWeights, temp, isCausal, headType);
+}
+
+function renderAttnTokensBar(tokens, attnWeights) {
+    const barEl = document.getElementById('attn-tokens-bar');
+    const distEl = document.getElementById('attn-token-distribution');
+    if (!barEl || !distEl) return;
+
+    const S = tokens.length;
+    if (attnSelectedTokenIdx >= S) attnSelectedTokenIdx = S - 1;
+
+    // Генерируем кнопки токенов
+    barEl.innerHTML = tokens.map((tok, idx) => `
+        <button class="btn btn-xs ${idx === attnSelectedTokenIdx ? 'btn-primary active' : 'btn-secondary'}" 
+                style="padding:0.3rem 0.6rem; font-weight:600;" 
+                onclick="window.selectAttnToken(${idx})">
+            ${idx + 1}. "${tok}"
+        </button>
+    `).join('');
+
+    // Показываем фокус внимания для выбранного токена
+    const currentTok = tokens[attnSelectedTokenIdx];
+    const rowWeights = attnWeights[attnSelectedTokenIdx];
+
+    // Сортируем веса по убыванию
+    const sortedTargets = [];
+    for (let j = 0; j < S; j++) {
+        sortedTargets.push({ tok: tokens[j], idx: j, w: rowWeights[j] });
+    }
+    sortedTargets.sort((a, b) => b.w - a.w);
+
+    const topTargets = sortedTargets.filter(t => t.w >= 0.05).slice(0, 4);
+
+    distEl.innerHTML = `
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <span>Токен <b>"${currentTok}"</b> (позиция ${attnSelectedTokenIdx + 1}) направляет внимание на:</span>
+            ${topTargets.map(t => `
+                <span style="background:#ffffff; border:1px solid var(--border-color); padding:0.2rem 0.5rem; border-radius:4px; font-size:0.8rem;">
+                    <b>"${t.tok}"</b>: <span style="color:var(--primary-color); font-weight:700;">${Math.round(t.w * 100)}%</span>
+                </span>
+            `).join('')}
+        </div>
+        <div style="margin-top:0.4rem; height:8px; background:#e8e2d9; border-radius:4px; display:flex; overflow:hidden;">
+            ${sortedTargets.map(t => `
+                <div style="width:${(t.w * 100).toFixed(1)}%; background:${t.idx === attnSelectedTokenIdx ? '#8c6b54' : (t.w > 0.2 ? '#5f7a4e' : '#b8a99a')};" 
+                     title="${t.tok}: ${(t.w * 100).toFixed(1)}%"></div>
+            `).join('')}
+        </div>
+    `;
+}
+
+window.selectAttnToken = function(idx) {
+    attnSelectedTokenIdx = idx;
+    const inputEl = document.getElementById('input-attn-text');
+    if (!inputEl) return;
+    const tokens = inputEl.value.trim().split(/\s+/).filter(t => t.length > 0).slice(0, 12);
+    const headType = document.getElementById('select-attn-head')?.value || 'semantic';
+    const temp = parseFloat(document.getElementById('slider-attn-temp')?.value || '8.0');
+    const isCausal = document.getElementById('cb-attn-causal')?.checked || false;
+    
+    // Пересчет быстрых весов для обновления бара
+    renderAttentionSimulator();
+};
+
+function renderAttnAnalysisBox(tokens, attnWeights, temp, isCausal, headType) {
+    const box = document.getElementById('attn-analysis-box');
+    if (!box) return;
+
+    const S = tokens.length;
+    const currentTok = tokens[attnSelectedTokenIdx];
+    const row = attnWeights[attnSelectedTokenIdx];
+
+    let maxW = 0, bestJ = 0;
+    for (let j = 0; j < S; j++) {
+        if (row[j] > maxW) { maxW = row[j]; bestJ = j; }
+    }
+
+    const entropy = -Array.from(row).reduce((acc, p) => p > 1e-6 ? acc + p * Math.log2(p) : acc, 0);
+
+    box.innerHTML = `
+        <div class="callout-title" style="color:var(--primary-hover);">
+            Математический анализ тензорного произведения Einsum и Softmax
+        </div>
+        <div style="font-size:0.9rem; line-height:1.55;">
+            <div class="grid-2" style="gap:1rem; margin-top:0.4rem;">
+                <div>
+                    <b>1. Нотация Эйнштейна (Einsum) в PyTorch / JAX:</b>
+                    $$\\text{scores} = \\text{torch.einsum}('\\text{bhid, bhjd} \\to \\text{bhij}', Q, K)$$
+                    $$\\text{Attention} = \\operatorname{softmax}\\left(\\frac{\\text{scores}}{\\sqrt{d_k}}\\right), \\quad O = \\text{torch.einsum}('\\text{bhij, bhjd} \\to \\text{bhid}', A, V)$$
+                    Индекс $d$ (размерность головы $d_k$) сворачивается через сумму: скалярное произведение $Q_i K_j$ измеряет проекцию запроса на ключ.
+                </div>
+                <div>
+                    <b>2. Эффект масштабирования $\\sqrt{d_k} = ${temp.toFixed(1)}$ (Энтропия: ${entropy.toFixed(2)} бит):</b><br>
+                    ${temp < 3.0 
+                        ? '<b>Слишком маленькое $\\sqrt{d_k}$ (высокая резкость):</b> Значения в софтмаксе велики по модулю, экспонента взрывается: распределение вырождается в One-Hot аргмакс (' + Math.round(maxW*100) + '% на одном слове). <i>Проблема затухания градиентов!</i>' 
+                        : (temp > 18.0 
+                            ? '<b>Слишком большое $\\sqrt{d_k}$ (перегрев/размытие):</b> Делитель сглаживает все различия: веса распределены почти равномерно ($A_{ij} \\approx ' + (100/S).toFixed(1) + '\\%$). Смысловой фокус теряется.' 
+                            : '<b>Оптимальный диапазон $\\sqrt{d_k} \\approx 8.0$:</b> Softmax сохраняет фокус на ключевых токенах (слово <i>"' + currentTok + '"</i> фокусируется на <i>"' + tokens[bestJ] + '"</i> с весом ' + Math.round(maxW*100) + '%) и гарантирует ненулевой градиент для обратного распространения ошибки.')}
+                </div>
+            </div>
+            <div style="margin-top:0.6rem; padding-top:0.5rem; border-top:1px dashed #d8cfc4; font-size:0.87rem; color:var(--text-muted);">
+                <b>Режим маскирования:</b> ${isCausal ? 'Включена причинная маска (Causal / GPT-декодер). Верхнетреугольная часть матрицы строго занулена ($A_{ij} = 0$ при $j > i$), токен не имеет права «подглядывать в будущее».' : 'Двунаправленное внимание (Bidirectional / BERT-энкодер). Каждый токен видит как левый, так и правый контекст предложения.'}
+            </div>
+        </div>
+    `;
+
+    if (window.renderMathInElement) {
+        window.renderMathInElement(box, {
+            delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+        });
+    }
+}
+
 function loadSeminar3Variant(varNum) {
     const v = parseInt(varNum) || 1;
     const data = SEMINAR_3_VARIANTS[v];

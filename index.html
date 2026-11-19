@@ -1760,6 +1760,96 @@
 
             </div>
 
+            <!-- Интерактивная лаборатория: Классификатор рукописных цифр k-NN в R^784 -->
+            <div class="interactive-card" id="knn-digit-lab" style="margin-top:1.5rem;">
+                <div class="card-title-row">
+                    <h3>Интерактивная лаборатория: Классификатор рукописных цифр k-NN в $\mathbb{R}^{784}$</h3>
+                    <span class="badge">k-NN & Norms</span>
+                </div>
+                <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
+                    Нарисуйте цифру на холсте или выберите готовый пресет. Изображение векторизуется в пространство признаков $\mathbb{R}^{784}$ ($28 \times 28$ пикселей), где алгоритм $k$-NN находит ближайшие эталоны по метрикам $L_1$ (Манхэттен), $L_2$ (Евклид) и $L_\infty$ (Чебышёв):
+                </p>
+
+                <!-- Верхняя панель: пресеты и инструменты холста -->
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:1rem; padding-bottom:0.8rem; border-bottom:1px solid var(--border-color);">
+                    <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+                        <span style="font-size:0.85rem; font-weight:600; color:var(--text-muted); margin-right:0.2rem;">Быстрый пресет:</span>
+                        <button class="btn btn-secondary btn-xs btn-knn-preset" data-digit="0">0</button>
+                        <button class="btn btn-secondary btn-xs btn-knn-preset" data-digit="1">1</button>
+                        <button class="btn btn-secondary btn-xs btn-knn-preset" data-digit="2">2</button>
+                        <button class="btn btn-primary btn-xs active btn-knn-preset" data-digit="3">3</button>
+                        <button class="btn btn-secondary btn-xs btn-knn-preset" data-digit="4">4</button>
+                        <button class="btn btn-secondary btn-xs btn-knn-preset" data-digit="5">5</button>
+                        <button class="btn btn-secondary btn-xs btn-knn-preset" data-digit="6">6</button>
+                        <button class="btn btn-secondary btn-xs btn-knn-preset" data-digit="7">7</button>
+                        <button class="btn btn-secondary btn-xs btn-knn-preset" data-digit="8">8</button>
+                        <button class="btn btn-secondary btn-xs btn-knn-preset" data-digit="9">9</button>
+                    </div>
+                    <div style="display:flex; gap:0.4rem; align-items:center;">
+                        <button class="btn btn-secondary btn-xs" id="btn-knn-noise" title="Добавить точечные выбросы">Добавить шум / кляксу</button>
+                        <button class="btn btn-secondary btn-xs" id="btn-knn-clear">Очистить холст</button>
+                    </div>
+                </div>
+
+                <!-- Основная рабочая область: сетка 2 колонки -->
+                <div class="grid-2" style="gap:1.2rem; align-items:start;">
+                    <!-- Левая колонка: интерактивный холст 224x224 + мини-превью 28x28 + свойства вектора -->
+                    <div style="display:flex; flex-direction:column; gap:0.8rem; align-items:center;">
+                        <div style="position:relative; width:224px; height:224px; background:#1a1412; border-radius:8px; box-shadow:inset 0 2px 6px rgba(0,0,0,0.5); border:2px solid var(--border-color); cursor:crosshair; user-select:none; touch-action:none;">
+                            <canvas id="canvas-knn-draw" width="224" height="224" style="width:224px; height:224px; border-radius:6px; display:block;"></canvas>
+                        </div>
+                        
+                        <div style="display:flex; align-items:center; gap:1.2rem; width:100%; justify-content:center; background:#faf8f5; padding:0.6rem; border-radius:6px; border:1px solid var(--border-color);">
+                            <div style="display:flex; flex-direction:column; align-items:center;">
+                                <span style="font-size:0.75rem; font-weight:600; color:var(--text-muted); margin-bottom:0.2rem;">Сетка 28x28:</span>
+                                <canvas id="canvas-knn-preview" width="28" height="28" style="width:56px; height:56px; image-rendering:pixelated; background:#1a1412; border-radius:4px; border:1px solid var(--border-color);"></canvas>
+                            </div>
+                            <div style="font-size:0.82rem; line-height:1.45; color:var(--text-primary); font-family:var(--font-mono);">
+                                <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-bottom:0.2rem; text-transform:uppercase;">Нормы вектора $x \in \mathbb{R}^{784}$:</div>
+                                <div>$\|x\|_1 =$ <span id="val-knn-norm-l1" style="font-weight:700; color:var(--primary-color);">0.0</span></div>
+                                <div>$\|x\|_2 =$ <span id="val-knn-norm-l2" style="font-weight:700; color:var(--success);">0.0</span></div>
+                                <div>$\|x\|_\infty =$ <span id="val-knn-norm-linf" style="font-weight:700; color:var(--text-primary);">0.0</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Правая колонка: настройки k-NN + топ соседи + диаграмма расстояний -->
+                    <div style="display:flex; flex-direction:column; gap:0.8rem;">
+                        <!-- Контролы: метрика и число соседей k -->
+                        <div style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center; justify-content:space-between; background:#faf8f5; padding:0.6rem 0.8rem; border-radius:6px; border:1px solid var(--border-color);">
+                            <div style="flex:1; min-width:160px;">
+                                <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.2rem;">Метрика расстояния:</label>
+                                <select id="select-knn-metric" style="font-size:0.85rem; padding:0.35rem 0.6rem; border-radius:4px; border:1px solid var(--border-color); background:#ffffff; width:100%;">
+                                    <option value="l1">Манхэттенская L1 (сумма модулей)</option>
+                                    <option value="l2" selected>Евклидова L2 (корень из квадратов)</option>
+                                    <option value="linf">Чебышёвская L_inf (максимум модуля)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.2rem;">Число соседей k: <span id="val-knn-k" style="font-weight:700; color:var(--primary-color);">3</span></label>
+                                <input type="range" id="slider-knn-k" min="1" max="5" step="1" value="3" style="width:110px;">
+                            </div>
+                        </div>
+
+                        <!-- Карточки k ближайших эталонов -->
+                        <div>
+                            <div style="font-size:0.8rem; font-weight:600; color:var(--text-muted); margin-bottom:0.4rem;">Ближайшие эталоны-соседи в $\mathbb{R}^{784}$:</div>
+                            <div id="knn-top-neighbors" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+                                <!-- Динамически генерируется в JS -->
+                            </div>
+                        </div>
+
+                        <!-- Столбчатая диаграмма расстояний Plotly -->
+                        <div>
+                            <div id="plot-knn-distances" class="plot-container" style="min-height:200px; height:210px; background:#ffffff;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Аналитический блок теории норм: сравнение L1, L2, Linf и влияние выбросов -->
+                <div id="knn-analysis-box" class="callout callout-theory" style="margin-top:1rem;"></div>
+            </div>
+
         </section>
 
         <!-- 1.9 -->
@@ -4859,6 +4949,83 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
                 </div>
                 <button class="btn btn-primary" id="btn-check-broadcast" style="margin-top:0.8rem;">Проверить совместимость Broadcasting</button>
                 <div id="broadcast-result-box" class="callout callout-theory" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- Интерактивный симулятор механизма внимания (Self-Attention Heatmap) -->
+            <div class="interactive-card" id="attention-simulator-card" style="margin-top:1.5rem;">
+                <div class="card-title-row">
+                    <h3>Интерактивный симулятор Attention Heatmap в Transformers</h3>
+                    <span class="badge">Self-Attention & Einsum</span>
+                </div>
+                <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
+                    Исследуйте вычисление матрицы внимания $\text{Attention}(Q, K, V) = \operatorname{softmax}\left(\frac{Q K^T}{\sqrt{d_k}}\right) V$ в архитектуре трансформеров. Введите свою фразу или выберите пресет, меняйте масштабирующий делитель $\sqrt{d_k}$, переключайте головы внимания и причинную маску:
+                </p>
+
+                <!-- Верхняя панель: пресеты предложений -->
+                <div style="margin-bottom:0.8rem; display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+                    <span style="font-size:0.85rem; font-weight:600; color:var(--text-muted);">Пресеты фраз:</span>
+                    <button class="btn btn-primary btn-xs active btn-attn-preset" data-preset="cat">Анафора: Кот не перешел дорогу , потому что он устал</button>
+                    <button class="btn btn-secondary btn-xs btn-attn-preset" data-preset="bank">Контекст: Банк заблокировал карту из-за подозрительной операции</button>
+                    <button class="btn btn-secondary btn-xs btn-attn-preset" data-preset="trophy">Winograd: The trophy did not fit into suitcase</button>
+                    <button class="btn btn-secondary btn-xs btn-attn-preset" data-preset="math">Тензоры: y = W @ x + b</button>
+                </div>
+
+                <!-- Поле ввода текста -->
+                <div class="control-group" style="margin-bottom:0.8rem;">
+                    <label style="display:flex; justify-content:space-between; align-items:center;">
+                        <span>Входная последовательность токенов:</span>
+                        <span style="font-size:0.78rem; color:var(--text-muted);">Разделитель: пробелы и знаки препинания</span>
+                    </label>
+                    <div style="display:flex; gap:0.5rem; align-items:center;">
+                        <input type="text" id="input-attn-text" value="Кот не перешел дорогу , потому что он устал" style="flex:1; padding:0.4rem 0.7rem; font-size:0.9rem; border-radius:6px; border:1px solid var(--border-color); background:#ffffff;">
+                        <button class="btn btn-primary btn-sm" id="btn-attn-apply">Обновить</button>
+                    </div>
+                </div>
+
+                <!-- Панель гиперпараметров: Голова внимания, Масштаб sqrt(d_k), Causal Mask -->
+                <div style="display:flex; gap:1.2rem; flex-wrap:wrap; align-items:center; background:#faf8f5; padding:0.7rem 0.9rem; border-radius:6px; border:1px solid var(--border-color); margin-bottom:1rem;">
+                    <div>
+                        <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.2rem;">Голова внимания (Head):</label>
+                        <select id="select-attn-head" style="font-size:0.85rem; padding:0.35rem 0.6rem; border-radius:4px; border:1px solid var(--border-color); background:#ffffff;">
+                            <option value="semantic" selected>Head 1: Смысловые связи (Анафора / Субъект)</option>
+                            <option value="syntax">Head 2: Синтаксис (Глагол + Объект)</option>
+                            <option value="positional">Head 3: Локальный контекст (Соседние слова)</option>
+                        </select>
+                    </div>
+
+                    <div style="flex:1; min-width:180px;">
+                        <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:flex; justify-content:space-between; margin-bottom:0.2rem;">
+                            <span>Масштабирующий делитель $\sqrt{d_k}$:</span>
+                            <span id="val-attn-temp" style="font-weight:700; color:var(--primary-color);">8.0</span>
+                        </label>
+                        <input type="range" id="slider-attn-temp" min="1.0" max="25.0" step="0.5" value="8.0" style="width:100%;">
+                    </div>
+
+                    <div style="display:flex; align-items:center; gap:0.4rem; padding-top:0.8rem;">
+                        <label style="font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:0.4rem;">
+                            <input type="checkbox" id="cb-attn-causal"> Причинная маска (Causal / GPT)
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Основная область: Тепловая матрица Attention Heatmap -->
+                <div id="plot-attn-heatmap" class="plot-container" style="min-height:460px; height:490px; background:#ffffff;"></div>
+
+                <!-- Интерактивная лента токенов и фокус внимания (Attention Flow) -->
+                <div style="margin-top:1rem; padding:0.8rem; background:#faf8f5; border-radius:6px; border:1px solid var(--border-color);">
+                    <div style="font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.4rem;">
+                        Фокус внимания выбранного токена (нажмите на слово):
+                    </div>
+                    <div id="attn-tokens-bar" style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+                        <!-- Динамические токены-кнопки -->
+                    </div>
+                    <div id="attn-token-distribution" style="margin-top:0.6rem; font-size:0.85rem; color:var(--text-primary);">
+                        <!-- Распределение внимания для выбранного токена -->
+                    </div>
+                </div>
+
+                <!-- Аналитический блок расчёта и нотации einsum -->
+                <div id="attn-analysis-box" class="callout callout-theory" style="margin-top:1rem;"></div>
             </div>
         </section>
 
