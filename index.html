@@ -1791,6 +1791,11 @@
                     </div>
                 </div>
 
+                <!-- Баннер результата распознавания k-NN -->
+                <div id="knn-prediction-banner" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:1rem; padding:0.6rem 0.9rem; background:#faf8f5; border:1px solid var(--border-color); border-radius:6px;">
+                    <!-- Заполняется динамически через JS -->
+                </div>
+
                 <!-- Основная рабочая область: сетка 2 колонки -->
                 <div class="grid-2" style="gap:1.2rem; align-items:start;">
                     <!-- Левая колонка: интерактивный холст 224x224 + мини-превью 28x28 + свойства вектора -->
@@ -5021,6 +5026,38 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
                     </div>
                     <div id="attn-token-distribution" style="margin-top:0.6rem; font-size:0.85rem; color:var(--text-primary);">
                         <!-- Распределение внимания для выбранного токена -->
+                    </div>
+                </div>
+
+                <!-- Блок визуализации пространства эмбеддингов токенов -->
+                <div style="margin-top:1.2rem; padding:0.9rem; background:#faf8f5; border-radius:6px; border:1px solid var(--border-color);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.8rem; padding-bottom:0.6rem; border-bottom:1px solid var(--border-color);">
+                        <div style="display:flex; align-items:center; gap:0.5rem;">
+                            <span style="font-weight:700; font-size:0.9rem; color:var(--text-primary);">Визуализация пространства эмбеддингов токенов:</span>
+                            <span class="badge" style="font-size:0.75rem;">Embeddings & PCA</span>
+                        </div>
+                        <div style="display:flex; gap:0.4rem; align-items:center;">
+                            <button class="btn btn-primary btn-xs active btn-emb-mode" data-mode="pca">2D Семантическая карта (PCA)</button>
+                            <button class="btn btn-secondary btn-xs btn-emb-mode" data-mode="matrix">Матрица скрытых признаков (X / Q / K)</button>
+                        </div>
+                    </div>
+
+                    <!-- Панель управления слоями скрытых признаков -->
+                    <div id="emb-matrix-controls" style="display:none; margin-bottom:0.8rem; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+                        <span style="font-size:0.8rem; font-weight:600; color:var(--text-muted);">Слой представления:</span>
+                        <select id="select-emb-layer" style="font-size:0.82rem; padding:0.25rem 0.5rem; border-radius:4px; border:1px solid var(--border-color); background:#ffffff;">
+                            <option value="x" selected>Входной эмбеддинг X (Token + Positional Encoding)</option>
+                            <option value="q">Векторы Запросов Q = X · W_Q</option>
+                            <option value="k">Векторы Ключей K = X · W_K</option>
+                        </select>
+                    </div>
+
+                    <!-- Контейнер графика Plotly для визуализации эмбеддингов -->
+                    <div id="plot-emb-visualizer" class="plot-container" style="min-height:360px; height:380px; background:#ffffff;"></div>
+
+                    <!-- Плашка косинусного сходства для выбранного токена -->
+                    <div id="emb-similarity-box" style="margin-top:0.6rem; font-size:0.84rem; color:var(--text-secondary);">
+                        <!-- Заполняется динамически через JS -->
                     </div>
                 </div>
 
