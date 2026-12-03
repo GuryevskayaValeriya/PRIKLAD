@@ -36,8 +36,8 @@
 
     <!-- Локальные стили -->
 
-    <link rel="stylesheet" href="css/style.css?v=2.4">
-    <link rel="stylesheet" href="css/quiz.css?v=2.4">
+    <link rel="stylesheet" href="css/style.css?v=2.6">
+    <link rel="stylesheet" href="css/quiz.css?v=2.5">
 <link rel="stylesheet" href="css/security.css?v=1.0">
 
 </head>
@@ -58,7 +58,7 @@
             <span id="mobile-section-indicator" class="mobile-section-indicator">Раздел 1: Векторные пространства</span>
         </div>
         <div class="mobile-topbar-actions">
-            <button id="btn-mobile-module-toggle" class="btn-mobile-mod" title="Быстрая смена модуля (1/2/3)">
+            <button id="btn-mobile-module-toggle" class="btn-mobile-mod" title="Быстрая смена модуля (1/2/3/4)">
                 <span id="mobile-current-mod-badge">М1</span>
             </button>
         </div>
@@ -116,6 +116,8 @@
             <button class="btn-module-tab" data-module="2">Модуль 2</button>
 
             <button class="btn-module-tab" data-module="3">Модуль 3</button>
+
+            <button class="btn-module-tab" data-module="4">Модуль 4</button>
 
         </div>
 
@@ -238,6 +240,46 @@
             <a class="nav-item" data-target="sec-3-seminar">Семинар 3: Задачи и 20 вариантов</a>
 
             <a class="nav-item" data-target="sec-3-lab">Лабораторная работа 3: Практикум</a>
+
+        </div>
+
+        <!-- Навигация: Модуль 4 -->
+
+        <div id="nav-group-mod4" class="module-nav-group" style="display:none;">
+
+            <div class="nav-group-title">Обзор</div>
+
+            <a class="nav-item" data-target="sec-4-intro">Модуль 4</a>
+
+            <div class="nav-group-title">Лекция 4: Анализ на прямой</div>
+
+            <a class="nav-item" data-target="sec-4-1">4.1 Задача: локальный анализ</a>
+
+            <a class="nav-item" data-target="sec-4-2">4.2 Предел и непрерывность</a>
+
+            <a class="nav-item" data-target="sec-4-3">4.3 Производная и касательная</a>
+
+            <a class="nav-item" data-target="sec-4-4">4.4 Правила и цепное правило</a>
+
+            <a class="nav-item" data-target="sec-4-5">4.5 Односторонние производные</a>
+
+            <a class="nav-item" data-target="sec-4-6">4.6 Монотонность и экстремумы</a>
+
+            <a class="nav-item" data-target="sec-4-7">4.7 Выпуклость и йенсеновский изгиб</a>
+
+            <a class="nav-item" data-target="sec-4-8">4.8 NN: Каталог активаций</a>
+
+            <a class="nav-item" data-target="sec-4-9">4.9 Насыщение и затухание градиента</a>
+
+            <a class="nav-item" data-target="sec-4-10">4.10 ML: Выпуклость логистической потери</a>
+
+            <div class="nav-group-title">Практика и контроль</div>
+
+            <a class="nav-item" data-target="sec-4-quiz">Контрольные вопросы (7 вопросов)</a>
+
+            <a class="nav-item" data-target="sec-4-seminar">Семинар 4: Задачи и 20 вариантов</a>
+
+            <a class="nav-item" data-target="sec-4-lab">Лабораторная работа 4: Практикум</a>
 
         </div>
 
@@ -803,7 +845,7 @@
                 <!-- Переключатель режимов стенда -->
                 <div class="controls-grid" style="align-items:center; margin-bottom: 0.8rem;">
                     <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
-                        <span style="font-size:0.88rem; font-weight:600; color:var(--text-primary);">Размерность пространства:</span>
+                        <span style="font-size:0.88rem; font-weight:600; color:var(--text-main);">Размерность пространства:</span>
                         <button class="btn btn-primary" id="btn-dep-mode-2d">2D Плоскость (Коллинеарность и правило n+1 векторов)</button>
                         <button class="btn btn-secondary" id="btn-dep-mode-3d">3D Пространство (Компланарность и объем параллелепипеда)</button>
                     </div>
@@ -836,7 +878,7 @@
                         <div class="control-group">
                             <label style="display:flex; justify-content:space-between; align-items:center;">
                                 <span>Вектор $v_1$</span>
-                                <span style="font-family:var(--font-mono); font-size:0.85rem; font-weight:700; color:var(--primary-color);">(<span id="val-dep-v1x">2</span>, <span id="val-dep-v1y">1</span>)</span>
+                                <span style="font-family:var(--font-mono); font-size:0.85rem; font-weight:700; color:var(--primary);">(<span id="val-dep-v1x">2</span>, <span id="val-dep-v1y">1</span>)</span>
                             </label>
                             <div style="display:grid; grid-template-columns: 24px 1fr; gap:0.35rem 0.6rem; align-items:center; margin-top:0.3rem;">
                                 <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">x₁:</span>
@@ -1056,7 +1098,7 @@
                 <!-- Переключатель режимов стенда -->
                 <div class="controls-grid" style="align-items:center; margin-bottom: 0.8rem;">
                     <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
-                        <span style="font-size:0.88rem; font-weight:600; color:var(--text-primary);">Режим стенда:</span>
+                        <span style="font-size:0.88rem; font-weight:600; color:var(--text-main);">Режим стенда:</span>
                         <button class="btn btn-primary" id="btn-basis-mode-2d">Разложение вектора в произвольном базисе 2D</button>
                         <button class="btn btn-secondary" id="btn-basis-mode-onehot">Стандартный базис и One-Hot симплекс 3D</button>
                     </div>
@@ -1101,7 +1143,7 @@
                         <div class="control-group">
                             <label style="display:flex; justify-content:space-between; align-items:center;">
                                 <span>Целевой вектор $x$</span>
-                                <span style="font-family:var(--font-mono); font-size:0.85rem; font-weight:700; color:var(--primary-color);">(<span id="val-basis-x1">3</span>, <span id="val-basis-x2">2</span>)</span>
+                                <span style="font-family:var(--font-mono); font-size:0.85rem; font-weight:700; color:var(--primary);">(<span id="val-basis-x1">3</span>, <span id="val-basis-x2">2</span>)</span>
                             </label>
                             <div style="display:grid; grid-template-columns: 24px 1fr; gap:0.35rem 0.6rem; align-items:center; margin-top:0.3rem;">
                                 <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">x₁:</span>
@@ -1809,11 +1851,11 @@
                                 <span style="font-size:0.75rem; font-weight:600; color:var(--text-muted); margin-bottom:0.2rem;">Сетка 28x28:</span>
                                 <canvas id="canvas-knn-preview" width="28" height="28" style="width:56px; height:56px; image-rendering:pixelated; background:#1a1412; border-radius:4px; border:1px solid var(--border-color);"></canvas>
                             </div>
-                            <div style="font-size:0.82rem; line-height:1.45; color:var(--text-primary); font-family:var(--font-mono);">
+                            <div style="font-size:0.82rem; line-height:1.45; color:var(--text-main); font-family:var(--font-mono);">
                                 <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-bottom:0.2rem; text-transform:uppercase;">Нормы вектора $x \in \mathbb{R}^{784}$:</div>
-                                <div>$\|x\|_1 =$ <span id="val-knn-norm-l1" style="font-weight:700; color:var(--primary-color);">0.0</span></div>
+                                <div>$\|x\|_1 =$ <span id="val-knn-norm-l1" style="font-weight:700; color:var(--primary);">0.0</span></div>
                                 <div>$\|x\|_2 =$ <span id="val-knn-norm-l2" style="font-weight:700; color:var(--success);">0.0</span></div>
-                                <div>$\|x\|_\infty =$ <span id="val-knn-norm-linf" style="font-weight:700; color:var(--text-primary);">0.0</span></div>
+                                <div>$\|x\|_\infty =$ <span id="val-knn-norm-linf" style="font-weight:700; color:var(--text-main);">0.0</span></div>
                             </div>
                         </div>
                     </div>
@@ -1831,7 +1873,7 @@
                                 </select>
                             </div>
                             <div>
-                                <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.2rem;">Число соседей k: <span id="val-knn-k" style="font-weight:700; color:var(--primary-color);">3</span></label>
+                                <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.2rem;">Число соседей k: <span id="val-knn-k" style="font-weight:700; color:var(--primary);">3</span></label>
                                 <input type="range" id="slider-knn-k" min="1" max="5" step="1" value="3" style="width:110px;">
                             </div>
                         </div>
@@ -2122,6 +2164,39 @@
             <h1 class="section-title">Контрольные вопросы к Лекции 1</h1>
 
             <p class="section-subtitle">Все 7 концептуальных вопросов лекции из учебного плана с подробными разборами</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-quiz">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="accordion-item">
 
@@ -2310,6 +2385,39 @@
             <h1 class="section-title">Семинар 1. Ручные вычисления с векторами и рангом</h1>
 
             <p class="section-subtitle">Опорные задачи с полным разбором и интерактивный калькулятор 20 вариантов</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-seminar">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="interactive-card">
 
@@ -2495,6 +2603,39 @@
             <h1 class="section-title">Лабораторная работа 1. Метрики в пространстве признаков</h1>
 
             <p class="section-subtitle">Продолжительность: 4 ак. часа. Реализация, верификация, k-NN поиск и проклятие размерности</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-lab">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="interactive-card">
 
@@ -2592,8 +2733,46 @@
         <section id="sec-2-intro" class="content-section">
             <h1 class="section-title">Прикладные методы алгебры и анализа</h1>
             <p class="section-subtitle">Модуль 2. Системы, операторы, проекции</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-2-intro">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
 
 
+
+
+                        <div class="callout callout-theory">
+                <div class="callout-title">Место модуля в системе курса</div>
+                Модуль 1 ввёл пространство признаков $\mathbb{R}^d$, ранг, скалярное произведение и нормы. Модуль 2 переходит от отдельных векторов к <b>решению систем линейных уравнений, линейным операторам и ортогональным проекциям</b> — показывая, как переопределённая система $Xw = y$ в машинном обучении сводится к нормальному уравнению МНК и почему в реальных расчётах необходимы ортогонализация Грама–Шмидта и QR-разложение.
+            </div>
 
             <div class="interactive-card">
                 <h3>Карта Модуля 2: Системы, операторы, проекции</h3>
@@ -2634,6 +2813,39 @@
         <section id="sec-2-1" class="content-section">
             <h1 class="section-title">2.1 Задача, ради которой вводится абстракция</h1>
             <p class="section-subtitle">От точного решения систем к ортогональной проекции: переопределённость, шум и геометрия приближения</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-2-1">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <p>
                 В классической линейной алгебре системы уравнений обычно формулируются как поиск точного вектора неизвестных. Однако в машинном обучении и анализе данных постановка задачи принципиально иная.
@@ -2667,6 +2879,39 @@
         <section id="sec-2-2" class="content-section">
             <h1 class="section-title">2.2 Системы линейных уравнений и метод Гаусса</h1>
             <p class="section-subtitle">Матричная форма $Ax=b$, теорема Кронекера-Капелли, ступенчатый вид и аффинное пространство решений</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-2-2">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-definition">
                 <div class="callout-title">Матричная форма СЛАУ</div>
@@ -2801,6 +3046,39 @@
         <section id="sec-2-3" class="content-section">
             <h1 class="section-title">2.3 Определитель и обратная матрица</h1>
             <p class="section-subtitle">Ориентированный объём, разложение Лапласа, критерий обратимости и алгоритм Гаусса-Жордана</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-2-3">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-definition">
                 <div class="callout-title">Двойственный смысл определителя</div>
@@ -2859,6 +3137,39 @@
         <section id="sec-2-4" class="content-section">
             <h1 class="section-title">2.4 Линейные операторы и их матрицы</h1>
             <p class="section-subtitle">Аксиомы линейности, матрица оператора в базисе, канонические операторы на плоскости $\mathbb{R}^2$ и смена базиса</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-2-4">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-definition">
                 <div class="callout-title">Определение линейного отображения</div>
@@ -3036,6 +3347,39 @@
         <section id="sec-2-5" class="content-section">
             <h1 class="section-title">2.5 Ядро, образ и теорема о ранге и дефекте</h1>
             <p class="section-subtitle">Подпространства $\operatorname{Ker}(T)$ и $\operatorname{Im}(T)$, необратимая потеря информации и 4 фундаментальных пространства</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-2-5">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-definition">
                 <div class="callout-title">Определения ядра и образа оператора</div>
@@ -3184,6 +3528,39 @@
         <section id="sec-2-6" class="content-section">
             <h1 class="section-title">2.6 Ортогональные системы и процесс Грама-Шмидта</h1>
             <p class="section-subtitle">Ортонормированный базис, алгоритм Грама-Шмидта, QR-разложение, устойчивость и отражения Хаусхолдера</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-2-6">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-theory">
                 <div class="callout-title">Зачем нужен ортонормированный базис?</div>
@@ -3358,6 +3735,39 @@
         <section id="sec-2-7" class="content-section">
             <h1 class="section-title">2.7 Ортогональная проекция на подпространство</h1>
             <p class="section-subtitle">Теорема о наилучшем приближении, проекционная матрица $P$, идемпотентность и теорема Пифагора</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-2-7">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-definition">
                 <div class="callout-title">Определение ортогональной проекции</div>
@@ -3451,6 +3861,39 @@
         <section id="sec-2-8" class="content-section">
             <h1 class="section-title">2.8 Нормальное уравнение метода наименьших квадратов</h1>
             <p class="section-subtitle">Геометрический вывод нормальных уравнений $X^T X w = X^T y$ без производных и пример регрессии на 4 точках</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-2-8">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-theory">
                 <div class="callout-title">Геометрический вывод нормальных уравнений без производных</div>
@@ -3505,6 +3948,39 @@
         <section id="sec-2-9" class="content-section">
             <h1 class="section-title">2.9 ML-приложение: обусловленность и QR как альтернатива нормальному уравнению</h1>
             <p class="section-subtitle">Число обусловленности $\kappa(A)$, квадратичный взрыв ошибки в float64 и численно устойчивое решение через QR</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-2-9">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-theory">
                 <div class="callout-title">Число обусловленности матрицы $\kappa(A)$</div>
@@ -3565,6 +4041,39 @@
         <section id="sec-2-10" class="content-section">
             <h1 class="section-title">2.10 NN-приложение: полносвязный слой как линейный оператор</h1>
             <p class="section-subtitle">Dense-слой $Wx+b$, ядро $\operatorname{Ker}(W)$, bottleneck-слои автокодировщиков и низкоранговое сжатие весов LoRA</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-2-10">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-theory">
                 <div class="callout-title">Полносвязный слой нейросети как отображение пространств</div>
@@ -3596,6 +4105,39 @@
         <section id="sec-2-quiz" class="content-section">
             <h1 class="section-title">Контрольные вопросы к лекции 2 (7 вопросов)</h1>
             <p class="section-subtitle">Самопроверка с развёрнутыми ответами, строгими доказательствами и контрпримерами из материалов курса</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-2-quiz">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="quiz-accordion">
                 <details class="quiz-item">
@@ -3677,6 +4219,39 @@
         <section id="sec-2-seminar" class="content-section">
             <h1 class="section-title">Семинар 2. Ручные вычисления с системами и проекциями</h1>
             <p class="section-subtitle">Опорные задачи A, B, C с полным разбором, 7 фронтальных задач и интерактивный калькулятор всех 20 вариантов</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-2-seminar">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-theory">
                 <div class="callout-title">Методические указания к Семинару 2</div>
@@ -3819,6 +4394,39 @@
         <section id="sec-2-lab" class="content-section">
             <h1 class="section-title">Лабораторная работа 2. Линейная регрессия тремя способами</h1>
             <p class="section-subtitle">Сравнительное исследование точности: Нормальные уравнения vs QR vs SVD при росте числа обусловленности $\kappa(X)$</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-2-lab">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="card">
                 <h3>Цель и постановка исследовательской задачи</h3>
@@ -3909,7 +4517,45 @@
         <section id="sec-3-intro" class="content-section">
             <h1 class="section-title">Прикладные методы алгебры и анализа</h1>
             <p class="section-subtitle">Модуль 3. Спектральная теория, сингулярное разложение (SVD) и тензорные вычисления</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-3-intro">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
 
+
+
+                        <div class="callout callout-theory">
+                <div class="callout-title">Место модуля в системе курса</div>
+                Модуль 3 завершает раздел линейной алгебры и переходит к <b>спектральной структуре матриц, сингулярному разложению (SVD) и многомерным тензорам</b>. Вы научитесь раскладывать операторы по собственным осям, сжимать матрицы и изображения по теореме Эккарта–Юнга, строить метод главных компонент (PCA), управлять тензорами в <code>einsum</code> и оценивать низкоранговую адаптацию весов (LoRA).
+            </div>
 
             <div class="interactive-card">
                 <h3>Карта Модуля 3: Спектр, SVD, тензоры</h3>
@@ -3950,6 +4596,39 @@
         <section id="sec-3-1" class="content-section">
             <h1 class="section-title">3.1 Задача: что делает линейный оператор с направлениями?</h1>
             <p class="section-subtitle">От произвольной геометрической деформации к инвариантным осям и диагональному виду</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-3-1">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <p>
                 Линейный оператор в общем случае поворачивает и растягивает пространство сложным образом: направление вектора после применения оператора меняется.
@@ -3976,6 +4655,39 @@
         <section id="sec-3-2" class="content-section">
             <h1 class="section-title">3.2 Собственные значения и собственные векторы</h1>
             <p class="section-subtitle">Определение, геометрический смысл, характеристический многочлен и алгебраическая/геометрическая кратность</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-3-2">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-definition">
                 <div class="callout-title">Определение собственного значения и вектора</div>
@@ -4055,6 +4767,39 @@
         <section id="sec-3-3" class="content-section">
             <h1 class="section-title">3.3 Диагонализация матрицы</h1>
             <p class="section-subtitle">Разложение $A = S \Lambda S^{-1}$, критерий диагонализуемости и степени матриц в итеративных алгоритмах</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-3-3">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-definition">
                 <div class="callout-title">Определение диагонализуемой матрицы</div>
@@ -4084,6 +4829,39 @@
         <section id="sec-3-4" class="content-section">
             <h1 class="section-title">3.4 Спектральная теорема для симметричных матриц</h1>
             <p class="section-subtitle">Ортонормированный собственный базис $A = Q \Lambda Q^T$, строгое доказательство ортогональности и геометрия эллипсоида</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-3-4">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-theorem">
                 <div class="callout-title">Спектральная теорема (Фундамент линейной алгебры)</div>
@@ -4189,6 +4967,39 @@
         <section id="sec-3-5" class="content-section">
             <h1 class="section-title">3.5 Квадратичные формы и положительная определённость</h1>
             <p class="section-subtitle">Канонический вид, классификация знакоопределённости и связь с матрицей Гессе в оптимизации</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-3-5">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-definition">
                 <div class="callout-title">Определение квадратичной формы</div>
@@ -4290,6 +5101,39 @@
         <section id="sec-3-6" class="content-section">
             <h1 class="section-title">3.6 Сингулярное разложение (SVD)</h1>
             <p class="section-subtitle">Универсальная факторизация любой прямоугольной матрицы $A = U \Sigma V^T$, схема построения и геометрия отображения</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-3-6">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-theorem">
                 <div class="callout-title">Теорема о сингулярном разложении (SVD)</div>
@@ -4358,6 +5202,39 @@
         <section id="sec-3-7" class="content-section">
             <h1 class="section-title">3.7 Псевдообратная матрица и число обусловленности</h1>
             <p class="section-subtitle">Псевдообращение Мура-Пенроуза $A^+$, спектральная норма $\|A\|_2$ и точная оценка погрешности $\kappa(A)$</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-3-7">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-definition">
                 <div class="callout-title">Псевдообратная матрица Мура-Пенроуза</div>
@@ -4465,6 +5342,39 @@
         <section id="sec-3-8" class="content-section">
             <h1 class="section-title">3.8 Теорема Эккарта-Юнга и усечённое SVD</h1>
             <p class="section-subtitle">Оптимальная низкоранговая аппроксимация, норма Фробениуса и спектральная норма</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-3-8">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-definition">
                 <div class="callout-title">Усечённое сингулярное разложение (Truncated SVD)</div>
@@ -4539,7 +5449,7 @@
                 </p>
                 <div class="controls-grid" style="align-items:center; margin-bottom: 0.8rem;">
                     <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
-                        <span style="font-size:0.88rem; font-weight:600; color:var(--text-primary);">Режим стенда:</span>
+                        <span style="font-size:0.88rem; font-weight:600; color:var(--text-main);">Режим стенда:</span>
                         <button class="btn btn-secondary" id="btn-eckart-mode-matrix">Матрица весов 16×16</button>
                         <button class="btn btn-primary" id="btn-eckart-mode-image">Сжатие реального изображения (SVD)</button>
                     </div>
@@ -4669,6 +5579,39 @@
         <section id="sec-3-9" class="content-section">
             <h1 class="section-title">3.9 ML-приложение: Метод главных компонент (PCA)</h1>
             <p class="section-subtitle">Оптимальная проекция данных, выборочная ковариация, связь с SVD и Explained Variance Ratio</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-3-9">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-definition">
                 <div class="callout-title">Постановка задачи PCA</div>
@@ -4780,7 +5723,7 @@
                 </p>
                 <div class="controls-grid" style="align-items:center; margin-bottom: 0.8rem;">
                     <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
-                        <span style="font-size:0.88rem; font-weight:600; color:var(--text-primary);">Набор данных:</span>
+                        <span style="font-size:0.88rem; font-weight:600; color:var(--text-main);">Набор данных:</span>
                         <button class="btn btn-primary" id="btn-pca-mode-example">Пример вычислений (4 точки)</button>
                         <button class="btn btn-secondary" id="btn-pca-mode-cloud">Облако данных (80 точек)</button>
                     </div>
@@ -4813,6 +5756,39 @@
         <section id="sec-3-10" class="content-section">
             <h1 class="section-title">3.10 Тензоры, broadcast и einsum</h1>
             <p class="section-subtitle">Многомерные массивы, правила совместимости размерностей справа налево и нотация Эйнштейна</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-3-10">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-definition">
                 <div class="callout-title">Определение тензора в машинном обучении</div>
@@ -4908,14 +5884,14 @@
                 Нужно вычислить матрицу попарного внимания токенов: $\text{Attention}(i, j) = \sum_{d=1}^D Q_{b, h, i, d} K_{b, h, j, d}$.
 
                 <div class="grid-2" style="gap:1rem; margin-top:0.7rem; font-size:0.88rem;">
-                    <div style="background:var(--surface); padding:0.75rem; border-radius:6px; border:1px solid var(--border);">
+                    <div style="background:var(--bg-controls); padding:0.75rem; border-radius:6px; border:1px solid var(--border-color);">
                         <b>Способ 1: Стандартный PyTorch Matmul</b>
                         <pre style="margin-top:0.4rem; font-size:0.82rem; background:#221915; color:#f5f1eb; padding:0.5rem; border-radius:4px; overflow-x:auto;"><code># Требуется явное транспонирование последних осей:
 K_t = K.transpose(-2, -1)     # (B, H, D, S)
 scores = torch.matmul(Q, K_t) # (B, H, S, S)</code></pre>
                         <span style="color:var(--text-muted); font-size:0.82rem;">Недостаток: нужно отслеживать отрицательные индексы осей при изменении ранга тензора.</span>
                     </div>
-                    <div style="background:var(--surface); padding:0.75rem; border-radius:6px; border:1px solid var(--border);">
+                    <div style="background:var(--bg-controls); padding:0.75rem; border-radius:6px; border:1px solid var(--border-color);">
                         <b>Способ 2: Декларативный Einsum</b>
                         <pre style="margin-top:0.4rem; font-size:0.82rem; background:#221915; color:#f5f1eb; padding:0.5rem; border-radius:4px; overflow-x:auto;"><code># Индекс d повторяется на входе и отсутствует на выходе -> сумма!
 scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
@@ -5001,7 +5977,7 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
                     <div style="flex:1; min-width:180px;">
                         <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:flex; justify-content:space-between; margin-bottom:0.2rem;">
                             <span>Масштабирующий делитель $\sqrt{d_k}$:</span>
-                            <span id="val-attn-temp" style="font-weight:700; color:var(--primary-color);">8.0</span>
+                            <span id="val-attn-temp" style="font-weight:700; color:var(--primary);">8.0</span>
                         </label>
                         <input type="range" id="slider-attn-temp" min="1.0" max="25.0" step="0.5" value="8.0" style="width:100%;">
                     </div>
@@ -5024,7 +6000,7 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
                     <div id="attn-tokens-bar" style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
                         <!-- Динамические токены-кнопки -->
                     </div>
-                    <div id="attn-token-distribution" style="margin-top:0.6rem; font-size:0.85rem; color:var(--text-primary);">
+                    <div id="attn-token-distribution" style="margin-top:0.6rem; font-size:0.85rem; color:var(--text-main);">
                         <!-- Распределение внимания для выбранного токена -->
                     </div>
                 </div>
@@ -5033,7 +6009,7 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
                 <div style="margin-top:1.2rem; padding:0.9rem; background:#faf8f5; border-radius:6px; border:1px solid var(--border-color);">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.8rem; padding-bottom:0.6rem; border-bottom:1px solid var(--border-color);">
                         <div style="display:flex; align-items:center; gap:0.5rem;">
-                            <span style="font-weight:700; font-size:0.9rem; color:var(--text-primary);">Визуализация пространства эмбеддингов токенов:</span>
+                            <span style="font-weight:700; font-size:0.9rem; color:var(--text-main);">Визуализация пространства эмбеддингов токенов:</span>
                             <span class="badge" style="font-size:0.75rem;">Embeddings & PCA</span>
                         </div>
                         <div style="display:flex; gap:0.4rem; align-items:center;">
@@ -5070,6 +6046,39 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
         <section id="sec-3-11" class="content-section">
             <h1 class="section-title">3.11 NN-приложение: Сжатие моделей и представление батчей</h1>
             <p class="section-subtitle">Низкоранговая факторизация весов, архитектура LoRA и сохранение batch-согласованности в нейросетях</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-3-11">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-theory">
                 <div class="callout-title">Сжатие весов полносвязного слоя по теореме Эккарта-Юнга</div>
@@ -5123,7 +6132,7 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
                 $$h = W_0 x + \Delta W x = W_0 x + \frac{\alpha}{r} (B \cdot A) x$$
 
                 <div class="grid-2" style="gap:1rem; margin-top:0.7rem; font-size:0.88rem;">
-                    <div style="background:var(--surface); padding:0.75rem; border-radius:6px; border:1px solid var(--border);">
+                    <div style="background:var(--bg-controls); padding:0.75rem; border-radius:6px; border:1px solid var(--border-color);">
                         <b>1. Инициализация (Zero-Init Trick):</b>
                         <ul style="margin:0.3rem 0 0 1.1rem; padding:0;">
                             <li>Матрица $A \in \mathbb{R}^{r \times d}$ инициализируется нормальным шумом $\mathcal{N}(0, \sigma^2)$.</li>
@@ -5133,7 +6142,7 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
                             Модель стартует <i>абсолютно идентично предобученной</i>, без начального взрыва лосса (loss spike).</li>
                         </ul>
                     </div>
-                    <div style="background:var(--surface); padding:0.75rem; border-radius:6px; border:1px solid var(--border);">
+                    <div style="background:var(--bg-controls); padding:0.75rem; border-radius:6px; border:1px solid var(--border-color);">
                         <b>2. Бесплатный деплой (Zero Latency Overhead):</b>
                         <ul style="margin:0.3rem 0 0 1.1rem; padding:0;">
                             <li>При инференсе два слоя вычислять не нужно!</li>
@@ -5199,6 +6208,39 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
         <section id="sec-3-quiz" class="content-section">
             <h1 class="section-title">Контрольные вопросы к лекции 3</h1>
             <p class="section-subtitle">7 вопросов рабочей программы курса для проверки глубокого понимания спектральной теории, сингулярных чисел и работы с тензорами</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-3-quiz">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="accordion-group">
                 <details class="quiz-item">
@@ -5287,6 +6329,39 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
         <section id="sec-3-seminar" class="content-section">
             <h1 class="section-title">Семинар 3. Ручные вычисления со спектром и SVD</h1>
             <p class="section-subtitle">Опорные задачи A, B, C с полным разбором, 7 фронтальных задач и интерактивный калькулятор всех 20 вариантов</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-3-seminar">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="callout callout-theory">
                 <div class="callout-title">Методические указания к Семинару 3</div>
@@ -5455,6 +6530,39 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
         <section id="sec-3-lab" class="content-section">
             <h1 class="section-title">Лабораторная работа 3. PCA и сжатие матрицы весов</h1>
             <p class="section-subtitle">Продолжительность: 4 ак. часа. PCA с нуля через SVD, компрессия изображений и низкоранговая факторизация весов по Эккарту-Юнгу</p>
+            <!-- Панель озвучивания раздела (TTS) -->
+            <div class="tts-player" data-section="sec-3-lab">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
 
             <div class="card">
                 <h3>Цель и постановка исследовательской задачи</h3>
@@ -5562,6 +6670,1441 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
         </section>
 
 
+
+        <!-- ==================== МОДУЛЬ 4 ==================== -->
+
+        <!-- 4.0: Обзор модуля 4 -->
+        <section id="sec-4-intro" class="content-section">
+            <h1 class="section-title">Прикладные методы алгебры и анализа</h1>
+            <p class="section-subtitle">Модуль 4. Предел, производная, выпуклость на прямой</p>
+            <div class="tts-player" data-section="sec-4-intro">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="callout callout-theory">
+                <div class="callout-title">Место модуля в системе курса</div>
+                Модули 1–3 сформировали геометрический и матричный фундамент: векторы, нормы, проекции, собственные числа и SVD. Модуль 4 открывает раздел <b>Математического анализа</b> и строит аппарат локального исследования функции одной переменной — от предела и касательной до выпуклости, функций активации и затухания градиентов. В Модуле 5 этот аппарат будет перенесён на многомерные функции многих параметров ($\nabla f, \; \nabla^2 f$).
+            </div>
+
+            <div class="interactive-card">
+                <h3>Карта Модуля 4: Локальный анализ функции одной переменной</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Компонент</th>
+                            <th>Часы</th>
+                            <th>Содержание</th>
+                            <th>Вычислительный фокус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>Лекция 4</b></td>
+                            <td>2 ч.</td>
+                            <td>Темы 4.1–4.10: предел по Коши, непрерывность, теоремы Больцано–Коши и Вейерштрасса, производная и конечные разности, цепное правило, точки излома и субградиент, экстремумы, выпуклость и неравенство Йенсена, каталог функций активации, затухание градиента и выпуклость Log-Loss</td>
+                            <td>Строгие определения, касательная геометрия, интерактивные стенды</td>
+                        </tr>
+                        <tr>
+                            <td><b>Семинар 4</b></td>
+                            <td>2 ч.</td>
+                            <td>Опорные задачи A–C, 7 фронтальных задач, исследование кубической функции, дифференцирование активаций в точках излома и оценка затухания через 8 слоёв (20 вариантов)</td>
+                            <td>Ручное дифференцирование и анализ знаков $f'$ и $f''$</td>
+                        </tr>
+                        <tr>
+                            <td><b>Лабораторная 4</b></td>
+                            <td>4 ч.</td>
+                            <td>Библиотека активаций с защитой от переполнения, верификация производных центральными разностями при $h \in [10^{-10}, 10^{-1}]$, тождество $\operatorname{softplus}' = \sigma$ и эксперимент по затуханию/взрыву градиента на глубине до 64 слоёв</td>
+                            <td>Python, NumPy, численная устойчивость, log-log графики</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4.1 -->
+        <section id="sec-4-1" class="content-section">
+            <h1 class="section-title">4.1 Задача: как понять поведение функции, не решая уравнений точно</h1>
+            <p class="section-subtitle">Зачем нужен локальный анализ при минимизации сложных функций потерь в ML</p>
+            <div class="tts-player" data-section="sec-4-1">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
+            <p>
+                Функция потерь модели — сложное выражение, зависящее от данных и параметров, для которого явная формула минимума почти никогда не выписывается в замкнутом виде. Исключением была линейная регрессия из Модуля 2, где минимум найден точно именно потому, что функция квадратична.
+            </p>
+
+            <div class="callout callout-theory">
+                <div class="callout-title">Принцип локального поиска минимума</div>
+                Единственный практический способ находить минимум сложной нелинейной функции — <b>итеративный и локальный</b>: в текущей точке $w_t$ измерить направление убывания и крутизну склона, затем сделать шаг в сторону спуска и повторить процесс.
+                <br><br>
+                Весь аппарат этого модуля отвечает на два ключевых вопроса:
+                <ul style="margin-left:1.4rem; margin-top:0.4rem;">
+                    <li><b>Производная $f'(x)$:</b> «в какую сторону и насколько круто убывает функция прямо здесь, в малой окрестности текущей точки?»</li>
+                    <li><b>Выпуклость ($f''(x) \ge 0$):</b> «можно ли доверять локальной информации глобально, или локальный минимум может оказаться ложным?»</li>
+                </ul>
+            </div>
+
+            <div class="callout callout-ml">
+                <div class="callout-title">От одномерного анализа к оптимизации нейросетей</div>
+                Все ключевые явления обучения глубоких моделей — насыщение сигмоиды, «мёртвые» нейроны ReLU, затухание градиента по цепочке слоёв и гарантии сходимости логистической регрессии — полностью видны уже на одномерном уровне. В следующем модуле этот же инструментарий обобщается на вектор параметров $w \in \mathbb{R}^d$.
+            </div>
+        </section>
+
+        <!-- 4.2 -->
+        <section id="sec-4-2" class="content-section">
+            <h1 class="section-title">4.2 Предел и непрерывность</h1>
+            <p class="section-subtitle">Определение по Коши, теоремы Больцано–Коши и Вейерштрасса и проблема пороговой активации</p>
+            <div class="tts-player" data-section="sec-4-2">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="callout callout-definition">
+                <div class="callout-title">Определение предела функции по Коши и непрерывности</div>
+                Число $L$ называется <b>пределом функции</b> $f(x)$ при $x \to a$ ($\lim_{x \to a} f(x) = L$), если для любого сколь угодно малого $\varepsilon > 0$ найдётся $\delta > 0$ такое, что:
+                $$0 < |x - a| < \delta \implies |f(x) - L| < \varepsilon$$
+                Функция $f$ называется <b>непрерывной в точке $a$</b>, если предел существует и совпадает со значением функции в этой точке:
+                $$\lim_{x \to a} f(x) = f(a)$$
+            </div>
+
+            <div class="grid-2" style="margin-top:1rem;">
+                <div class="callout callout-theorem" style="margin:0;">
+                    <div class="callout-title">Теорема Больцано–Коши (о промежуточном значении)</div>
+                    Если функция $f$ непрерывна на отрезке $[a, b]$, а значения $f(a)$ и $f(b)$ имеют <b>разные знаки</b>, то на интервале $(a, b)$ существует хотя бы одна точка $c$, в которой $f(c) = 0$.
+                    <br><br>
+                    <b>В ML:</b> гарантирует сходимость бинарного поиска корня (например, подбора порога классификации, обеспечивающего заданный баланс Precision/Recall).
+                </div>
+                <div class="callout callout-theorem" style="margin:0;">
+                    <div class="callout-title">Теорема Вейерштрасса</div>
+                    Всякая функция $f$, непрерывная на замкнутом ограниченном отрезке $[a, b]$, ограничена на нём и <b>достигает</b> своих наибольшего и наименьшего значений.
+                    <br><br>
+                    <b>В ML:</b> гарантирует, что задача минимизации непрерывной функции потерь на ограниченном множестве параметров имеет достижимое решение $\min$, а не только $\inf$.
+                </div>
+            </div>
+
+            <div class="callout callout-trap" style="margin-top:1rem;">
+                <div class="callout-title">Почему пороговая функция активации непригодна для градиентного обучения</div>
+                Почти все элементарные функции курса (полиномы, экспонента, логарифм, их композиции) непрерывны на области определения. Существенное исключение — ступенчатая пороговая функция $\mathbb{I}[x \ge 0]$: она терпит разрыв в нуле, а вне нуля имеет нулевую производную. Небольшой сдвиг веса либо не меняет ошибку совсем, либо меняет её скачком. Именно поэтому ступенчатый порог заменили на гладкие приближения вроде сигмоиды $\sigma(x)$.
+            </div>
+
+            <!-- Интерактивная лаборатория 4.2 -->
+            <div class="interactive-card" id="eps-delta-lab-card" style="margin-top:1.5rem;">
+                <div class="card-title-row">
+                    <h3>Интерактивный $\varepsilon$-$\delta$ коридор и типы разрывов</h3>
+                    <span class="badge">Limit Lab 4.2</span>
+                </div>
+                <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
+                    Проверьте определение предела по Коши: задайте допуск $\varepsilon$ (горизонтальный коридор) и попробуйте подобрать ширину $\delta$ (вертикальная полоса) так, чтобы внутри проколотой $\delta$-окрестности график не выходил за границы коридора.
+                </p>
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Функция и точка $a$:</label>
+                        <select id="select-lim-func">
+                            <option value="quad" selected>Непрерывная: 0.4x² + 0.5 (a = 1, L = 0.9)</option>
+                            <option value="sinc">Устранимый разрыв: sin(2x)/x (a = 0, L = 2.0)</option>
+                            <option value="step">Пороговая ступенька: I[x ≥ 0] (скачок в a = 0)</option>
+                            <option value="inv">Полюс (разрыв 2-го рода): 0.5/x (a = 0)</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Допуск $\varepsilon$: <span id="val-lim-eps" style="font-weight:700; color:var(--primary);">0.40</span></label>
+                        <input type="range" id="slider-lim-eps" min="0.10" max="1.50" step="0.05" value="0.40">
+                    </div>
+                    <div class="control-group">
+                        <label>Ширина $\delta$: <span id="val-lim-delta" style="font-weight:700; color:var(--primary);">0.60</span></label>
+                        <input type="range" id="slider-lim-delta" min="0.05" max="1.50" step="0.05" value="0.60">
+                    </div>
+                </div>
+                <div id="plot-eps-delta" class="plot-container" style="min-height:440px; background:#ffffff; margin-top:1rem;"></div>
+                <div id="eps-delta-info-box" class="callout callout-theory" style="margin-top:1rem;"></div>
+            </div>
+        </section>
+
+        <!-- 4.3 -->
+        <section id="sec-4-3" class="content-section">
+            <h1 class="section-title">4.3 Производная, касательная и численное дифференцирование</h1>
+            <p class="section-subtitle">Предел разностного отношения, линейное приближение и баланс погрешностей конечных разностей</p>
+            <div class="tts-player" data-section="sec-4-3">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="callout callout-definition">
+                <div class="callout-title">Определение производной и линейное приближение</div>
+                <b>Производной</b> функции $f$ в точке $x$ называется предел отношения приращений (если он конечен):
+                $$f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}$$
+                Геометрически $f'(x)$ — это <b>угловой коэффициент касательной</b> к графику в точке $(x, f(x))$, к которому стремится секущая при $h \to 0$. Дифференцируемость означает возможность локально заменить кривую прямой линией:
+                $$f(x + h) \approx f(x) + f'(x) \cdot h$$
+                причём ошибка приближения убывает быстрее $h$ (имеет порядок $o(h)$).
+            </div>
+
+            <div class="callout callout-theory" style="margin-top:1rem;">
+                <div class="callout-title">Численное дифференцирование: односторонняя vs центральная разность</div>
+                Когда аналитическую производную проверяют в коде (например, в лабораторной работе), используют конечные разности:
+                <ul style="margin-left:1.4rem; margin-top:0.4rem;">
+                    <li><b>Правая разность</b> (ошибка порядка $O(h)$): $\dfrac{f(x+h) - f(x)}{h}$.</li>
+                    <li><b>Центральная разность</b> (ошибка порядка $O(h^2)$): $\dfrac{f(x+h) - f(x-h)}{2h}$ — нечётные члены разложения Тейлора сокращаются, давая на порядки более высокую точность.</li>
+                </ul>
+                <br>
+                <b>Компромисс выбора шага $h$:</b> слишком большой шаг $h$ вносит ошибку метода (кривая заметно отклоняется от касательной), а слишком малый ($h \lesssim 10^{-9}$) вызывает катастрофическую потерю значащих разрядов <code>float64</code> при вычитании почти равных чисел $f(x+h)$ и $f(x-h)$.
+            </div>
+
+            <!-- Интерактивная лаборатория 4.3 -->
+            <div class="interactive-card" style="margin-top:1.5rem;">
+                <div class="card-title-row">
+                    <h3>Интерактивный стенд: Касательная, секущая и точность конечных разностей</h3>
+                    <span class="badge">Calculus Lab 4.3</span>
+                </div>
+                <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
+                    Двигайте точку $x_0$ и шаг $h$, чтобы увидеть, как секущая приближается к касательной при $h \to 0$, и сравните точность правой и центральной конечных разностей:
+                </p>
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Функция $f(x)$:</label>
+                        <select id="select-deriv-func">
+                            <option value="cubic" selected>Кубическая: f(x) = x³/3 - x² - 3x</option>
+                            <option value="sigmoid">Сигмоида: f(x) = 1 / (1 + e⁻ˣ)</option>
+                            <option value="sin">Тригонометрия: f(x) = sin(2x) + 0.3x</option>
+                            <option value="quad">Парабола: f(x) = 0.5x² - 1</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Точка $x_0$: <span id="val-deriv-x0" style="font-weight:700; color:var(--primary);">1.0</span></label>
+                        <input type="range" id="slider-deriv-x0" min="-2.5" max="3.5" step="0.1" value="1.0">
+                    </div>
+                    <div class="control-group">
+                        <label>Шаг секущей $h$: <span id="val-deriv-h" style="font-weight:700; color:var(--primary);">1.20</span></label>
+                        <input type="range" id="slider-deriv-h" min="0.05" max="2.0" step="0.05" value="1.20">
+                    </div>
+                </div>
+                <div id="plot-deriv-tangent" class="plot-container" style="min-height:400px; background:#ffffff; margin-top:1rem;"></div>
+                <div id="deriv-calc-box" class="callout callout-theory" style="margin-top:1rem;"></div>
+            </div>
+        </section>
+
+        <!-- 4.4 -->
+        <section id="sec-4-4" class="content-section">
+            <h1 class="section-title">4.4 Правила дифференцирования и цепное правило</h1>
+            <p class="section-subtitle">Таблица базовых производных, композиция функций и вывод $\sigma'(x) = \sigma(x)(1 - \sigma(x))$</p>
+            <div class="tts-player" data-section="sec-4-4">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Базовый набор правил дифференцирования</h3>
+                <div class="grid-2" style="margin-top:0.8rem;">
+                    <div class="metric-box">
+                        <div class="metric-label">Линейность, произведение и частное</div>
+                        <div style="font-size:0.95rem; line-height:1.8; margin-top:0.3rem;">
+                            $(f + g)' = f' + g'$<br>
+                            $(f \cdot g)' = f' g + f g'$<br>
+                            $\left(\dfrac{f}{g}\right)' = \dfrac{f' g - f g'}{g^2}, \quad g(x) \ne 0$
+                        </div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Элементарные функции</div>
+                        <div style="font-size:0.95rem; line-height:1.8; margin-top:0.3rem;">
+                            $(x^n)' = n x^{n-1}$<br>
+                            $(e^x)' = e^x$<br>
+                            $(\ln x)' = \dfrac{1}{x} \quad (x > 0)$
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="callout callout-theorem" style="margin-top:1rem;">
+                <div class="callout-title">Теорема (производная сложной функции, цепное правило / Chain Rule)</div>
+                Если функция $g$ дифференцируема в точке $x$, а $f$ дифференцируема в точке $u = g(x)$, то композиция $(f \circ g)(x) = f(g(x))$ дифференцируема в точке $x$, и её производная равна произведению производных звеньев:
+                $$(f \circ g)'(x) = f'(g(x)) \cdot g'(x)$$
+                Это правило — сердце всего дальнейшего курса вплоть до обратного распространения ошибки (Backpropagation) в Модуле 6: любая нейронная сеть является композицией слоёв, и её градиент вычисляется многократным применением цепного правила.
+            </div>
+
+            <div class="callout callout-proof" style="margin-top:1rem;">
+                <div class="callout-title">Пример вычислений: Производная логистической сигмоиды</div>
+                Пусть $\sigma(x) = \dfrac{1}{1 + e^{-x}}$. Представим её как композицию $\sigma = f \circ g$, где $g(x) = 1 + e^{-x}$ и $f(u) = u^{-1}$. Тогда $f'(u) = -\dfrac{1}{u^2}$ и $g'(x) = -e^{-x}$. По цепному правилу:
+                $$\sigma'(x) = -\frac{1}{(1 + e^{-x})^2} \cdot (-e^{-x}) = \frac{e^{-x}}{(1 + e^{-x})^2}$$
+                Подставляя тождество $e^{-x} = \dfrac{1}{\sigma(x)} - 1 = \dfrac{1 - \sigma(x)}{\sigma(x)}$, получаем компактную формулу:
+                $$\sigma'(x) = \sigma(x)\bigl(1 - \sigma(x)\bigr)$$
+                <b>Вычислительная экономия:</b> производная выражается через уже посчитанное значение $\sigma(x)$ без повторного вычисления экспоненты — ровно так работают фреймворки автодифференцирования (PyTorch, JAX).
+            </div>
+
+            <!-- Интерактивная лаборатория 4.4 -->
+            <div class="interactive-card" id="chain-lab-card" style="margin-top:1.5rem;">
+                <div class="card-title-row">
+                    <h3>Цепное правило на графике и по звеньям</h3>
+                    <span class="badge">Chain Rule Lab 4.4</span>
+                </div>
+                <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
+                    Выберите композицию функций и переменную дифференцирования ($w$ или $x$). График показывает срез функции и касательную, наклон которой равен произведению производных промежуточных звеньев.
+                </p>
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Композиция функций:</label>
+                        <select id="select-chain-expr">
+                            <option value="sigmoid_loss" selected>Нейрон + MSE: L = (σ(wx + b) - 1)²</option>
+                            <option value="comp_sin_quad">Трёхзвенная композиция: f = sin(wx² + b)</option>
+                            <option value="softplus_chain">Softplus с параметрами: f = ln(1 + e^(wx + b))</option>
+                            <option value="exp_gauss">Гауссово ядро (RBF): f = exp(-(wx + b)²)</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Переменная на графике:</label>
+                        <select id="select-chain-var">
+                            <option value="w" selected>По весу w (при фиксированных x, b)</option>
+                            <option value="x">По входу x (при фиксированных w, b)</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Вход $x$: <span id="val-chain-x" style="font-weight:700; color:var(--primary);">1.0</span></label>
+                        <input type="range" id="slider-chain-x" min="-2.5" max="2.5" step="0.1" value="1.0">
+                    </div>
+                    <div class="control-group">
+                        <label>Вес $w$: <span id="val-chain-w" style="font-weight:700; color:var(--primary);">1.2</span></label>
+                        <input type="range" id="slider-chain-w" min="-2.5" max="2.5" step="0.1" value="1.2">
+                    </div>
+                    <div class="control-group">
+                        <label>Сдвиг $b$: <span id="val-chain-b" style="font-weight:700; color:var(--primary);">-0.4</span></label>
+                        <input type="range" id="slider-chain-b" min="-2.0" max="2.0" step="0.1" value="-0.4">
+                    </div>
+                </div>
+                <div id="plot-chain-rule" class="plot-container" style="min-height:400px; background:#ffffff; margin-top:1rem;"></div>
+                <div id="chain-breakdown-box" style="margin-top:1rem; overflow-x:auto;"></div>
+            </div>
+        </section>
+
+        <!-- 4.5 -->
+        <section id="sec-4-5" class="content-section">
+            <h1 class="section-title">4.5 Односторонние производные и точки излома</h1>
+            <p class="section-subtitle">Почему из непрерывности не следует дифференцируемость и как обучается ReLU в точке $x = 0$</p>
+            <div class="tts-player" data-section="sec-4-5">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="callout callout-definition">
+                <div class="callout-title">Левая и правая производные</div>
+                <b>Правой</b> и <b>левой</b> производными функции $f$ в точке $x$ называются односторонние пределы:
+                $$f'_+(x) = \lim_{h \to 0^+} \frac{f(x+h) - f(x)}{h}, \qquad f'_-(x) = \lim_{h \to 0^-} \frac{f(x+h) - f(x)}{h}$$
+                Функция дифференцируема в точке $x$ <b>тогда и только тогда</b>, когда обе односторонние производные существуют, конечны и равны между собой: $f'_+(x) = f'_-(x)$.
+            </div>
+
+            <div class="callout callout-proof" style="margin-top:1rem;">
+                <div class="callout-title">Классический контрпример: $f(x) = |x|$ в точке $x = 0$</div>
+                Функция $f(x) = |x|$ непрерывна в нуле ($\lim_{x \to 0} |x| = 0 = |0|$). Однако односторонние производные не совпадают:
+                $$f'_+(0) = \lim_{h \to 0^+} \frac{h - 0}{h} = +1, \qquad f'_-(0) = \lim_{h \to 0^-} \frac{-h - 0}{h} = -1$$
+                Так как $+1 \ne -1$, производной в нуле не существует. Вывод: <b>дифференцируемость $\implies$ непрерывность</b>, но обратное неверно.
+            </div>
+
+            <div class="callout callout-ml" style="margin-top:1rem;">
+                <div class="callout-title">Почему точка излома $\operatorname{ReLU}(x) = \max(0, x)$ не мешает обучению нейросетей</div>
+                У функции $\operatorname{ReLU}(x) = \max(0, x)$ в нуле также есть излом: $\operatorname{ReLU}'_-(0) = 0$, а $\operatorname{ReLU}'_+(0) = 1$. Тем не менее ReLU — одна из главных активаций глубокого обучения по двум причинам:
+                <ol style="margin-left:1.4rem; margin-top:0.4rem;">
+                    <li><b>Мера множества нуль:</b> вероятность того, что непрерывное вычисление в <code>float64</code> попадёт ровно в $0.0$, на практике пренебрежимо мала.</li>
+                    <li><b>Субградиент:</b> любое число $g \in [0, 1]$ является допустимым субградиентом выпуклой функции $\max(0, x)$ в нуле. Программные библиотеки по соглашению фиксируют $\operatorname{ReLU}'(0) = 0$ (иногда $1$), что корректно для сходимости.</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- 4.6 -->
+        <section id="sec-4-6" class="content-section">
+            <h1 class="section-title">4.6 Монотонность и экстремумы</h1>
+            <p class="section-subtitle">Теорема Ферма, достаточные условия первого и второго порядка и ловушка $f(x) = x^3$</p>
+            <div class="tts-player" data-section="sec-4-6">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="callout callout-theorem">
+                <div class="callout-title">Критерий монотонности и необходимое условие экстремума (теорема Ферма)</div>
+                <ul style="margin-left:1.4rem; margin-top:0.3rem;">
+                    <li>Если на интервале $f'(x) > 0$, то $f$ строго возрастает; если $f'(x) < 0$ — строго убывает.</li>
+                    <li><b>Теорема Ферма:</b> если $x_0$ — точка локального экстремума и $f$ <b>дифференцируема</b> в $x_0$, то обязательно $f'(x_0) = 0$.</li>
+                </ul>
+            </div>
+
+            <div class="grid-2" style="margin-top:1rem;">
+                <div class="card" style="margin:0;">
+                    <h4>Достаточное условие 1-го порядка</h4>
+                    <p style="font-size:0.9rem; color:var(--text-secondary); margin-top:0.4rem;">
+                        Если в критической точке (или точке излома) $x_0$ производная $f'$ меняет знак:
+                    </p>
+                    <ul style="margin-left:1.3rem; margin-top:0.3rem; font-size:0.9rem;">
+                        <li>с <b>«$+$» на «$-$»</b> $\implies$ локальный максимум;</li>
+                        <li>с <b>«$-$» на «$+$»</b> $\implies$ локальный минимум;</li>
+                        <li>знак <b>не меняется</b> $\implies$ экстремума нет.</li>
+                    </ul>
+                </div>
+                <div class="card" style="margin:0;">
+                    <h4>Достаточное условие 2-го порядка</h4>
+                    <p style="font-size:0.9rem; color:var(--text-secondary); margin-top:0.4rem;">
+                        Пусть $f'(x_0) = 0$ и существует $f''(x_0)$:
+                    </p>
+                    <ul style="margin-left:1.3rem; margin-top:0.3rem; font-size:0.9rem;">
+                        <li>$f''(x_0) > 0 \implies$ строгий локальный минимум;</li>
+                        <li>$f''(x_0) < 0 \implies$ строгий локальный максимум;</li>
+                        <li>$f''(x_0) = 0 \implies$ тест неинформативен (проверять знак $f'$).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="callout callout-trap" style="margin-top:1rem;">
+                <div class="callout-title">Две типичные ошибки при поиске экстремума</div>
+                1. <b>Забытая точка недифференцируемости:</b> у $f(x) = |x|$ точка $x = 0$ — глобальный минимум, хотя $f'(0)$ не существует.<br>
+                2. <b>Обращение теоремы Ферма неверно:</b> у $f(x) = x^3$ в нуле $f'(0) = 0$ и $f''(0) = 0$, но экстремума нет: справа и слева $f'(x) = 3x^2 > 0$, функция продолжает возрастать, проходя через точку перегиба.
+            </div>
+
+            <!-- Интерактивная лаборатория 4.6 -->
+            <div class="interactive-card" id="opt1d-lab-card" style="margin-top:1.5rem;">
+                <div class="card-title-row">
+                    <h3>Шарик на 1D-ландшафте: градиентный спуск vs метод Ньютона</h3>
+                    <span class="badge">Optimizer Lab 4.6</span>
+                </div>
+                <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
+                    Сравните шаг первого порядка $w_{t+1} = w_t - \eta f'(w_t)$ (по касательной) и шаг второго порядка $w_{t+1} = w_t - \dfrac{f'(w_t)}{f''(w_t)}$ (к вершине локальной квадратичной параболы). Попробуйте поймать локальный минимум, взрыв при большом $\eta$ и ловушку перегиба $x^3$.
+                </p>
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Ландшафт $f(x)$:</label>
+                        <select id="select-opt1d-func">
+                            <option value="bimodal" selected>Бимодальная (ложный локальный минимум): 0.08x⁴ - 0.8x² + 0.3x + 2.2</option>
+                            <option value="convex">Выпуклая парабола: 0.4(x - 1)² + 0.3</option>
+                            <option value="plateau">Пологое плато (f''(0)=0): 0.15x⁴ + 0.2</option>
+                            <option value="cubic">Ловушка перегиба: 0.2x³ + 0.8</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Режим оптимизации:</label>
+                        <select id="select-opt1d-method">
+                            <option value="both" selected>Сравнение: Градиентный спуск + Ньютон</option>
+                            <option value="gd">Только градиентный спуск (1-й порядок)</option>
+                            <option value="newton">Только метод Ньютона (2-й порядок)</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Стартовая точка $w_0$: <span id="val-opt1d-w0" style="font-weight:700; color:var(--primary);">2.2</span></label>
+                        <input type="range" id="slider-opt1d-w0" min="-3.2" max="3.2" step="0.1" value="2.2">
+                    </div>
+                    <div class="control-group">
+                        <label>Шаг обучения (GD) $\eta$: <span id="val-opt1d-lr" style="font-weight:700; color:var(--primary);">0.20</span></label>
+                        <input type="range" id="slider-opt1d-lr" min="0.02" max="2.60" step="0.02" value="0.20">
+                    </div>
+                </div>
+                <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:0.8rem;">
+                    <button type="button" id="btn-opt1d-step" class="btn">Сделать 1 шаг</button>
+                    <button type="button" id="btn-opt1d-play" class="btn">Запустить анимацию</button>
+                    <button type="button" id="btn-opt1d-reset" class="btn btn-secondary">Сбросить</button>
+                </div>
+                <div id="plot-opt1d-landscape" class="plot-container" style="min-height:540px; background:#ffffff; margin-top:1rem;"></div>
+                <div id="opt1d-info-box" class="callout callout-theory" style="margin-top:1rem;"></div>
+            </div>
+        </section>
+
+        <!-- 4.7 -->
+        <section id="sec-4-7" class="content-section">
+            <h1 class="section-title">4.7 Выпуклость, неравенство Йенсена и вторая производная</h1>
+            <p class="section-subtitle">Хорды над графиком, критерий $f''(x) \ge 0$ и глобальная оптимальность в выпуклых задачах</p>
+            <div class="tts-player" data-section="sec-4-7">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="callout callout-definition">
+                <div class="callout-title">Определение выпуклости и неравенство Йенсена</div>
+                Функция $f$ называется <b>выпуклой</b> на интервале, если для любых $x_1, x_2$ из этого интервала и любого $t \in [0, 1]$:
+                $$f\bigl(t x_1 + (1 - t) x_2\bigr) \le t f(x_1) + (1 - t) f(x_2)$$
+                Геометрически: хорда, соединяющая две точки графика, лежит <b>не ниже</b> самого графика. Если знак строгий ($<$) при $x_1 \ne x_2, \; t \in (0, 1)$ — функция строго выпукла. При противоположном знаке ($\ge$) функция вогнута.
+            </div>
+
+            <div class="callout callout-theorem" style="margin-top:1rem;">
+                <div class="callout-title">Критерий выпуклости и главное следствие для оптимизации</div>
+                Дважды дифференцируемая функция $f$ выпукла на интервале тогда и только тогда, когда $f''(x) \ge 0$ для всех $x$ интервала (касательная монотонно поворачивается против часовой стрелки, изгибая график вверх). Точка смены знака $f''(x)$ называется <b>точкой перегиба</b>.
+                <br><br>
+                <b>Главное свойство для ML:</b> у выпуклой функции <b>всякий локальный минимум является глобальным</b>, а у строго выпуклой — ещё и единственным. Это снимает главную опасность локального градиентного спуска: найденная стационарная точка $f'(x_0) = 0$ гарантированно оптимальна.
+            </div>
+
+            <!-- Интерактивная лаборатория 4.7 -->
+            <div class="interactive-card" style="margin-top:1.5rem;">
+                <div class="card-title-row">
+                    <h3>Интерактивный визуализатор выпуклости и неравенства Йенсена</h3>
+                    <span class="badge">Convexity Lab 4.7</span>
+                </div>
+                <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
+                    Выберите функцию и перемещайте концы хорды $x_1, x_2$ и параметр $t \in [0, 1]$. Наглядно проверьте разрыв Йенсена между значением на хорде и значением на кривой:
+                </p>
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Исследуемая функция:</label>
+                        <select id="select-convex-func">
+                            <option value="softplus" selected>Softplus (строго выпукла): ln(1 + eˣ)</option>
+                            <option value="quad">Парабола (строго выпукла): 0.4x²</option>
+                            <option value="exp">Экспонента (строго выпукла): e^(0.5x)</option>
+                            <option value="cubic">Кубическая (перегиб в x=0): 0.25x³ - x</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Левая точка $x_1$: <span id="val-conv-x1" style="font-weight:700; color:var(--primary);">-2.0</span></label>
+                        <input type="range" id="slider-conv-x1" min="-3.0" max="1.0" step="0.1" value="-2.0">
+                    </div>
+                    <div class="control-group">
+                        <label>Правая точка $x_2$: <span id="val-conv-x2" style="font-weight:700; color:var(--primary);">2.0</span></label>
+                        <input type="range" id="slider-conv-x2" min="-1.0" max="3.0" step="0.1" value="2.0">
+                    </div>
+                    <div class="control-group">
+                        <label>Доля $t$: <span id="val-conv-t" style="font-weight:700; color:var(--primary);">0.50</span></label>
+                        <input type="range" id="slider-conv-t" min="0.0" max="1.0" step="0.05" value="0.50">
+                    </div>
+                </div>
+                <div id="plot-convexity-jensen" class="plot-container" style="min-height:400px; background:#ffffff; margin-top:1rem;"></div>
+                <div id="convexity-calc-box" class="callout callout-theory" style="margin-top:1rem;"></div>
+            </div>
+        </section>
+
+        <!-- 4.8 -->
+        <section id="sec-4-8" class="content-section">
+            <h1 class="section-title">4.8 NN-приложение: каталог функций активации</h1>
+            <p class="section-subtitle">Sigmoid, Tanh, ReLU, Leaky ReLU, ELU, Softplus, GELU и тождество $\operatorname{softplus}'(x) = \sigma(x)$</p>
+            <div class="tts-player" data-section="sec-4-8">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
+            <p>
+                <b>Функция активации</b> — скалярное нелинейное отображение $\mathbb{R} \to \mathbb{R}$, применяемое поэлементно к выходу линейного слоя. Без нелинейности композиция линейных слоёв оставалась бы линейным оператором (Модуль 2), и глубина нейросети не добавляла бы выразительности.
+            </p>
+
+            <div class="card" style="margin-top:1rem; overflow-x:auto;">
+                <h3>Сводный каталог функций активации</h3>
+                <table class="data-table" style="margin-top:0.6rem;">
+                    <thead>
+                        <tr>
+                            <th>Функция</th>
+                            <th>Формула $\phi(x)$</th>
+                            <th>Производная $\phi'(x)$</th>
+                            <th>Область значений</th>
+                            <th>Гладкость</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>Sigmoid</b></td>
+                            <td>$\sigma(x) = \dfrac{1}{1 + e^{-x}}$</td>
+                            <td>$\sigma(x)(1 - \sigma(x))$</td>
+                            <td>$(0, 1)$</td>
+                            <td>Дифференцируема всюду</td>
+                        </tr>
+                        <tr>
+                            <td><b>Tanh</b></td>
+                            <td>$\tanh(x) = \dfrac{e^x - e^{-x}}{e^x + e^{-x}}$</td>
+                            <td>$1 - \tanh^2(x)$</td>
+                            <td>$(-1, 1)$</td>
+                            <td>Дифференцируема всюду</td>
+                        </tr>
+                        <tr>
+                            <td><b>ReLU</b></td>
+                            <td>$\max(0, x)$</td>
+                            <td>$1$ ($x>0$), $0$ ($x<0$)</td>
+                            <td>$[0, +\infty)$</td>
+                            <td>Излом в $x = 0$</td>
+                        </tr>
+                        <tr>
+                            <td><b>Leaky ReLU</b></td>
+                            <td>$\max(\alpha x, x), \; 0<\alpha<1$</td>
+                            <td>$1$ ($x>0$), $\alpha$ ($x<0$)</td>
+                            <td>$\mathbb{R}$</td>
+                            <td>Излом в $x = 0$</td>
+                        </tr>
+                        <tr>
+                            <td><b>ELU</b></td>
+                            <td>$x$ ($x\ge 0$), $\alpha(e^x-1)$ ($x<0$)</td>
+                            <td>$1$ ($x\ge 0$), $\alpha e^x$ ($x<0$)</td>
+                            <td>$(-\alpha, +\infty)$</td>
+                            <td>$C^1$ при $\alpha = 1$</td>
+                        </tr>
+                        <tr>
+                            <td><b>Softplus</b></td>
+                            <td>$\ln(1 + e^x)$</td>
+                            <td>$\dfrac{e^x}{1 + e^x} = \sigma(x)$</td>
+                            <td>$(0, +\infty)$</td>
+                            <td>Дифференцируема всюду</td>
+                        </tr>
+                        <tr>
+                            <td><b>GELU</b></td>
+                            <td>$x \Phi(x)$</td>
+                            <td>$\Phi(x) + x \varphi(x)$</td>
+                            <td>$\mathbb{R}$ (не монотонна)</td>
+                            <td>Дифференцируема всюду</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="callout callout-theory" style="margin-top:1rem;">
+                <div class="callout-title">Тождество $\operatorname{softplus}'(x) \equiv \sigma(x)$ как инструмент самопроверки</div>
+                По цепному правилу $\bigl(\ln(1 + e^x)\bigr)' = \dfrac{e^x}{1 + e^x} = \dfrac{1}{1 + e^{-x}} = \sigma(x)$. В лабораторных работах это не просто красивое равенство, а строгий юнит-тест: если численно продифференцированный <code>softplus</code> не совпадает с <code>sigmoid</code> с точностью порядка $10^{-10}$, значит в одной из функций допущена ошибка реализации.
+            </div>
+
+            <!-- Интерактивная лаборатория 4.8 -->
+            <div class="interactive-card" style="margin-top:1.5rem;">
+                <div class="card-title-row">
+                    <h3>Интерактивная лаборатория функций активации и их производных</h3>
+                    <span class="badge">Activations Lab 4.8</span>
+                </div>
+                <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
+                    Сравните профиль функции активации $\phi(x)$ и её производной $\phi'(x)$. Обратите внимание на пик производной сигмоиды ($0.25$ при $x=0$) и скачок производной в нуле у ReLU/Leaky ReLU:
+                </p>
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Функция активации:</label>
+                        <select id="select-act-type">
+                            <option value="sigmoid" selected>Sigmoid: σ(x)</option>
+                            <option value="tanh">Tanh: tanh(x)</option>
+                            <option value="relu">ReLU: max(0, x)</option>
+                            <option value="leaky_relu">Leaky ReLU: max(αx, x)</option>
+                            <option value="elu">ELU: x / α(eˣ - 1)</option>
+                            <option value="softplus">Softplus: ln(1 + eˣ)</option>
+                            <option value="gelu">GELU: x Φ(x) (приближение tanh)</option>
+                        </select>
+                    </div>
+                    <div class="control-group" id="group-act-alpha" style="display:none;">
+                        <label>Параметр наклона $\alpha$: <span id="val-act-alpha" style="font-weight:700; color:var(--primary);">0.10</span></label>
+                        <input type="range" id="slider-act-alpha" min="0.01" max="1.0" step="0.01" value="0.10">
+                    </div>
+                    <div class="control-group">
+                        <label>Тестовая точка $x$: <span id="val-act-x" style="font-weight:700; color:var(--primary);">0.0</span></label>
+                        <input type="range" id="slider-act-x" min="-4.0" max="4.0" step="0.1" value="0.0">
+                    </div>
+                </div>
+                <div id="plot-activations-catalog" class="plot-container" style="min-height:420px; background:#ffffff; margin-top:1rem;"></div>
+                <div id="activations-info-box" class="callout callout-theory" style="margin-top:1rem;"></div>
+            </div>
+        </section>
+
+        <!-- 4.9 -->
+        <section id="sec-4-9" class="content-section">
+            <h1 class="section-title">4.9 Насыщение и затухание градиента</h1>
+            <p class="section-subtitle">Почему в глубоких сетях с сигмоидой сигнал ошибки исчезает экспоненциально по глубине $L$</p>
+            <div class="tts-player" data-section="sec-4-9">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="callout callout-theory">
+                <div class="callout-title">Накопительный эффект цепного правила в глубокой сети</div>
+                Явление <b>насыщения</b> состоит в том, что при удалении аргумента от нуля производная $\sigma'(x)$ и $\tanh'(x)$ стремится к $0$. Проблема возникает не в одном слое, а мультипликативно: по цепному правилу градиент функции потерь по весам первого слоя содержит произведение производных всех $L$ последующих слоёв:
+                $$\frac{\partial \mathcal{L}}{\partial x_0} \propto \prod_{l=1}^{L} \phi'(z_l)$$
+                У сигмоиды $\max_x \sigma'(x) = \sigma'(0) = 0.25$. Даже в идеальном случае произведение $L$ множителей убывает как $(0.25)^L$: уже при $L = 10$ множитель не превышает $10^{-6}$, а при $|z_l| \ge 3$ ($\sigma'(3) \approx 0.045$) затухание достигает $0.045^{10} \approx 3.4 \cdot 10^{-14}$ — сигнал полностью тонет в округлении <code>float64</code>.
+            </div>
+
+            <div class="card" style="margin-top:1rem;">
+                <h3>Численная таблица насыщения сигмоиды $\sigma(x)$ и $\sigma'(x)$</h3>
+                <table class="data-table" style="margin-top:0.6rem;">
+                    <thead>
+                        <tr>
+                            <th>Аргумент $x$</th>
+                            <th>$-3$</th>
+                            <th>$-1$</th>
+                            <th>$0$</th>
+                            <th>$1$</th>
+                            <th>$2$</th>
+                            <th>$3$</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>$\sigma(x)$</b></td>
+                            <td>$0.047$</td>
+                            <td>$0.269$</td>
+                            <td>$0.500$</td>
+                            <td>$0.731$</td>
+                            <td>$0.881$</td>
+                            <td>$0.953$</td>
+                        </tr>
+                        <tr>
+                            <td><b>$\sigma'(x) = \sigma(1-\sigma)$</b></td>
+                            <td>$0.045$</td>
+                            <td>$0.197$</td>
+                            <td><b>$0.250$ (макс.)</b></td>
+                            <td>$0.197$</td>
+                            <td>$0.105$</td>
+                            <td>$0.045$</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Интерактивная лаборатория 4.9 -->
+            <div class="interactive-card" style="margin-top:1.5rem;">
+                <div class="card-title-row">
+                    <h3>Симулятор затухания градиента через $L$ последовательных слоёв</h3>
+                    <span class="badge">Vanishing Gradient Lab 4.9</span>
+                </div>
+                <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
+                    Задайте глубину цепочки $L$ и характерный вход слоя $z$, чтобы увидеть логарифмическое падение остаточного множителя градиента $\prod_{l=1}^L |\phi'(z)|$ для разных активаций и для архитектуры с остаточной связью ($\text{ResNet}$):
+                </p>
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Глубина сети $L$ (слоёв): <span id="val-vg-depth" style="font-weight:700; color:var(--primary);">16</span></label>
+                        <input type="range" id="slider-vg-depth" min="2" max="40" step="1" value="16">
+                    </div>
+                    <div class="control-group">
+                        <label>Типичный вход слоя $z$: <span id="val-vg-z" style="font-weight:700; color:var(--primary);">1.5</span></label>
+                        <input type="range" id="slider-vg-z" min="-3.0" max="3.0" step="0.1" value="1.5">
+                    </div>
+                    <div class="control-group" style="display:flex; align-items:center; padding-top:1.2rem;">
+                        <label style="display:inline-flex; align-items:center; gap:0.45rem; cursor:pointer;">
+                            <input type="checkbox" id="cb-vg-residual"> Добавить остаточную связь $1 + \phi'(z)$
+                        </label>
+                    </div>
+                </div>
+                <div id="plot-vanishing-grad" class="plot-container" style="min-height:400px; background:#ffffff; margin-top:1rem;"></div>
+                <div id="vg-analysis-box" class="callout callout-ml" style="margin-top:1rem;"></div>
+            </div>
+        </section>
+
+        <!-- 4.10 -->
+        <section id="sec-4-10" class="content-section">
+            <h1 class="section-title">4.10 ML-приложение: выпуклость логистической функции потерь</h1>
+            <p class="section-subtitle">Почему логистическая регрессия имеет единственный глобальный минимум, а многослойная нейросеть — нет</p>
+            <div class="tts-player" data-section="sec-4-10">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="callout callout-definition">
+                <div class="callout-title">Логистическая функция потерь (Log-Loss)</div>
+                Для объекта с истинной меткой $t \in \{-1, +1\}$ и предсказанным линейным отступом (margin) $z = w^T x \in \mathbb{R}$ логистическая потеря записывается как:
+                $$\mathcal{L}(z) = \ln\bigl(1 + e^{-t z}\bigr)$$
+                При правильной уверенной классификации $t z \to +\infty$ потеря $\mathcal{L}(z) \to 0$; при ошибке ($t z < 0$) потеря растёт почти линейно как $|t z|$.
+            </div>
+
+            <div class="callout callout-proof" style="margin-top:1rem;">
+                <div class="callout-title">Доказательство строгой выпуклости $\mathcal{L}(z)$ через вторую производную</div>
+                Обозначим $u = -t z$. Тогда $L(u) = \ln(1 + e^u) = \operatorname{softplus}(u)$.
+                <br><br>
+                <b>Шаг 1. Первая производная:</b> из тождества пункта 4.8:
+                $$L'(u) = \sigma(u) = \frac{1}{1 + e^{-u}}$$
+                <b>Шаг 2. Вторая производная:</b> применяя правило дифференцирования сигмоиды (4.4):
+                $$L''(u) = \sigma'(u) = \sigma(u)\bigl(1 - \sigma(u)\bigr)$$
+                <b>Шаг 3. Оценка знака:</b> при любом конечном $u \in \mathbb{R}$ выполнено строгое неравенство $0 < \sigma(u) < 1$, откуда:
+                $$L''(u) > 0 \quad \forall u \in \mathbb{R}$$
+                Так как линейная замена $z \mapsto -t z$ сохраняет знак второй производной ($\mathcal{L}''(z) = t^2 L''(-tz) = L''(-tz) > 0$), функция $\mathcal{L}(z)$ <b>строго выпукла на всей числовой прямой</b>.
+            </div>
+
+            <div class="callout callout-ml" style="margin-top:1rem;">
+                <div class="callout-title">Граница применимости выпуклой интуиции</div>
+                Сумма выпуклых функций также выпукла, поэтому логистическая регрессия (линейная модель + Log-Loss + $L_2$-регуляризация) обладает единственным глобальным минимумом: любой градиентный спуск сойдётся к оптимальному решению. Однако в <b>многослойной нейронной сети</b> та же логистическая потеря берётся от нелинейной композиции параметров $z(w)$, из-за чего выпуклость по весам $w$ теряется и появляются седловые точки и локальные минимумы (Модуль 6).
+            </div>
+
+            <!-- Интерактивная лаборатория 4.10 -->
+            <div class="interactive-card" id="loss-convexity-lab-card" style="margin-top:1.5rem;">
+                <div class="card-title-row">
+                    <h3>Сравнение ландшафтов: Log-Loss (выпуклая) vs MSE со Sigmoid (невыпуклая)</h3>
+                    <span class="badge">Loss Lab 4.10</span>
+                </div>
+                <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
+                    Сравните поведение двух функций потерь по весу $w$: бинарной кросс-энтропии $\ln(1 + e^{-tz})$ и квадратичной ошибки $(\sigma(wx) - y)^2$. Передвигайте вес $w_0$, чтобы увидеть разницу в знаке второй производной $\mathcal{L}''(w_0)$ и затухание градиента у MSE на плато ошибки.
+                </p>
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Сценарий:</label>
+                        <select id="select-loss-mode">
+                            <option value="single" selected>Один объект: класс y = 1 (x &gt; 0)</option>
+                            <option value="dataset">Мини-выборка (4 объекта обоих классов)</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Вес $w_0$: <span id="val-loss-w" style="font-weight:700; color:var(--primary);">-2.0</span></label>
+                        <input type="range" id="slider-loss-w" min="-4.0" max="4.0" step="0.1" value="-2.0">
+                    </div>
+                    <div class="control-group">
+                        <label>Масштаб признака $x$: <span id="val-loss-x" style="font-weight:700; color:var(--primary);">1.5</span></label>
+                        <input type="range" id="slider-loss-x" min="0.5" max="2.5" step="0.1" value="1.5">
+                    </div>
+                    <div class="control-group">
+                        <label>$L_2$-регуляризация $\lambda$: <span id="val-loss-reg" style="font-weight:700; color:var(--primary);">0.04</span></label>
+                        <input type="range" id="slider-loss-reg" min="0.00" max="0.25" step="0.01" value="0.04">
+                    </div>
+                </div>
+                <div id="plot-loss-convexity" class="plot-container" style="min-height:440px; background:#ffffff; margin-top:1rem;"></div>
+                <div id="loss-info-box" class="callout callout-theory" style="margin-top:1rem;"></div>
+            </div>
+        </section>
+
+        <!-- sec-4-quiz: Контрольные вопросы Модуля 4 -->
+        <section id="sec-4-quiz" class="content-section">
+            <h1 class="section-title">Контрольные вопросы Модуля 4</h1>
+            <p class="section-subtitle">7 вопросов программы на глубокое понимание локального анализа (нажмите для проверки ответа)</p>
+            <div class="tts-player" data-section="sec-4-quiz">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="accordion-group">
+                    <details class="quiz-item">
+                        <summary><b>Вопрос 1:</b> Почему из непрерывности функции в точке не следует её дифференцируемость там же, а из дифференцируемости следует непрерывность? Приведите пример.</summary>
+                        <div class="quiz-answer">
+                            <b>Ответ:</b>
+                            1. Если $f$ дифференцируема в точке $a$, то $f(a+h) - f(a) = \frac{f(a+h)-f(a)}{h} \cdot h \to f'(a)\cdot 0 = 0$ при $h \to 0$, откуда $\lim_{h \to 0} f(a+h) = f(a)$, то есть $f$ непрерывна.<br>
+                            2. Обратное неверно, так как левый и правый пределы разностных отношений могут не совпадать при непрерывной стыковке ветвей графика.<br>
+                            <b>Пример:</b> $f(x) = |x|$ (или $\operatorname{ReLU}(x) = \max(0, x)$) непрерывна на всей прямой, но в $x = 0$ имеет излом: $f'_-(0) = -1 \ne +1 = f'_+(0)$.
+                        </div>
+                    </details>
+
+                    <details class="quiz-item">
+                        <summary><b>Вопрос 2:</b> Функция имеет $f'(x_0) = 0$ и $f''(x_0) = 0$. Можно ли сделать вывод о наличии экстремума в $x_0$? Приведите два примера с разным ответом.</summary>
+                        <div class="quiz-answer">
+                            <b>Ответ:</b> Нет, при $f'(x_0) = 0$ и $f''(x_0) = 0$ критерий второго порядка неинформативен; необходимо проверять смену знака первой производной.<br>
+                            • <b>Экстремум есть:</b> $f(x) = x^4$ в $x_0 = 0$: $f'(0)=0$, $f''(0)=0$, но $f'(x) = 4x^3$ меняет знак с $-$ на $+$ $\implies$ строгий минимум.<br>
+                            • <b>Экстремума нет:</b> $f(x) = x^3$ в $x_0 = 0$: $f'(0)=0$, $f''(0)=0$, но $f'(x) = 3x^2 \ge 0$ по обе стороны от нуля $\implies$ точка перегиба.
+                        </div>
+                    </details>
+
+                    <details class="quiz-item">
+                        <summary><b>Вопрос 3:</b> Почему тождество $\operatorname{softplus}'(x) = \sigma(x)$ полезно не только теоретически, но и как инструмент отладки кода?</summary>
+                        <div class="quiz-answer">
+                            <b>Ответ:</b> Оно связывает две разные функции из каталога активаций точным дифференциальным равенством. В библиотеке без символьных подсказок можно взять численную центральную производную от <code>softplus(x)</code> на широкой сетке и сравнить её с выходом <code>sigmoid(x)</code>: любое расхождение больше порядка $10^{-10}$ сразу сигнализирует о баге в реализации формул или численной защите от переполнения.
+                        </div>
+                    </details>
+
+                    <details class="quiz-item">
+                        <summary><b>Вопрос 4:</b> $\operatorname{ReLU}$ не дифференцируема в одной точке $x = 0$ из континуума точек области определения. Почему это не мешает градиентному спуску на практике?</summary>
+                        <div class="quiz-answer">
+                            <b>Ответ:</b> Во-первых, вероятность точного попадания активации в $0.0$ при вычислениях с плавающей точкой на непрерывных данных близка к нулю. Во-вторых, в $x=0$ $\operatorname{ReLU}$ является выпуклой функцией с корректно определённым множеством субградиентов $[0, 1]$, поэтому выбор библиотекой конкретного значения $0$ или $1$ в этой точке полностью согласуется с субградиентным спуском.
+                        </div>
+                    </details>
+
+                    <details class="quiz-item">
+                        <summary><b>Вопрос 5:</b> Дайте геометрическое объяснение, почему выпуклая функция не может иметь локального минимума, не являющегося глобальным.</summary>
+                        <div class="quiz-answer">
+                            <b>Ответ:</b> Пусть $x_0$ — точка локального минимума, а в некоторой далёкой точке $x_1$ значение ещё меньше: $f(x_1) < f(x_0)$. Проведём хорду от $(x_0, f(x_0))$ к $(x_1, f(x_1))$. По определению выпуклости график функции лежит не выше этой хорды. Значит, на сколь угодно малом расстоянии от $x_0$ в сторону $x_1$ значения функции будут строго меньше $f(x_0)$, что противоречит тому, что $x_0$ — локальный минимум.
+                        </div>
+                    </details>
+
+                    <details class="quiz-item">
+                        <summary><b>Вопрос 6:</b> Как связаны знак $tz$ (правильность классификации по отступу) и величина $\mathcal{L}(z) = \ln(1 + e^{-tz})$? Что происходит при $tz \to +\infty$ и $tz \to -\infty$?</summary>
+                        <div class="quiz-answer">
+                            <b>Ответ:</b> Произведение $tz$ — это <b>отступ (margin)</b>: при $tz > 0$ модель предсказывает правильный знак класса, при $tz < 0$ — ошибается.<br>
+                            • При $tz \to +\infty$: $e^{-tz} \to 0 \implies \mathcal{L}(z) \to 0$ (нулевой штраф за уверенное верное предсказание).<br>
+                            • При $tz \to -\infty$: $e^{-tz}$ доминирует над единицей, $\mathcal{L}(z) \approx \ln(e^{-tz}) = -tz = |tz|$ — штраф растёт линейно, обеспечивая стабильный ненулевой градиент для исправления ошибки.
+                        </div>
+                    </details>
+
+                    <details class="quiz-item">
+                        <summary><b>Вопрос 7:</b> Почему затухание градиента формулируется как утверждение о произведении многих чисел меньше единицы, а не о свойстве одного слоя?</summary>
+                        <div class="quiz-answer">
+                            <b>Ответ:</b> В одном слое производная сигмоиды $\sigma'(0) = 0.25$ вполне ощутима и сама по себе не обнуляет шаг обучения. Проблема порождается цепным правилом: градиент до ранних слоёв глубокой сети проходит через произведение $L$ сомножителей $\prod_{l=1}^L \phi'(z_l)$. При $L = 20..50$ перемножение чисел меньше $0.25$ даёт экспоненциальное убывание $(0.25)^L \to 0$, которое невозможно компенсировать локально в одном слое без изменения самой активации или архитектуры (например, остаточных связей ResNet).
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <!-- sec-4-seminar: Семинар 4 -->
+        <section id="sec-4-seminar" class="content-section">
+            <h1 class="section-title">Семинар 4. Дифференцирование и исследование функций вручную</h1>
+            <p class="section-subtitle">Опорные задачи A–C, 7 фронтальных задач и интерактивный калькулятор всех 20 индивидуальных вариантов</p>
+            <div class="tts-player" data-section="sec-4-seminar">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="callout callout-theory">
+                <div class="callout-title">Методические указания к Семинару 4</div>
+                Все вычисления выполняются <b>вручную</b> на функциях одной переменной: проверка условий экстремума через $f'$ и $f''$, нахождение точек перегиба, явный подсчёт производных активаций и оценка экспоненциального ослабления градиента в многослойной цепочке.
+            </div>
+
+            <div class="card" style="margin-top:1rem;">
+                <h3>Опорные задачи с подробным разбором</h3>
+                <div class="accordion-group" style="margin-top:0.8rem;">
+                    <details class="quiz-item">
+                        <summary><b>Задача A (у доски полностью):</b> Продифференцировать $\sigma(x) = \frac{1}{1 + e^{-x}}$ по цепному правилу, вычислить $\sigma(0), \sigma'(0), \sigma(2), \sigma'(2)$</summary>
+                        <div class="quiz-answer">
+                            <b>Разбор:</b> $\sigma'(x) = \frac{e^{-x}}{(1 + e^{-x})^2} = \sigma(x)(1 - \sigma(x))$.<br>
+                            • В $x = 0$: $\sigma(0) = 0.5$, $\sigma'(0) = 0.5 \cdot 0.5 = 0.25$.<br>
+                            • В $x = 2$: $\sigma(2) = \frac{1}{1 + e^{-2}} \approx 0.8808$, $\sigma'(2) \approx 0.8808 \cdot 0.1192 \approx 0.1050$ (падение более чем в 2.3 раза относительно нуля).
+                        </div>
+                    </details>
+
+                    <details class="quiz-item">
+                        <summary><b>Задача B:</b> Исследовать на монотонность, экстремумы и выпуклость функцию $f(x) = \frac{x^3}{3} - x^2 - 3x$</summary>
+                        <div class="quiz-answer">
+                            <b>Разбор:</b><br>
+                            1. $f'(x) = x^2 - 2x - 3 = (x - 3)(x + 1) = 0 \implies$ критические точки $x_1 = -1, \; x_2 = 3$.<br>
+                            2. Знак $f'(x)$: на $(-\infty, -1)$ положителен, на $(-1, 3)$ отрицателен, на $(3, +\infty)$ положителен. Следовательно, $x = -1$ — локальный максимум, $x = 3$ — локальный минимум.<br>
+                            3. $f''(x) = 2x - 2 = 0 \implies x = 1$ (точка перегиба, ровно посередине между $-1$ и $3$). При $x < 1$ функция вогнута ($f'' < 0$), при $x > 1$ — выпукла ($f'' > 0$).
+                        </div>
+                    </details>
+
+                    <details class="quiz-item">
+                        <summary><b>Задача C:</b> Показать строгую выпуклость $\operatorname{softplus}(x) = \ln(1 + e^x)$ на всей прямой</summary>
+                        <div class="quiz-answer">
+                            <b>Разбор:</b> $\operatorname{softplus}'(x) = \frac{e^x}{1 + e^x} = \sigma(x)$. Вторая производная: $\operatorname{softplus}''(x) = \sigma'(x) = \sigma(x)(1 - \sigma(x))$. Поскольку $\sigma(x) \in (0, 1)$ для любого $x \in \mathbb{R}$, $\operatorname{softplus}''(x) > 0$ всюду $\implies$ строгая выпуклость доказана.
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top:1rem;">
+                <h3>Фронтальные задачи (для самостоятельной проверки)</h3>
+                <div class="accordion-group" style="margin-top:0.8rem;">
+                    <details class="quiz-item">
+                        <summary><b>Задача 1:</b> Вычислить $\tanh'(x)$ через $\tanh(x) = 2\sigma(2x) - 1$</summary>
+                        <div class="quiz-answer">$\tanh'(x) = 2 \cdot 2\sigma'(2x) = 4\sigma(2x)(1 - \sigma(2x)) = 1 - (2\sigma(2x) - 1)^2 = 1 - \tanh^2(x)$.</div>
+                    </details>
+                    <details class="quiz-item">
+                        <summary><b>Задача 2:</b> Leaky ReLU ($\alpha = 0.1$) в точках $x = -2, -0.5, 0.5, 2$ vs ReLU</summary>
+                        <div class="quiz-answer">В $x = -2, -0.5$: значения $-0.2, -0.05$, производная равна $0.1$ (у ReLU: $0$). В $x = 0.5, 2$: значения $0.5, 2$, производная $1$ (совпадает с ReLU).</div>
+                    </details>
+                    <details class="quiz-item">
+                        <summary><b>Задача 3:</b> Экстремумы и точки перегиба $f(x) = x^4 - 4x^2$</summary>
+                        <div class="quiz-answer">$f'(x) = 4x(x^2 - 2) = 0 \implies x = 0, \pm\sqrt{2}$. $f''(x) = 12x^2 - 8$: $f''(0) = -8 < 0$ (максимум), $f''(\pm\sqrt{2}) = 16 > 0$ (минимумы). Перегибы: $f''(x) = 0 \implies x = \pm\sqrt{2/3}$.</div>
+                    </details>
+                    <details class="quiz-item">
+                        <summary><b>Задача 4:</b> Неравенство Йенсена $e^{tx_1 + (1-t)x_2} \le t e^{x_1} + (1-t)e^{x_2}$</summary>
+                        <div class="quiz-answer">Для $f(x) = e^x$ вторая производная $f''(x) = e^x > 0$ на всей прямой $\implies e^x$ строго выпукла, следовательно неравенство Йенсена выполнено для всех $x_1, x_2 \in \mathbb{R}$ и $t \in [0, 1]$.</div>
+                    </details>
+                    <details class="quiz-item">
+                        <summary><b>Задача 5:</b> Три шага градиентного спуска для $L(w) = (w - 2)^2$, $\eta = 0.1$, $w_0 = 0$</summary>
+                        <div class="quiz-answer">$L'(w) = 2(w-2)$. $w_1 = 0 - 0.1(-4) = 0.4$; $w_2 = 0.4 - 0.1(-3.2) = 0.72$; $w_3 = 0.72 - 0.1(-2.56) = 0.976$ (расстояние до $w^*=2$ на каждом шаге умножается на $0.8$).</div>
+                    </details>
+                    <details class="quiz-item">
+                        <summary><b>Задача 6:</b> Показать на $f(x) = x^3$, что $f'(0) = 0$ недостаточно для экстремума</summary>
+                        <div class="quiz-answer">$f'(x) = 3x^2$. При $x < 0$ $f'(x) > 0$, при $x > 0$ $f'(x) > 0$ — знак не меняется, функция возрастает на всей прямой.</div>
+                    </details>
+                    <details class="quiz-item">
+                        <summary><b>Задача 7:</b> Ослабление градиента через 5 слоёв с $\sigma$ при входе $z = 2$</summary>
+                        <div class="quiz-answer">Из таблицы: $\sigma'(2) \approx 0.105$. Через 5 слоёв множитель равен $(0.105)^5 \approx 1.28 \cdot 10^{-5}$ — ослабление почти в $78\,000$ раз.</div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- ИНТЕРАКТИВНЫЙ КАЛЬКУЛЯТОР ВАРИАНТОВ СЕМИНАРА 4 -->
+            <div class="interactive-card" style="margin-top:1.5rem;">
+                <div class="card-title-row">
+                    <h3>Интерактивный калькулятор индивидуальных вариантов Семинара 4 (20 вариантов)</h3>
+                    <span class="badge">Калькулятор Семинара 4</span>
+                </div>
+                <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
+                    Выберите номер варианта (1..20). Система выполнит полный разбор кубической функции $f(x) = \frac{x^3}{3} + bx^2 + cx$, вычислит значения и односторонние производные активации варианта и оценит затухание градиента через 8 слоёв:
+                </p>
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Номер варианта (студента):</label>
+                        <select id="select-seminar4-variant" style="font-weight:700; font-size:1.05rem;">
+                            <option value="1">Вариант №1</option>
+                            <option value="2">Вариант №2</option>
+                            <option value="3">Вариант №3</option>
+                            <option value="4">Вариант №4</option>
+                            <option value="5">Вариант №5</option>
+                            <option value="6">Вариант №6</option>
+                            <option value="7">Вариант №7</option>
+                            <option value="8">Вариант №8</option>
+                            <option value="9">Вариант №9</option>
+                            <option value="10">Вариант №10</option>
+                            <option value="11">Вариант №11</option>
+                            <option value="12">Вариант №12</option>
+                            <option value="13">Вариант №13</option>
+                            <option value="14">Вариант №14</option>
+                            <option value="15">Вариант №15</option>
+                            <option value="16">Вариант №16</option>
+                            <option value="17">Вариант №17</option>
+                            <option value="18">Вариант №18</option>
+                            <option value="19">Вариант №19</option>
+                            <option value="20">Вариант №20</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-top:1.5rem;">
+                    <div class="card">
+                        <h4>Пункт 1: Исследование кубической функции $f(x)$</h4>
+                        <div id="sem4-t1-content" style="margin-top:0.6rem;"></div>
+                    </div>
+                    <div class="card">
+                        <h4>Пункт 2: Активация и производные в 3 точках</h4>
+                        <div id="sem4-t2-content" style="margin-top:0.6rem;"></div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:1rem;">
+                    <h4>Пункт 3: Ослабление градиента через 8 последовательных слоёв</h4>
+                    <div id="sem4-t3-content" style="margin-top:0.6rem;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- sec-4-lab: Лабораторная работа 4 -->
+        <section id="sec-4-lab" class="content-section">
+            <h1 class="section-title">Лабораторная работа 4. Библиотека активаций и эффект затухания градиента</h1>
+            <p class="section-subtitle">Продолжительность: 4 ак. часа. Численно устойчивые активации, верификация центральными разностями и глубокие цепочки до $L = 64$</p>
+            <div class="tts-player" data-section="sec-4-lab">
+                <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
+                    <span class="tts-icon">▶</span>
+                    <span class="tts-text">Прослушать раздел</span>
+                </button>
+                <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
+                    <span class="tts-icon">⏹</span>
+                    <span class="tts-text">Стоп</span>
+                </button>
+                <div class="tts-meta" style="display:none;">
+                    <label class="tts-voice-label" title="Выбор диктора">
+                        <span>Голос:</span>
+                        <select class="tts-voice-select">
+                            <option value="">Загрузка голосов...</option>
+                        </select>
+                    </label>
+                    <label class="tts-speed-label" title="Скорость чтения">
+                        <span>Скорость:</span>
+                        <select class="tts-speed-select">
+                            <option value="0.85">0.85x</option>
+                            <option value="1.0" selected>1.0x</option>
+                            <option value="1.2">1.2x</option>
+                            <option value="1.4">1.4x</option>
+                        </select>
+                    </label>
+                    <span class="tts-indicator">
+                        <span class="tts-pulse-dot"></span>
+                        <span class="tts-status-text">Готово к чтению</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Цель и постановка исследовательской задачи</h3>
+                <p>
+                    <b>Цель работы:</b> реализовать собственную библиотеку функций активации и их аналитических производных, верифицировать производные конечными разностями (с исследованием баланса ошибки метода и округления), подтвердить тождество $\operatorname{softplus}'(x) \equiv \sigma(x)$ и воспроизвести затухание градиента в глубокой сети из $L$ слоёв $x_{k+1} = \phi(W_k x_k)$.
+                </p>
+                <div class="grid-3" style="margin-top:1rem;">
+                    <div class="metric-box">
+                        <div class="metric-label">Этап 1–2: Численная защита &amp; Разности</div>
+                        <div class="metric-val" style="font-size:1.0rem;">$\dfrac{\phi(x+h) - \phi(x-h)}{2h}$</div>
+                        <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0.3rem;">Устойчивый расчёт $\sigma(x)$ и $\ln(1+e^x)$ без <code>NaN</code>; поиск оптимального шага $h \approx 10^{-5}$.</p>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Этап 3: Встроенный тест тождества</div>
+                        <div class="metric-val" style="font-size:1.0rem;">$\|\operatorname{softplus}' - \sigma\|_\infty < 10^{-10}$</div>
+                        <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0.3rem;">Перекрёстная проверка корректности обеих функций на всей проверочной сетке.</p>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Этап 4–5: Глубокая цепь слоёв</div>
+                        <div class="metric-val" style="font-size:1.0rem;">$x_{k+1} = \phi(W_k x_k), \; L \le 64$</div>
+                        <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0.3rem;">Ручное произведение якобианов по цепному правилу и сравнение с ReLU / ResNet.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top:1rem;">
+                <h3>Ключевые требования к реализации на Python / NumPy</h3>
+                <ol style="margin-left:1.4rem; display:flex; flex-direction:column; gap:0.45rem;">
+                    <li><b>Устойчивая сигмоида и softplus:</b> ветвление по знаку $x \ge 0$ (<code>np.where</code>), чтобы избежать <code>overflow</code> в <code>np.exp</code> при больших $|x|$.</li>
+                    <li><b>График верификации:</b> зависимость $\max_x |\phi'(x) - \phi'_{\text{num}}(x, h)|$ от $h \in \{10^{-2}, 10^{-4}, 10^{-6}, 10^{-8}, 10^{-10}\}$ в log-log шкале.</li>
+                    <li><b>График затухания:</b> норма градиента по входу первого слоя $\|\nabla_{x_0} y\|_2$ на глубинах $L \in \{1, 2, 4, 8, 16, 32, 64\}$ для активации вашего варианта и для ReLU на одних осях.</li>
+                </ol>
+            </div>
+
+            <!-- ИНТЕРАКТИВНЫЙ СИМУЛЯТОР ЛАБОРАТОРНОЙ 4 -->
+            <div class="interactive-card" style="margin-top:1.5rem;">
+                <div class="card-title-row">
+                    <h3>Интерактивный симулятор Лабораторной работы 4 (20 индивидуальных вариантов)</h3>
+                    <span class="badge">Lab 4 Gradient Flow Benchmark</span>
+                </div>
+                <div class="controls-grid" style="align-items:flex-end;">
+                    <div class="control-group">
+                        <label>Вариант студента (1..20):</label>
+                        <select id="lab4-student-id" style="font-weight:700; font-size:1.05rem;">
+                            <option value="1">Студент №1</option>
+                            <option value="2">Студент №2</option>
+                            <option value="3">Студент №3</option>
+                            <option value="4">Студент №4</option>
+                            <option value="5">Студент №5</option>
+                            <option value="6">Студент №6</option>
+                            <option value="7">Студент №7</option>
+                            <option value="8">Студент №8</option>
+                            <option value="9">Студент №9</option>
+                            <option value="10">Студент №10</option>
+                            <option value="11">Студент №11</option>
+                            <option value="12">Студент №12</option>
+                            <option value="13">Студент №13</option>
+                            <option value="14">Студент №14</option>
+                            <option value="15">Студент №15</option>
+                            <option value="16">Студент №16</option>
+                            <option value="17">Студент №17</option>
+                            <option value="18">Студент №18</option>
+                            <option value="19">Студент №19</option>
+                            <option value="20">Студент №20</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <button class="btn btn-primary" id="btn-run-lab4">Запустить численный эксперимент</button>
+                    </div>
+                </div>
+
+                <div id="lab4-variant-header" class="callout callout-theory" style="margin-top:1rem;"></div>
+
+                <div class="grid-2" style="margin-top:1rem;">
+                    <div id="plot-lab4-finitediff" class="plot-container"></div>
+                    <div id="plot-lab4-gradient-flow" class="plot-container"></div>
+                </div>
+
+                <div id="lab4-conclusion-box" class="callout callout-ml" style="margin-top:1.5rem;"></div>
+            </div>
+        </section>
+
         </main>
 
     <!-- Скрипты проекта -->
@@ -5571,8 +8114,8 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
     <script src="js/app.js"></script>
 
     <!-- Модуль пошагового обучения и проверочных вопросов -->
-    <script src="js/quiz-data.js?v=2.4"></script>
-    <script src="js/quiz-engine.js?v=2.4"></script>
+    <script src="js/quiz-data.js?v=2.5"></script>
+    <script src="js/quiz-engine.js?v=2.5"></script>
 <script src="js/security.js?v=1.0"></script>
 
 
@@ -5605,11 +8148,11 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
                 <div class="docx-import-settings" style="margin-top:1.2rem; display:grid; grid-template-columns: 1fr 2fr; gap:1rem;">
                     <div class="control-group">
                         <label for="import-mod-num">Номер модуля:</label>
-                        <input type="number" id="import-mod-num" min="4" max="20" value="4">
+                        <input type="number" id="import-mod-num" min="5" max="20" value="5">
                     </div>
                     <div class="control-group">
                         <label for="import-mod-title">Название модуля:</label>
-                        <input type="text" id="import-mod-title" placeholder="Предел, производная, выпуклость на прямой">
+                        <input type="text" id="import-mod-title" placeholder="Градиент, Гессе, условный экстремум">
                     </div>
                 </div>
 

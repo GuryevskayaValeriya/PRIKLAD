@@ -26,7 +26,7 @@
             totalSubmodules: 10,
             introSecId: 'sec-intro',
             introNextTarget: 'sec-1-1',
-            introCardTitle: '🚀 Готовы перейти к материалу лекции?',
+            introCardTitle: 'Готовы перейти к материалу лекции?',
             introCardDesc: 'Первая тема: От задачи к абстракции — признаковое пространство $\\mathbb{R}^d$ и модели ML',
             introBtnText: 'Начать тему 1.1: Задача и абстракция →',
             getQuizzes: () => (window.MODULE1_QUIZZES || {})
@@ -47,7 +47,7 @@
             totalSubmodules: 10,
             introSecId: 'sec-2-intro',
             introNextTarget: 'sec-2-1',
-            introCardTitle: '🚀 Готовы перейти к материалу лекции?',
+            introCardTitle: 'Готовы перейти к материалу лекции?',
             introCardDesc: 'Первая тема: Задача, абстракция и линейные системы $Ax = b$',
             introBtnText: 'Начать тему 2.1: Задача и линейные системы →',
             getQuizzes: () => (window.MODULE2_QUIZZES || {})
@@ -72,13 +72,37 @@
             introCardDesc: 'Первая тема: Мотивация сжатия данных и спектральная теория',
             introBtnText: 'Начать тему 3.1: Зачем сжимать данные? →',
             getQuizzes: () => (window.MODULE3_QUIZZES || {})
+        },
+        4: {
+            unlockedKey: 'priklad_mod4_unlocked',
+            completedKey: 'priklad_mod4_completed',
+            activeQKey: 'priklad_mod4_active_q',
+            defaultUnlocked: ['sec-4-intro', 'sec-4-1'],
+            allSections: [
+                'sec-4-intro', 'sec-4-1', 'sec-4-2', 'sec-4-3', 'sec-4-4',
+                'sec-4-5', 'sec-4-6', 'sec-4-7', 'sec-4-8', 'sec-4-9',
+                'sec-4-10', 'sec-4-quiz', 'sec-4-seminar', 'sec-4-lab'
+            ],
+            navGroupId: 'nav-group-mod4',
+            progressContainerId: 'mod4-progress-container',
+            progressTitle: 'Прогресс Модуля 4',
+            totalSubmodules: 10,
+            introSecId: 'sec-4-intro',
+            introNextTarget: 'sec-4-1',
+            introCardTitle: 'Готовы перейти к материалу лекции?',
+            introCardDesc: 'Первая тема: Локальный анализ функции одной переменной и поиск минимума',
+            introBtnText: 'Начать тему 4.1: Задача локального анализа →',
+            getQuizzes: () => (window.MODULE4_QUIZZES || {})
         }
     };
+
+    const MODULE_IDS = [1, 2, 3, 4];
 
     function getModuleIdForSection(secId) {
         if (!secId) return 1;
         if (secId.startsWith('sec-2-') || secId === 'sec-2-intro') return 2;
         if (secId.startsWith('sec-3-') || secId === 'sec-3-intro') return 3;
+        if (secId.startsWith('sec-4-') || secId === 'sec-4-intro') return 4;
         return 1;
     }
 
@@ -272,6 +296,10 @@
             ['sec-3-quiz', 'sec-3-seminar', 'sec-3-lab'].forEach(id => {
                 if (!unlocked.includes(id)) unlocked.push(id);
             });
+        } else if (currentSecId === 'sec-4-10') {
+            ['sec-4-quiz', 'sec-4-seminar', 'sec-4-lab'].forEach(id => {
+                if (!unlocked.includes(id)) unlocked.push(id);
+            });
         }
 
         saveProgress(modId, unlocked, completed);
@@ -282,7 +310,7 @@
     // --- 2. Обновление блокировок в навигации для всех модулей ---
 
     function updateNavigationLocks() {
-        [1, 2, 3].forEach(modId => {
+        MODULE_IDS.forEach(modId => {
             const cfg = MODULE_CONFIGS[modId];
             const unlocked = getUnlockedSections(modId);
             const completed = getCompletedQuizzes(modId);
@@ -332,7 +360,7 @@
                 } else {
                     item.classList.add('locked');
                     item.classList.remove('completed');
-                    badge.textContent = '🔒';
+                    badge.textContent = '×';
                     badge.title = 'Пройдите предыдущий подмодуль для разблокировки';
                     badge.className += ' badge-locked';
                 }
@@ -345,7 +373,7 @@
     // --- 3. Панель прогресса и инструменты преподавателя для каждого модуля ---
 
     function setupProgressSidebarUI() {
-        [1, 2, 3].forEach(modId => {
+        MODULE_IDS.forEach(modId => {
             const cfg = MODULE_CONFIGS[modId];
             const modGroup = document.getElementById(cfg.navGroupId);
             if (!modGroup || document.getElementById(cfg.progressContainerId)) return;
@@ -363,7 +391,7 @@
                 </div>
                 <div class="teacher-tools">
                     <button id="btn-reset-mod${modId}-progress" class="btn-tool-chip" title="Сбросить прогресс Модуля ${modId} и начать сначала">Сбросить</button>
-                    <button id="btn-unlock-all-mod${modId}" class="btn-tool-chip" title="Открыть все разделы Модуля ${modId} (режим преподавателя)">Открыть всё 🔓</button>
+                    <button id="btn-unlock-all-mod${modId}" class="btn-tool-chip" title="Открыть все разделы Модуля ${modId} (режим преподавателя)">Открыть всё</button>
                 </div>
             `;
 
@@ -394,7 +422,7 @@
     }
 
     function updateProgressBar() {
-        [1, 2, 3].forEach(modId => {
+        MODULE_IDS.forEach(modId => {
             const cfg = MODULE_CONFIGS[modId];
             const completed = getCompletedQuizzes(modId);
             const count = completed.length;
@@ -411,7 +439,7 @@
     // --- 4. Кнопки перехода в конце вводных разделов sec-intro, sec-2-intro, sec-3-intro ---
 
     function setupIntroNextButtons() {
-        [1, 2, 3].forEach(modId => {
+        MODULE_IDS.forEach(modId => {
             const cfg = MODULE_CONFIGS[modId];
             const introSec = document.getElementById(cfg.introSecId);
             if (!introSec || introSec.querySelector(`.intro-next-step-card-mod${modId}`)) return;
@@ -533,7 +561,7 @@
                 const checkedRadio = card.querySelector(`input[name="quiz_choice_${secId}"]:checked`);
                 if (!checkedRadio) {
                     feedback.className = 'quiz-feedback error';
-                    feedback.innerHTML = '⚠️ Пожалуйста, выберите один из вариантов ответа выше.';
+                    feedback.innerHTML = 'Пожалуйста, выберите один из вариантов ответа выше.';
                     return;
                 }
 
@@ -643,7 +671,7 @@
     }
 
     function refreshAllQuizWidgets() {
-        [1, 2, 3].forEach(modId => {
+        MODULE_IDS.forEach(modId => {
             const cfg = MODULE_CONFIGS[modId];
             const quizzes = cfg.getQuizzes();
             Object.keys(quizzes).forEach(secId => {
@@ -677,7 +705,7 @@
             document.body.appendChild(toast);
         }
 
-        toast.innerHTML = '🔒 <b>Раздел заблокирован!</b><br><span style="font-size:0.86rem; font-weight:400; opacity:0.9;">Ответьте на контрольный вопрос в конце текущей темы для перехода.</span>';
+        toast.innerHTML = '<b>Раздел заблокирован!</b><br><span style="font-size:0.86rem; font-weight:400; opacity:0.9;">Ответьте на контрольный вопрос в конце текущей темы для перехода.</span>';
         toast.classList.add('show');
 
         clearTimeout(notifyTimeout);
@@ -730,7 +758,7 @@
 
     window.PrikladQuizEngine = {
         unlockAll: (modId) => {
-            const targetMods = modId ? [modId] : [1, 2, 3];
+            const targetMods = modId ? [modId] : MODULE_IDS;
             targetMods.forEach(m => {
                 const cfg = MODULE_CONFIGS[m];
                 if (cfg) {
@@ -742,7 +770,7 @@
             refreshAllQuizWidgets();
         },
         reset: (modId) => {
-            const targetMods = modId ? [modId] : [1, 2, 3];
+            const targetMods = modId ? [modId] : MODULE_IDS;
             targetMods.forEach(m => {
                 const cfg = MODULE_CONFIGS[m];
                 if (cfg) {

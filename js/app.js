@@ -214,8 +214,8 @@ function renderUnitBalls2D() {
         xaxis: { range: [-1.6, 1.6], zeroline: true, zerolinecolor: '#d9cebf', title: 'x₁' },
         yaxis: { range: [-1.6, 1.6], zeroline: true, zerolinecolor: '#d9cebf', title: 'x₂', scaleanchor: 'x', scaleratio: 1 },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 40, r: 40, t: 50, b: 40 }
     };
@@ -251,7 +251,7 @@ function renderUnitBalls3D(normType = 'L2') {
 
         trace = {
             type: 'surface', x, y, z,
-            colorscale: 'Blues', opacity: 0.85, showscale: false
+            colorscale: [[0, '#d8c3ae'], [0.5, '#a07855'], [1, '#75523c']], opacity: 0.85, showscale: false
         };
         title = 'Единичный шар нормы L2 в R³: x² + y² + z² ≤ 1 (Сфера)';
     } else if (normType === 'L1') {
@@ -268,7 +268,7 @@ function renderUnitBalls3D(normType = 'L2') {
             i: [0, 0, 0, 0, 1, 1, 1, 1],
             j: [2, 3, 3, 2, 2, 3, 3, 2],
             k: [4, 4, 5, 5, 4, 4, 5, 5],
-            color: 'orange', opacity: 0.85
+            color: '#b8863b', opacity: 0.85
         };
         title = 'Единичный шар нормы L1 в R³: |x| + |y| + |z| ≤ 1 (Октаэдр)';
     } else {
@@ -284,7 +284,7 @@ function renderUnitBalls3D(normType = 'L2') {
             i: [0, 0, 4, 4, 0, 1, 2, 3, 0, 3, 1, 2],
             j: [1, 2, 5, 6, 1, 5, 6, 2, 4, 7, 5, 6],
             k: [2, 3, 6, 7, 5, 2, 3, 7, 7, 4, 6, 5],
-            color: 'mediumseagreen', opacity: 0.8
+            color: '#5f7a4e', opacity: 0.8
         };
         title = 'Единичный шар нормы L_inf в R³: max(|x|,|y|,|z|) ≤ 1 (Куб)';
     }
@@ -637,7 +637,7 @@ function renderDep2D() {
             }
     };
 
-    Plotly.react(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+    Plotly.newPlot(plotEl, traces, layout, { responsive: true, displayModeBar: false });
 
     if (calcBox && window.renderMathInElement) {
         window.renderMathInElement(calcBox, {
@@ -1168,7 +1168,7 @@ function renderBasis2D() {
             }
     };
 
-    Plotly.react(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+    Plotly.newPlot(plotEl, traces, layout, { responsive: true, displayModeBar: false });
 
     if (calcBox) {
         if (isDegenerate) {
@@ -1496,7 +1496,7 @@ function renderSpan3D(isDependent = true) {
             aspectmode: 'cube',
             uirevision: 'true'
         },
-        paper_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 0, r: 0, t: 40, b: 0 }
     };
@@ -1571,8 +1571,8 @@ function renderRegularizationContours(condFactor = 2.0) {
         xaxis: { range: [-1.2, 2.3], zeroline: true, zerolinecolor: '#d9cebf', title: 'w₁' },
         yaxis: { range: [-1.2, 2.3], zeroline: true, zerolinecolor: '#d9cebf', title: 'w₂' },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 40, r: 40, t: 50, b: 40 }
     };
@@ -1620,8 +1620,8 @@ function renderScaleInvariance(scaleMax = 20) {
         xaxis: { title: 'Коэффициент масштаба s' },
         yaxis: { title: 'Величина' },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 40, r: 40, t: 50, b: 40 }
     };
@@ -1678,8 +1678,8 @@ function renderRegularizationPaths() {
         xaxis: { title: 'log₁₀(λ) — сила регуляризации', zeroline: true, zerolinecolor: '#d9cebf' },
         yaxis: { title: 'Величина веса w_i', zeroline: true, zerolinecolor: '#d9cebf' },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 50, r: 40, t: 50, b: 40 }
     };
@@ -1731,8 +1731,8 @@ function renderCosineCentering(isCentered = false) {
         xaxis: { range: isCentered ? [-2.5, 2.5] : [-0.5, 7.5], zeroline: true, zerolinecolor: '#d9cebf', title: 'X₁' },
         yaxis: { range: isCentered ? [-2.5, 2.5] : [-0.5, 7.5], zeroline: true, zerolinecolor: '#d9cebf', title: 'X₂', scaleanchor: 'x', scaleratio: 1 },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 40, r: 40, t: 50, b: 40 }
     };
@@ -1783,8 +1783,8 @@ function renderAttentionScaling(dk = 64) {
         barmode: 'group',
         yaxis: { title: 'Значение' },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 40, r: 40, t: 50, b: 40 }
     };
@@ -1850,7 +1850,7 @@ function renderRankCollapse3D(isCollapsed = false) {
             aspectmode: 'cube',
             uirevision: 'true'
         },
-        paper_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 0, r: 0, t: 40, b: 0 }
     };
@@ -1936,8 +1936,8 @@ function renderVoronoiMetrics(metric = 'l2') {
         xaxis: { range: [-2.3, 2.3], title: 'x₁', scaleanchor: 'y' },
         yaxis: { range: [-2.3, 2.3], title: 'x₂' },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 40, r: 40, t: 50, b: 40 }
     };
@@ -2552,7 +2552,7 @@ function runKnnClassification() {
         }
         if (analysisBox) {
             analysisBox.innerHTML = `
-                <h4 style="margin-top:0; color:var(--primary-color);">Геометрия метрического классификатора в $\\mathbb{R}^{784}$</h4>
+                <h4 style="margin-top:0; color:var(--primary);">Геометрия метрического классификатора в $\\mathbb{R}^{784}$</h4>
                 <p style="margin-bottom:0; font-size:0.9rem; color:var(--text-secondary);">
                     Холст очищен: норма вектора равна нулю ($\\|x\\|_1 = \\|x\\|_2 = \\|x\\|_\\infty = 0$). Нарисуйте цифру, чтобы запустить процедуру извлечения bounding box, центрирования по центру масс и расчёта расстояний Минковского.
                 </p>
@@ -2629,8 +2629,8 @@ function runKnnClassification() {
                 <span style="font-size:0.85rem; color:var(--text-secondary);">Уверенность взвешенного $k$-NN: <b>${confidencePct}%</b></span>
             </div>
             <div style="display:flex; gap:0.4rem; align-items:center;">
-                <span class="badge" style="background:#e8dfd5; color:var(--text-primary); font-size:0.75rem;">Метрика: ${metricName}</span>
-                <span class="badge" style="background:#e8dfd5; color:var(--text-primary); font-size:0.75rem;">k = ${k}</span>
+                <span class="badge" style="background:#e8dfd5; color:var(--text-main); font-size:0.75rem;">Метрика: ${metricName}</span>
+                <span class="badge" style="background:#e8dfd5; color:var(--text-main); font-size:0.75rem;">k = ${k}</span>
             </div>
         `;
         if (window.renderMathInElement) {
@@ -2641,7 +2641,7 @@ function runKnnClassification() {
     // Отображение карточек топ-k соседей
     if (neighborsContainer) {
         neighborsContainer.innerHTML = topK.map((n, idx) => `
-            <div style="display:flex; align-items:center; gap:0.45rem; background:${n.digit === bestDigit ? '#f5f1eb' : '#ffffff'}; border:1px solid ${n.digit === bestDigit ? 'var(--primary-color)' : 'var(--border-color)'}; padding:0.35rem 0.55rem; border-radius:6px; font-size:0.8rem;">
+            <div style="display:flex; align-items:center; gap:0.45rem; background:${n.digit === bestDigit ? '#f5f1eb' : '#ffffff'}; border:1px solid ${n.digit === bestDigit ? 'var(--primary)' : 'var(--border-color)'}; padding:0.35rem 0.55rem; border-radius:6px; font-size:0.8rem;">
                 <img src="${n.thumbUrl}" style="width:26px; height:26px; border-radius:3px; border:1px solid #d8cfc4; image-rendering:pixelated;" alt="Эталон ${n.digit}">
                 <div>
                     <b>Цифра ${n.digit}</b>
@@ -2690,7 +2690,7 @@ function runKnnClassification() {
     if (analysisBox) {
         const nearest = topK[0];
         analysisBox.innerHTML = `
-            <h4 style="margin-top:0; color:var(--primary-color);">Геометрия классификации в $\\mathbb{R}^{784}$ и цепочка норм Минковского</h4>
+            <h4 style="margin-top:0; color:var(--primary);">Геометрия классификации в $\\mathbb{R}^{784}$ и цепочка норм Минковского</h4>
             <p style="margin-bottom:0.5rem; font-size:0.9rem; color:var(--text-secondary);">
                 1. <b>Нормализация по стандарту MNIST:</b> Сырой холст $224 \\times 224$ очищается от шума фона, обрезается по границам чернил (bounding box), масштабируется в размер $20 \\times 20$ с сохранением исходных пропорций и центрируется по <b>физическому центру масс</b> $(\\bar{x}_{\\text{cm}}, \\bar{y}_{\\text{cm}})$ в центре сетки $(14, 14)$. Это обеспечивает инвариантность к сдвигу и масштабу при рисовании в любом месте холста.
             </p>
@@ -2809,6 +2809,7 @@ function switchModule(modId) {
     const group1 = document.getElementById('nav-group-mod1');
     const group2 = document.getElementById('nav-group-mod2');
     const group3 = document.getElementById('nav-group-mod3');
+    const group4 = document.getElementById('nav-group-mod4');
 
     if (String(modId) === '1') {
         if (group1) group1.style.display = 'block';
@@ -2835,6 +2836,15 @@ function switchModule(modId) {
         const introSec = document.getElementById('sec-3-intro');
         if (introSec) introSec.classList.add('active');
         triggerRenderForSection('sec-3-intro');
+        safeRenderMath(introSec);
+    } else if (String(modId) === '4') {
+        if (group4) group4.style.display = 'block';
+        if (indicator) indicator.textContent = 'Раздел 4: Предел, производная, выпуклость на прямой';
+        const firstNav = group4?.querySelector('.nav-item[data-target="sec-4-intro"]');
+        firstNav?.classList.add('active');
+        const introSec = document.getElementById('sec-4-intro');
+        if (introSec) introSec.classList.add('active');
+        triggerRenderForSection('sec-4-intro');
         safeRenderMath(introSec);
     } else {
         const customGroup = document.getElementById(`nav-group-mod${modId}`);
@@ -3023,6 +3033,26 @@ function triggerRenderForSection(sectionId) {
         loadSeminar3Variant(parseInt(document.getElementById('select-seminar3-variant')?.value || 1));
     } else if (sectionId === 'sec-3-lab') {
         loadLab3Variant(parseInt(document.getElementById('lab3-student-id')?.value || 1));
+    } else if (sectionId === 'sec-4-2') {
+        renderEpsDeltaLab();
+    } else if (sectionId === 'sec-4-3') {
+        renderDerivativeLab();
+    } else if (sectionId === 'sec-4-4') {
+        renderChainGraphLab();
+    } else if (sectionId === 'sec-4-6') {
+        renderOpt1dLab();
+    } else if (sectionId === 'sec-4-7') {
+        renderConvexityLab();
+    } else if (sectionId === 'sec-4-8') {
+        renderActivationCatalogLab();
+    } else if (sectionId === 'sec-4-9') {
+        renderVanishingGradientLab();
+    } else if (sectionId === 'sec-4-10') {
+        renderLossConvexityLab();
+    } else if (sectionId === 'sec-4-seminar') {
+        loadSeminar4Variant(parseInt(document.getElementById('select-seminar4-variant')?.value || 1));
+    } else if (sectionId === 'sec-4-lab') {
+        loadLab4Variant(parseInt(document.getElementById('lab4-student-id')?.value || 1));
     }
 }
 
@@ -3183,8 +3213,8 @@ function runLabExperiment() {
         xaxis: { title: 'Размерность D (log)', type: 'log' },
         yaxis: { title: 'Отношение контраста' },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 40, r: 40, t: 50, b: 40 }
     };
@@ -3201,8 +3231,8 @@ function runLabExperiment() {
         xaxis: { title: 'Размерность D (log)', type: 'log' },
         yaxis: { title: 'Доля совпадения', range: [-0.05, 1.05] },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 40, r: 40, t: 50, b: 40 }
     };
@@ -3261,11 +3291,12 @@ function setupMobileNav() {
         }
     });
 
-    // Кнопка быстрой смены модуля в мобильной шапке (циклически 1 -> 2 -> 3 -> 1)
+    // Кнопка быстрой смены модуля в мобильной шапке (циклически по всем доступным модулям)
     btnMobileMod?.addEventListener('click', () => {
-        const activeTab = document.querySelector('.btn-module-tab.active');
-        const curMod = parseInt(activeTab?.getAttribute('data-module') || '1');
-        const nextMod = (curMod % 3) + 1;
+        const tabs = Array.from(document.querySelectorAll('.btn-module-tab'));
+        const activeIdx = tabs.findIndex(t => t.classList.contains('active'));
+        const nextTab = tabs[(activeIdx + 1) % tabs.length];
+        const nextMod = nextTab?.getAttribute('data-module') || '1';
         if (window.switchModule) {
             window.switchModule(String(nextMod));
         }
@@ -3362,7 +3393,7 @@ function renderLoraCalculator() {
                     </ul>
                 </div>
             </div>
-            <div style="margin-top:0.7rem; padding:0.6rem 0.8rem; background:var(--surface); border-radius:4px; border:1px solid var(--border); font-size:0.86rem;">
+            <div style="margin-top:0.7rem; padding:0.6rem 0.8rem; background:var(--bg-controls); border-radius:4px; border:1px solid var(--border-color); font-size:0.86rem;">
                 <b>Математический смысл факторизации:</b> Каждый весовой сдвиг $\\Delta W \\in \\mathbb{R}^{${d} \\times ${d}}$ раскладывается в произведение $B \\cdot A$, где $B \\in \\mathbb{R}^{${d} \\times ${r}}$, $A \\in \\mathbb{R}^{${r} \\times ${d}}$. Ранг матрицы $\\operatorname{rank}(\\Delta W) \\le ${r}$, что отражает гипотезу Агаджаняна (2020) о низкой внутренней размерности (intrinsic rank) градиентных адаптаций больших языковых моделей.
             </div>
         </div>
@@ -4054,6 +4085,9 @@ document.addEventListener('DOMContentLoaded', () => {
     checkBroadcasting('16, 3, 64, 64', '3, 1, 1');
     loadSeminar3Variant(1);
     loadLab3Variant(1);
+
+    // --- МОДУЛЬ 4: Слушатели событий и инициализация ---
+    initModule4Controls();
 });
 
 
@@ -4268,8 +4302,8 @@ function renderSlau3D(c1 = 0, c2 = 0) {
             uirevision: 'true'
         },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 20, r: 20, t: 40, b: 20 }
     };
@@ -4358,8 +4392,8 @@ function renderCanonRotatePlot() {
 
     const traceV = {
         x: [0, v[0]], y: [0, v[1]], mode: 'lines+markers+text',
-        line: { color: '#205493', width: 4.5 },
-        marker: { size: [3, 9], color: '#205493' },
+        line: { color: '#2a1d17', width: 4.5 },
+        marker: { size: [3, 9], color: '#2a1d17' },
         text: ['', 'v = (3, 4)'], textposition: 'top right',
         name: 'Исходный вектор v (||v||=5)'
     };
@@ -4396,8 +4430,8 @@ function renderCanonRotatePlot() {
         xaxis: { range: [-5.6, 5.6], zeroline: true, zerolinecolor: '#4a3b32', zerolinewidth: 1.5, gridcolor: '#f0e9df' },
         yaxis: { range: [-5.6, 5.6], scaleanchor: 'x', scaleratio: 1, zeroline: true, zerolinecolor: '#4a3b32', zerolinewidth: 1.5, gridcolor: '#f0e9df' },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif' },
         annotations: [
             {
@@ -4434,7 +4468,7 @@ function renderCanonReflectPlot() {
     // Отрезок соединяющий v и Sv (ортогонален оси y=x)
     const traceDisplacement = {
         x: [v[0], Sv[0]], y: [v[1], Sv[1]], mode: 'lines',
-        line: { color: '#c5221f', width: 2, dash: 'dot' },
+        line: { color: '#b34a3b', width: 2, dash: 'dot' },
         name: 'Невязка ⊥ y=x'
     };
 
@@ -4448,8 +4482,8 @@ function renderCanonReflectPlot() {
 
     const traceV = {
         x: [0, v[0]], y: [0, v[1]], mode: 'lines+markers+text',
-        line: { color: '#205493', width: 4.5 },
-        marker: { size: [3, 9], color: '#205493' },
+        line: { color: '#2a1d17', width: 4.5 },
+        marker: { size: [3, 9], color: '#2a1d17' },
         text: ['', 'v = (5, 2)'], textposition: 'bottom right',
         name: 'Исходный вектор v'
     };
@@ -4486,8 +4520,8 @@ function renderCanonReflectPlot() {
         xaxis: { range: [-1.2, 6.6], zeroline: true, zerolinecolor: '#4a3b32', zerolinewidth: 1.5, gridcolor: '#f0e9df' },
         yaxis: { range: [-1.2, 6.6], scaleanchor: 'x', scaleratio: 1, zeroline: true, zerolinecolor: '#4a3b32', zerolinewidth: 1.5, gridcolor: '#f0e9df' },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif' },
         annotations: [
             {
@@ -4539,7 +4573,7 @@ function renderCanonProjectPlot() {
     // Вектор ошибки e = (0, 4)
     const traceE = {
         x: [3, 3], y: [0, 4], mode: 'lines+text',
-        line: { color: '#c5221f', width: 3, dash: 'dash' },
+        line: { color: '#b34a3b', width: 3, dash: 'dash' },
         text: ['', 'e=(0,4) ⊥ X'], textposition: 'middle right',
         name: 'Невязка e ⊥ Im(P)'
     };
@@ -4554,8 +4588,8 @@ function renderCanonProjectPlot() {
 
     const traceV = {
         x: [0, v[0]], y: [0, v[1]], mode: 'lines+markers+text',
-        line: { color: '#205493', width: 4.5 },
-        marker: { size: [3, 9], color: '#205493' },
+        line: { color: '#2a1d17', width: 4.5 },
+        marker: { size: [3, 9], color: '#2a1d17' },
         text: ['', 'v = (3, 4)'], textposition: 'top center',
         name: 'Вектор v'
     };
@@ -4576,8 +4610,8 @@ function renderCanonProjectPlot() {
         xaxis: { range: [-1.2, 5.5], zeroline: true, zerolinecolor: '#4a3b32', zerolinewidth: 1.5, gridcolor: '#f0e9df' },
         yaxis: { range: [-1.2, 5.2], scaleanchor: 'x', scaleratio: 1, zeroline: true, zerolinecolor: '#4a3b32', zerolinewidth: 1.5, gridcolor: '#f0e9df' },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif' },
         annotations: [
             {
@@ -4642,8 +4676,8 @@ function renderCanonScalePlot() {
 
     const traceV = {
         x: [0, 1], y: [0, 1], mode: 'lines+markers+text',
-        line: { color: '#205493', width: 4 },
-        marker: { size: [3, 8], color: '#205493' },
+        line: { color: '#2a1d17', width: 4 },
+        marker: { size: [3, 8], color: '#2a1d17' },
         text: ['', 'v = (1, 1)'], textposition: 'top left',
         name: 'Вектор v'
     };
@@ -4670,8 +4704,8 @@ function renderCanonScalePlot() {
         xaxis: { range: [-3.8, 3.8], zeroline: true, zerolinecolor: '#4a3b32', zerolinewidth: 1.5, gridcolor: '#f0e9df' },
         yaxis: { range: [-2.2, 2.2], scaleanchor: 'x', scaleratio: 1, zeroline: true, zerolinecolor: '#4a3b32', zerolinewidth: 1.5, gridcolor: '#f0e9df' },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif' },
         showlegend: false
     };
@@ -4954,8 +4988,8 @@ function renderLinearOperator2D(opType = 'rotate', param = 45, customMatrix = nu
     const traceUserV = {
         x: [0, vx], y: [0, vy],
         mode: 'lines+markers+text',
-        line: { color: '#1d70b8', width: 4.5 },
-        marker: { size: [3, 9], color: '#1d70b8' },
+        line: { color: '#2a1d17', width: 4.5 },
+        marker: { size: [3, 9], color: '#2a1d17' },
         text: ['', `v (${vx.toFixed(2)}, ${vy.toFixed(2)})`],
         textposition: 'bottom right',
         name: 'Вектор v'
@@ -4965,8 +4999,8 @@ function renderLinearOperator2D(opType = 'rotate', param = 45, customMatrix = nu
     const traceTransV = {
         x: [0, ux], y: [0, uy],
         mode: 'lines+markers+text',
-        line: { color: '#c5221f', width: 4.5 },
-        marker: { size: [3, 9], color: '#c5221f' },
+        line: { color: '#b34a3b', width: 4.5 },
+        marker: { size: [3, 9], color: '#b34a3b' },
         text: ['', `Mv (${ux.toFixed(2)}, ${uy.toFixed(2)})`],
         textposition: 'top right',
         name: 'Образ Mv'
@@ -5001,8 +5035,8 @@ function renderLinearOperator2D(opType = 'rotate', param = 45, customMatrix = nu
         xaxis: { title: 'X₁', range: [-lim, lim], zeroline: true, zerolinecolor: '#4a3b32', zerolinewidth: 1.5, gridcolor: '#f0e9df' },
         yaxis: { title: 'X₂', range: [-lim, lim], scaleanchor: 'x', scaleratio: 1, zeroline: true, zerolinecolor: '#4a3b32', zerolinewidth: 1.5, gridcolor: '#f0e9df' },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 40, r: 40, t: 50, b: 40 }
     };
@@ -5450,8 +5484,8 @@ function renderKernelImageStand2D(M, x, Tx, inKernel, rank, nullity, imageBasis,
             y: 1.1,
             font: { size: 11, family: 'Inter, sans-serif', color: '#2a1d17' }
         },
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 45, r: 35, t: 40, b: 35 },
         height: 390,
@@ -5522,7 +5556,7 @@ function renderKernelImageStand2D(M, x, Tx, inKernel, rank, nullity, imageBasis,
     }
 
     // Тестовый вектор x
-    const vecColor = inKernel ? '#75523c' : '#205493';
+    const vecColor = inKernel ? '#b34a3b' : '#2a1d17';
     domainTraces.push({
         x: [0, x[0]],
         y: [0, x[1]],
@@ -5648,8 +5682,8 @@ function renderKernelImageStand3D(M, x, Tx, inKernel, rank, nullity, imageBasis,
             y: 1.05,
             font: { size: 11, family: 'Inter, sans-serif', color: '#2a1d17' }
         },
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 20, r: 20, t: 25, b: 20 },
         height: 430,
@@ -5732,7 +5766,7 @@ function renderKernelImageStand3D(M, x, Tx, inKernel, rank, nullity, imageBasis,
     }
 
     // Тестовый вектор x
-    const vecColor = inKernel ? '#75523c' : '#205493';
+    const vecColor = inKernel ? '#b34a3b' : '#2a1d17';
     domainTraces.push({
         type: 'scatter3d',
         x: [0, x[0]], y: [0, x[1]], z: [0, x[2]],
@@ -6148,8 +6182,8 @@ function renderGramSchmidt3D(step = 4) {
             uirevision: 'true'
         },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 20, r: 20, t: 40, b: 20 }
     };
@@ -6501,8 +6535,8 @@ function runCustomGramSchmidt() {
             uirevision: 'custom-gs-3d-camera'
         },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 20, r: 20, t: 40, b: 20 }
     };
@@ -6780,8 +6814,8 @@ function renderOrthogonalProjection3D(y1 = 2, y2 = 3, y3 = 4) {
             uirevision: 'true'
         },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 20, r: 20, t: 40, b: 20 }
     };
@@ -6894,8 +6928,8 @@ function renderConditionExperiment(k = 7) {
         xaxis: { title: 'Число обусловленности κ(X) (Log Scale)', type: 'log' },
         yaxis: { title: 'Относительная ошибка (Log Scale)', type: 'log', range: [-16, 1] },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 60, r: 40, t: 50, b: 50 }
     };
@@ -7085,8 +7119,8 @@ function runLab2Experiment() {
         xaxis: { title: 'Число обусловленности κ(X)', type: 'log' },
         yaxis: { title: 'Относительная ошибка (log)', type: 'log', range: [-16, 1] },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 50, r: 40, t: 50, b: 40 }
     };
@@ -7110,8 +7144,8 @@ function runLab2Experiment() {
         xaxis: { title: 'κ(X) (log)', type: 'log' },
         yaxis: { title: 'κ(XᵀX) (log)', type: 'log' },
         template: 'plotly_white',
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         font: { family: 'Inter, sans-serif', color: '#2a1d17' },
         margin: { l: 50, r: 40, t: 50, b: 40 }
     };
@@ -7347,8 +7381,8 @@ function renderEigenvalues2D(presetKey, testAngleDeg) {
         title: { text: `Оператор A = [[${a.toFixed(2)}, ${b.toFixed(2)}], [${c.toFixed(2)}, ${d.toFixed(2)}]]`, font: { size: 14, color: '#2a1d17' } },
         height: 478,
         autosize: true,
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         xaxis: { title: 'x₁', range: [-4.2, 4.2], zeroline: true, zerolinecolor: '#e8e1d7', gridcolor: '#f0ece6' },
         yaxis: { title: 'x₂', range: [-4.2, 4.2], zeroline: true, zerolinecolor: '#e8e1d7', gridcolor: '#f0ece6', scaleanchor: 'x' },
         margin: { l: 45, r: 25, t: 40, b: 60 },
@@ -7356,7 +7390,7 @@ function renderEigenvalues2D(presetKey, testAngleDeg) {
         showlegend: true
     };
 
-    Plotly.react(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+    Plotly.newPlot(plotEl, traces, layout, { responsive: true, displayModeBar: false });
 
     const cardEl = document.getElementById('eigen-stats-card');
     if (cardEl) {
@@ -7529,7 +7563,7 @@ function renderSpectralDecomposition2D(step) {
         showlegend: true
     };
 
-    Plotly.react(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+    Plotly.newPlot(plotEl, traces, layout, { responsive: true, displayModeBar: false });
 
     // Пояснения для каждого шага
     const expEl = document.getElementById('spectral-step-explanation');
@@ -7693,8 +7727,8 @@ function renderSVDDecomposition2D(step) {
         title: { text: stepTitles[step], font: { size: 13.5, color: '#2a1d17' } },
         height: 480,
         autosize: true,
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
         xaxis: { title: 'Координата 1', range: [-3.8, 3.8], zeroline: true, zerolinecolor: '#e8e1d7', gridcolor: '#f0ece6' },
         yaxis: { title: 'Координата 2', range: [-3.8, 3.8], zeroline: true, zerolinecolor: '#e8e1d7', gridcolor: '#f0ece6', scaleanchor: 'x' },
         margin: { l: 45, r: 25, t: 40, b: 60 },
@@ -7702,7 +7736,7 @@ function renderSVDDecomposition2D(step) {
         showlegend: true
     };
 
-    Plotly.react(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+    Plotly.newPlot(plotEl, traces, layout, { responsive: true, displayModeBar: false });
 
     // Информационный блок с объяснением формул шага
     const expEl = document.getElementById('svd-step-explanation');
@@ -8066,8 +8100,8 @@ function renderEckartYoungCompression(kRank, patternType) {
             title: { text: `Реконструкция A_k (ранг k = ${k})`, font: { size: 13, color: '#2a1d17' } },
             height: 418,
             autosize: true,
-            paper_bgcolor: 'rgba(0,0,0,0)',
-            plot_bgcolor: 'rgba(0,0,0,0)',
+            paper_bgcolor: '#ffffff',
+            plot_bgcolor: '#ffffff',
             xaxis: { showticklabels: false },
             yaxis: { showticklabels: false, autorange: 'reversed' },
             margin: { l: 20, r: 20, t: 35, b: 20 }
@@ -8091,8 +8125,8 @@ function renderEckartYoungCompression(kRank, patternType) {
             title: { text: `Сингулярный спектр (отсечение при k = ${k})`, font: { size: 13, color: '#2a1d17' } },
             height: 418,
             autosize: true,
-            paper_bgcolor: 'rgba(0,0,0,0)',
-            plot_bgcolor: 'rgba(0,0,0,0)',
+            paper_bgcolor: '#ffffff',
+            plot_bgcolor: '#ffffff',
             xaxis: { title: 'Ранг i', dtick: 2 },
             yaxis: { title: 'σᵢ', zeroline: false },
             margin: { l: 45, r: 20, t: 35, b: 35 }
@@ -9277,7 +9311,7 @@ function renderPCAStepper(step, angleDeg, noiseVal) {
         };
     }
 
-    Plotly.react(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+    Plotly.newPlot(plotEl, traces, layout, { responsive: true, displayModeBar: false });
 
     // Пояснение текущего шага
     const expEl = document.getElementById('pca-step-explanation');
@@ -9824,7 +9858,7 @@ function renderAttnTokensBar(tokens, attnWeights) {
             <span>Токен <b>"${currentTok}"</b> (позиция ${attnSelectedTokenIdx + 1}) направляет внимание на:</span>
             ${topTargets.map(t => `
                 <span style="background:#ffffff; border:1px solid var(--border-color); padding:0.2rem 0.5rem; border-radius:4px; font-size:0.8rem;">
-                    <b>"${t.tok}"</b>: <span style="color:var(--primary-color); font-weight:700;">${Math.round(t.w * 100)}%</span>
+                    <b>"${t.tok}"</b>: <span style="color:var(--primary); font-weight:700;">${Math.round(t.w * 100)}%</span>
                 </span>
             `).join('')}
         </div>
@@ -10119,7 +10153,7 @@ function renderEmbeddingVisualizer() {
         if (simBox) {
             const sorted = [...similarities].filter(s => s.j !== selIdx).sort((a, b) => b.cosSim - a.cosSim);
             simBox.innerHTML = `
-                <div style="font-weight:600; margin-bottom:0.35rem; color:var(--text-primary);">
+                <div style="font-weight:600; margin-bottom:0.35rem; color:var(--text-main);">
                     Семантическое сходство токена «<b>${selTok}</b>» с контекстом в $\\mathbb{R}^8$:
                 </div>
                 <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
@@ -10412,8 +10446,8 @@ function runLab3Experiment(studentId) {
             title: { text: `Кривая объяснённой дисперсии PCA (${p.dataset})`, font: { size: 13, color: '#2a1d17' } },
             height: 418,
             autosize: true,
-            paper_bgcolor: 'rgba(0,0,0,0)',
-            plot_bgcolor: 'rgba(0,0,0,0)',
+            paper_bgcolor: '#ffffff',
+            plot_bgcolor: '#ffffff',
             xaxis: { title: 'Число компонент k', dtick: 2 },
             yaxis: { title: 'Объяснённая дисперсия (%)', range: [0, 105] },
             margin: { l: 45, r: 25, t: 35, b: 35 }
@@ -10444,8 +10478,8 @@ function runLab3Experiment(studentId) {
             title: { text: `Оригинальный паттерн признаков (8×8)`, font: { size: 13, color: '#2a1d17' } },
             height: 418,
             autosize: true,
-            paper_bgcolor: 'rgba(0,0,0,0)',
-            plot_bgcolor: 'rgba(0,0,0,0)',
+            paper_bgcolor: '#ffffff',
+            plot_bgcolor: '#ffffff',
             xaxis: { showticklabels: false },
             yaxis: { showticklabels: false, autorange: 'reversed' },
             margin: { l: 20, r: 20, t: 35, b: 20 }
@@ -10471,8 +10505,8 @@ function runLab3Experiment(studentId) {
             title: { text: `Компромисс точности сжатия весов (${p.weight_matrix_source})`, font: { size: 13, color: '#2a1d17' } },
             height: 418,
             autosize: true,
-            paper_bgcolor: 'rgba(0,0,0,0)',
-            plot_bgcolor: 'rgba(0,0,0,0)',
+            paper_bgcolor: '#ffffff',
+            plot_bgcolor: '#ffffff',
             xaxis: { title: 'Ранг усечения k', dtick: 2 },
             yaxis: { title: 'Ошибка Фробениуса', range: [0, 1.0] },
             margin: { l: 45, r: 25, t: 35, b: 35 }
@@ -10497,8 +10531,8 @@ function runLab3Experiment(studentId) {
             title: { text: `Спектр сингулярных чисел матрицы весов W`, font: { size: 13, color: '#2a1d17' } },
             height: 418,
             autosize: true,
-            paper_bgcolor: 'rgba(0,0,0,0)',
-            plot_bgcolor: 'rgba(0,0,0,0)',
+            paper_bgcolor: '#ffffff',
+            plot_bgcolor: '#ffffff',
             xaxis: { title: 'Ранг i', dtick: 2 },
             yaxis: { title: 'σᵢ' },
             margin: { l: 45, r: 25, t: 35, b: 35 }
@@ -10520,6 +10554,1558 @@ function runLab3Experiment(studentId) {
         if (window.renderMathInElement) {
             renderMathInElement(conclEl, { delimiters: [{left: '$', right: '$', display: false}] });
         }
+    }
+}
+
+// =========================================================================
+// МОДУЛЬ 4: ПРЕДЕЛ, ПРОИЗВОДНАЯ, ВЫПУКЛОСТЬ НА ПРЯМОЙ (АЛГОРИТМЫ И ЛАБЫ)
+// =========================================================================
+
+// Общий численно устойчивый вычислитель функций активации и их производных
+function evalActivation(type, x, alpha = 0.1) {
+    if (type === 'sigmoid') {
+        const s = x >= 0 ? 1.0 / (1.0 + Math.exp(-x)) : Math.exp(x) / (1.0 + Math.exp(x));
+        const g = s * (1.0 - s);
+        return { val: s, grad: g, gradLeft: g, gradRight: g, nonDiff: false };
+    }
+    if (type === 'tanh') {
+        const t = Math.tanh(x);
+        const g = 1.0 - t * t;
+        return { val: t, grad: g, gradLeft: g, gradRight: g, nonDiff: false };
+    }
+    if (type === 'relu') {
+        const val = x > 0 ? x : 0.0;
+        const grad = x > 0 ? 1.0 : 0.0;
+        return { val, grad, gradLeft: x <= 0 ? 0.0 : 1.0, gradRight: x >= 0 ? 1.0 : 0.0, nonDiff: Math.abs(x) < 1e-12 };
+    }
+    if (type === 'leaky_relu') {
+        const val = x >= 0 ? x : alpha * x;
+        const grad = x > 0 ? 1.0 : alpha;
+        return { val, grad, gradLeft: x <= 0 ? alpha : 1.0, gradRight: x >= 0 ? 1.0 : alpha, nonDiff: Math.abs(x) < 1e-12 };
+    }
+    if (type === 'elu') {
+        const val = x >= 0 ? x : alpha * (Math.exp(x) - 1.0);
+        const grad = x >= 0 ? 1.0 : alpha * Math.exp(x);
+        const nonDiff = Math.abs(x) < 1e-12 && Math.abs(alpha - 1.0) > 1e-9;
+        return { val, grad, gradLeft: x <= 0 ? alpha * Math.exp(x) : 1.0, gradRight: x >= 0 ? 1.0 : alpha * Math.exp(x), nonDiff };
+    }
+    if (type === 'softplus') {
+        const val = x > 20 ? x : (x < -30 ? Math.exp(x) : Math.log1p(Math.exp(x)));
+        const sig = x >= 0 ? 1.0 / (1.0 + Math.exp(-x)) : Math.exp(x) / (1.0 + Math.exp(x));
+        return { val, grad: sig, gradLeft: sig, gradRight: sig, nonDiff: false };
+    }
+    if (type === 'gelu') {
+        const k = Math.sqrt(2.0 / Math.PI);
+        const inner = k * (x + 0.044715 * x * x * x);
+        const th = Math.tanh(inner);
+        const val = 0.5 * x * (1.0 + th);
+        const sech2 = 1.0 - th * th;
+        const dInner = k * (1.0 + 3.0 * 0.044715 * x * x);
+        const grad = 0.5 * (1.0 + th) + 0.5 * x * sech2 * dInner;
+        return { val, grad, gradLeft: grad, gradRight: grad, nonDiff: false };
+    }
+    return { val: x, grad: 1.0, gradLeft: 1.0, gradRight: 1.0, nonDiff: false };
+}
+
+function initModule4Controls() {
+    // 4.2 Предел и непрерывность (epsilon-delta)
+    ['select-lim-func', 'slider-lim-eps', 'slider-lim-delta'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evt, rafThrottle(renderEpsDeltaLab));
+    });
+
+    // 4.3 Касательная и разности
+    ['select-deriv-func', 'slider-deriv-x0', 'slider-deriv-h'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evt, rafThrottle(renderDerivativeLab));
+    });
+
+    // 4.4 Цепное правило
+    ['select-chain-expr', 'select-chain-var', 'slider-chain-x', 'slider-chain-w', 'slider-chain-b'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evt, rafThrottle(renderChainGraphLab));
+    });
+
+    // 4.6 Одномерная оптимизация (GD vs Newton)
+    ['select-opt1d-func', 'select-opt1d-method', 'slider-opt1d-w0'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evt, () => {
+            resetOpt1dState();
+            renderOpt1dLab();
+        });
+    });
+    document.getElementById('slider-opt1d-lr')?.addEventListener('input', rafThrottle(renderOpt1dLab));
+    document.getElementById('btn-opt1d-step')?.addEventListener('click', () => {
+        stopOpt1dAnimation();
+        stepOpt1dSimulation();
+        renderOpt1dLab();
+    });
+    document.getElementById('btn-opt1d-play')?.addEventListener('click', toggleOpt1dAnimation);
+    document.getElementById('btn-opt1d-reset')?.addEventListener('click', () => {
+        resetOpt1dState();
+        renderOpt1dLab();
+    });
+
+    // 4.7 Выпуклость и неравенство Йенсена
+    ['select-convex-func', 'slider-conv-x1', 'slider-conv-x2', 'slider-conv-t'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evt, rafThrottle(renderConvexityLab));
+    });
+
+    // 4.8 Каталог активаций
+    ['select-act-type', 'slider-act-alpha', 'slider-act-x'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evt, rafThrottle(renderActivationCatalogLab));
+    });
+
+    // 4.9 Затухание градиента
+    ['slider-vg-depth', 'slider-vg-z', 'cb-vg-residual'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const evt = el.type === 'checkbox' ? 'change' : 'input';
+        el.addEventListener(evt, rafThrottle(renderVanishingGradientLab));
+    });
+
+    // 4.10 Выпуклость Log-Loss vs MSE со Sigmoid
+    ['select-loss-mode', 'slider-loss-w', 'slider-loss-x', 'slider-loss-reg'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evt, rafThrottle(renderLossConvexityLab));
+    });
+
+    // Семинар 4: выбор варианта
+    document.getElementById('select-seminar4-variant')?.addEventListener('change', (e) => {
+        loadSeminar4Variant(parseInt(e.target.value, 10));
+    });
+
+    // Лабораторная 4: выбор студента и кнопка запуска
+    document.getElementById('lab4-student-id')?.addEventListener('change', (e) => {
+        loadLab4Variant(parseInt(e.target.value, 10));
+    });
+    document.getElementById('btn-run-lab4')?.addEventListener('click', () => {
+        const sid = parseInt(document.getElementById('lab4-student-id')?.value || 1, 10);
+        runLab4Experiment(sid);
+    });
+
+    // Первичный рендер
+    renderEpsDeltaLab();
+    renderDerivativeLab();
+    renderChainGraphLab();
+    resetOpt1dState();
+    renderOpt1dLab();
+    renderConvexityLab();
+    renderActivationCatalogLab();
+    renderVanishingGradientLab();
+    renderLossConvexityLab();
+    loadSeminar4Variant(1);
+    loadLab4Variant(1);
+}
+
+// 4.10 Сравнение выпуклости Log-Loss (BCE) и невыпуклости MSE со Sigmoid
+function evalLossModelsAt(w, mode, xScale, regLambda) {
+    const samples = mode === 'dataset'
+        ? [
+            { x: -1.4 * xScale, t: -1, y: 0 },
+            { x: -0.6 * xScale, t: -1, y: 0 },
+            { x: 0.7 * xScale, t: 1, y: 1 },
+            { x: 1.5 * xScale, t: 1, y: 1 }
+        ]
+        : [{ x: xScale, t: 1, y: 1 }];
+
+    let bce = 0, bce1 = 0, bce2 = 0;
+    let mse = 0, mse1 = 0, mse2 = 0;
+    const n = samples.length;
+
+    for (const s of samples) {
+        const z = w * s.x;
+        const p = 1 / (1 + Math.exp(-z));
+        const dp = p * (1 - p);
+        const d2p = dp * (1 - 2 * p);
+
+        // Log-Loss: ln(1 + exp(-t*z))
+        const u = -s.t * z;
+        const logTerm = u > 30 ? u : Math.log(1 + Math.exp(u));
+        const sigU = 1 / (1 + Math.exp(-u));
+        bce += logTerm;
+        bce1 += -s.t * s.x * sigU;
+        bce2 += (s.x * s.x) * sigU * (1 - sigU);
+
+        // MSE со Sigmoid: (p - y)^2
+        const err = p - s.y;
+        mse += err * err;
+        mse1 += 2 * err * dp * s.x;
+        mse2 += 2 * (s.x * s.x) * (dp * dp + err * d2p);
+    }
+
+    const reg = 0.5 * regLambda * w * w;
+    const reg1 = regLambda * w;
+    const reg2 = regLambda;
+
+    return {
+        bce: bce / n + reg,
+        bce1: bce1 / n + reg1,
+        bce2: bce2 / n + reg2,
+        mse: mse / n + reg,
+        mse1: mse1 / n + reg1,
+        mse2: mse2 / n + reg2
+    };
+}
+
+function renderLossConvexityLab() {
+    const plotEl = document.getElementById('plot-loss-convexity');
+    if (!plotEl || !window.Plotly) return;
+
+    const mode = document.getElementById('select-loss-mode')?.value || 'single';
+    const w0 = parseFloat(document.getElementById('slider-loss-w')?.value || '-2.0');
+    const xScale = parseFloat(document.getElementById('slider-loss-x')?.value || '1.5');
+    const regLambda = parseFloat(document.getElementById('slider-loss-reg')?.value || '0.04');
+
+    const sW = document.getElementById('val-loss-w');
+    const sX = document.getElementById('val-loss-x');
+    const sR = document.getElementById('val-loss-reg');
+    if (sW) sW.textContent = w0.toFixed(1);
+    if (sX) sX.textContent = xScale.toFixed(1);
+    if (sR) sR.textContent = regLambda.toFixed(2);
+
+    const ws = [], yBce = [], yMse = [];
+    for (let w = -4.2; w <= 4.201; w += 0.06) {
+        const res = evalLossModelsAt(w, mode, xScale, regLambda);
+        ws.push(w);
+        yBce.push(res.bce);
+        yMse.push(res.mse);
+    }
+
+    const cur = evalLossModelsAt(w0, mode, xScale, regLambda);
+    const span = 1.0;
+    const tx = [w0 - span, w0 + span];
+    const tyBce = tx.map(w => cur.bce + cur.bce1 * (w - w0));
+    const tyMse = tx.map(w => cur.mse + cur.mse1 * (w - w0));
+
+    const traces = [
+        { x: ws, y: yBce, mode: 'lines', name: 'Log-Loss (BCE) + L₂', line: { color: '#5f7a4e', width: 3 } },
+        { x: ws, y: yMse, mode: 'lines', name: 'MSE со Sigmoid + L₂', line: { color: '#b34a3b', width: 3 } },
+        { x: tx, y: tyBce, mode: 'lines', name: 'Касательная Log-Loss', line: { color: '#5f7a4e', width: 2, dash: 'dash' } },
+        { x: tx, y: tyMse, mode: 'lines', name: 'Касательная MSE', line: { color: '#b34a3b', width: 2, dash: 'dot' } },
+        { x: [w0, w0], y: [cur.bce, cur.mse], mode: 'markers', name: `Текущий вес w₀ = ${w0.toFixed(1)}`, marker: { color: ['#5f7a4e', '#b34a3b'], size: 10, line: { color: '#2a1d17', width: 1.8 } } }
+    ];
+
+    const layout = {
+        title: { text: 'Ландшафт функции потерь по весу w', font: { size: 13, color: '#2a1d17' } },
+        height: 440,
+        autosize: true,
+        showlegend: true,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        margin: { l: 48, r: 20, t: 45, b: 95 },
+        xaxis: { title: 'w', range: [-4.3, 4.3], zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        yaxis: { title: 'Потеря L(w)', zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.18, yanchor: 'top' }
+    };
+
+    Plotly.newPlot(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+
+    const infoBox = document.getElementById('loss-info-box');
+    if (infoBox) {
+        const mseCurvTag = cur.mse2 < 0
+            ? `<b style="color:var(--danger);">невыпуклая область ($\\mathcal{L}'' < 0$)!</b>`
+            : `<span style="color:var(--text-secondary);">$\\mathcal{L}'' \\ge 0$</span>`;
+        infoBox.innerHTML = `
+            <h4 style="margin-top:0; color:var(--primary);">Значения, градиенты и кривизна в точке $w_0 = ${w0.toFixed(1)}$</h4>
+            <ul style="margin-left:1.3rem; margin-bottom:0; font-size:0.9rem; color:var(--text-secondary);">
+                <li><b style="color:#5f7a4e;">Log-Loss (BCE):</b> $\\mathcal{L} = ${cur.bce.toFixed(4)}$, $\\mathcal{L}' = ${cur.bce1.toFixed(4)}$, $\\mathcal{L}'' = ${cur.bce2.toFixed(4)}$ — <b style="color:var(--success);">строго выпукла ($\\mathcal{L}'' > 0$)</b></li>
+                <li><b style="color:#b34a3b;">MSE со Sigmoid:</b> $\\mathcal{L} = ${cur.mse.toFixed(4)}$, $\\mathcal{L}' = ${cur.mse1.toFixed(4)}$, $\\mathcal{L}'' = ${cur.mse2.toFixed(4)}$ — ${mseCurvTag}</li>
+            </ul>
+        `;
+        safeRenderMath(infoBox);
+    }
+}
+
+// 4.2 Интерактивный epsilon-delta коридор и типы разрывов
+const EPS_DELTA_PRESETS = {
+    quad: {
+        name: 'f(x) = 0.4x² + 0.5',
+        a: 1.0,
+        L: 0.9,
+        xRange: [-1.5, 3.5],
+        yRange: [-0.2, 3.2],
+        hasLimit: true,
+        isContinuous: true,
+        evalFn: (x) => 0.4 * x * x + 0.5,
+        buildCurve: () => {
+            const xs = [], ys = [];
+            for (let x = -1.5; x <= 3.501; x += 0.04) {
+                xs.push(x);
+                ys.push(0.4 * x * x + 0.5);
+            }
+            return { xs, ys, hole: null, actual: { x: 1.0, y: 0.9 } };
+        }
+    },
+    sinc: {
+        name: 'f(x) = sin(2x)/x, f(0) = 0.5',
+        a: 0.0,
+        L: 2.0,
+        xRange: [-2.8, 2.8],
+        yRange: [-0.8, 3.0],
+        hasLimit: true,
+        isContinuous: false,
+        evalFn: (x) => Math.abs(x) < 1e-6 ? 0.5 : Math.sin(2 * x) / x,
+        buildCurve: () => {
+            const xs = [], ys = [];
+            for (let x = -2.8; x <= 2.801; x += 0.04) {
+                xs.push(x);
+                ys.push(Math.abs(x) < 1e-6 ? 2.0 : Math.sin(2 * x) / x);
+            }
+            return { xs, ys, hole: { x: 0.0, y: 2.0 }, actual: { x: 0.0, y: 0.5 } };
+        }
+    },
+    step: {
+        name: 'f(x) = I[x ≥ 0]',
+        a: 0.0,
+        L: 0.5,
+        xRange: [-2.5, 2.5],
+        yRange: [-0.5, 1.8],
+        hasLimit: false,
+        isContinuous: false,
+        evalFn: (x) => x >= 0 ? 1.0 : 0.0,
+        buildCurve: () => {
+            const xs = [], ys = [];
+            for (let x = -2.5; x <= -0.02; x += 0.05) { xs.push(x); ys.push(0.0); }
+            xs.push(null); ys.push(null);
+            for (let x = 0.0; x <= 2.501; x += 0.05) { xs.push(x); ys.push(1.0); }
+            return { xs, ys, hole: { x: 0.0, y: 0.0 }, actual: { x: 0.0, y: 1.0 } };
+        }
+    },
+    inv: {
+        name: 'f(x) = 0.5 / x',
+        a: 0.0,
+        L: 0.0,
+        xRange: [-2.5, 2.5],
+        yRange: [-4.0, 4.0],
+        hasLimit: false,
+        isContinuous: false,
+        evalFn: (x) => Math.abs(x) < 1e-6 ? Infinity : 0.5 / x,
+        buildCurve: () => {
+            const xs = [], ys = [];
+            for (let x = -2.5; x <= -0.10; x += 0.03) { xs.push(x); ys.push(0.5 / x); }
+            xs.push(null); ys.push(null);
+            for (let x = 0.10; x <= 2.501; x += 0.03) { xs.push(x); ys.push(0.5 / x); }
+            return { xs, ys, hole: null, actual: null };
+        }
+    }
+};
+
+function renderEpsDeltaLab() {
+    const plotEl = document.getElementById('plot-eps-delta');
+    if (!plotEl || !window.Plotly) return;
+
+    const fType = document.getElementById('select-lim-func')?.value || 'quad';
+    const preset = EPS_DELTA_PRESETS[fType] || EPS_DELTA_PRESETS.quad;
+    const eps = parseFloat(document.getElementById('slider-lim-eps')?.value || '0.40');
+    const delta = parseFloat(document.getElementById('slider-lim-delta')?.value || '0.60');
+
+    const spanEps = document.getElementById('val-lim-eps');
+    const spanDelta = document.getElementById('val-lim-delta');
+    if (spanEps) spanEps.textContent = eps.toFixed(2);
+    if (spanDelta) spanDelta.textContent = delta.toFixed(2);
+
+    // Проверяем условие Коши на проколотой окрестности 0 < |x - a| < delta
+    let maxDev = 0;
+    const samples = 240;
+    for (let i = 1; i < samples; i++) {
+        const x = (preset.a - delta) + (2 * delta * i) / samples;
+        if (Math.abs(x - preset.a) < 1e-4) continue;
+        const val = preset.evalFn(x);
+        const dev = Number.isFinite(val) ? Math.abs(val - preset.L) : Infinity;
+        if (dev > maxDev) maxDev = dev;
+    }
+    const satisfied = maxDev < eps;
+
+    const deltaFill = satisfied ? 'rgba(95, 122, 78, 0.14)' : 'rgba(179, 74, 59, 0.14)';
+    const deltaLine = satisfied ? '#5f7a4e' : '#b34a3b';
+
+    const curve = preset.buildCurve();
+    const traces = [
+        { x: curve.xs, y: curve.ys, mode: 'lines', name: preset.name, line: { color: '#75523c', width: 3 } }
+    ];
+
+    if (curve.hole) {
+        traces.push({
+            x: [curve.hole.x],
+            y: [curve.hole.y],
+            mode: 'markers',
+            name: 'Выколотая точка (предел)',
+            marker: { color: '#ffffff', size: 10, line: { color: '#2a1d17', width: 2.2 } }
+        });
+    }
+    if (curve.actual) {
+        traces.push({
+            x: [curve.actual.x],
+            y: [curve.actual.y],
+            mode: 'markers',
+            name: 'Значение f(a)',
+            marker: { color: '#2a1d17', size: 9 }
+        });
+    }
+
+    const layout = {
+        title: {
+            text: satisfied
+                ? `Условие Коши выполнено при δ = ${delta.toFixed(2)} для ε = ${eps.toFixed(2)}`
+                : `Выход за ε-коридор при δ = ${delta.toFixed(2)}`,
+            font: { size: 13, color: satisfied ? '#5f7a4e' : '#b34a3b' }
+        },
+        height: 440,
+        autosize: true,
+        showlegend: true,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        margin: { l: 48, r: 20, t: 45, b: 85 },
+        xaxis: { title: 'x', range: preset.xRange, zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        yaxis: { title: 'f(x)', range: preset.yRange, zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.18, yanchor: 'top' },
+        shapes: [
+            // Горизонтальный коридор [L - eps, L + eps]
+            {
+                type: 'rect',
+                xref: 'paper', yref: 'y',
+                x0: 0, x1: 1,
+                y0: preset.L - eps, y1: preset.L + eps,
+                fillcolor: 'rgba(184, 134, 59, 0.14)',
+                line: { color: '#b8863b', width: 1.2, dash: 'dash' },
+                layer: 'below'
+            },
+            // Вертикальная полоса (a - delta, a + delta)
+            {
+                type: 'rect',
+                xref: 'x', yref: 'paper',
+                x0: preset.a - delta, x1: preset.a + delta,
+                y0: 0, y1: 1,
+                fillcolor: deltaFill,
+                line: { color: deltaLine, width: 1.5, dash: 'dot' },
+                layer: 'below'
+            }
+        ]
+    };
+
+    Plotly.newPlot(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+
+    const infoBox = document.getElementById('eps-delta-info-box');
+    if (infoBox) {
+        const maxStr = Number.isFinite(maxDev) ? maxDev.toFixed(4) : '+\\infty';
+        let verdict = '';
+        if (satisfied) {
+            verdict = preset.isContinuous
+                ? `<b style="color:var(--success);">Выполнено:</b> внутри проколотой $\\delta$-окрестности график не выходит за $\\varepsilon$-коридор, и $\\lim_{x\\to a} f(x) = f(a) = ${preset.L.toFixed(1)}$ (функция непрерывна).`
+                : `<b style="color:var(--success);">Предел существует:</b> внутри проколотой $\\delta$-окрестности $|f(x) - L| \\le ${maxStr} < \\varepsilon$, хотя $f(${preset.a}) \\ne L$ (устранимый разрыв).`;
+        } else if (!preset.hasLimit) {
+            verdict = `<b style="color:var(--danger);">Предела не существует:</b> для выбранного $\\varepsilon$ (и меньших) ни одно $\\delta > 0$ не удержит функцию внутри коридора из-за ${fType === 'step' ? 'скачка высотой 1' : 'бесконечного разрыва (полюса)'}.`;
+        } else {
+            verdict = `<b style="color:var(--danger);">Полоса $\\delta$ слишком широкая:</b> $\\max |f(x) - L| = ${maxStr} \\ge \\varepsilon = ${eps.toFixed(2)}$. Уменьшите $\\delta$, чтобы войти в коридор.`;
+        }
+
+        infoBox.innerHTML = `
+            <h4 style="margin-top:0; color:var(--primary);">Проверка критерия Коши в точке $a = ${preset.a.toFixed(1)}$ (кандидат $L = ${preset.L.toFixed(1)}$)</h4>
+            <div style="font-size:0.9rem; color:var(--text-secondary); line-height:1.6;">
+                <div>Максимальное отклонение в $0 < |x - a| < \\delta$: <code>${Number.isFinite(maxDev) ? maxDev.toFixed(4) : '∞'}</code> (допуск $\\varepsilon = ${eps.toFixed(2)}$)</div>
+                <div style="margin-top:0.35rem;">${verdict}</div>
+            </div>
+        `;
+        safeRenderMath(infoBox);
+    }
+}
+
+// 4.3 Стенд касательной, секущей и конечных разностей
+function renderDerivativeLab() {
+    const plotEl = document.getElementById('plot-deriv-tangent');
+    if (!plotEl || !window.Plotly) return;
+
+    const fType = document.getElementById('select-deriv-func')?.value || 'cubic';
+    const x0 = parseFloat(document.getElementById('slider-deriv-x0')?.value || '1.0');
+    const h = parseFloat(document.getElementById('slider-deriv-h')?.value || '1.2');
+
+    const spanX0 = document.getElementById('val-deriv-x0');
+    const spanH = document.getElementById('val-deriv-h');
+    if (spanX0) spanX0.textContent = x0.toFixed(1);
+    if (spanH) spanH.textContent = h.toFixed(2);
+
+    const evalFn = (x) => {
+        if (fType === 'cubic') return { y: (x * x * x) / 3 - x * x - 3 * x, dy: x * x - 2 * x - 3 };
+        if (fType === 'sigmoid') {
+            const s = 1 / (1 + Math.exp(-x));
+            return { y: s, dy: s * (1 - s) };
+        }
+        if (fType === 'sin') return { y: Math.sin(2 * x) + 0.3 * x, dy: 2 * Math.cos(2 * x) + 0.3 };
+        return { y: 0.5 * x * x - 1, dy: x };
+    };
+
+    const xs = [];
+    const ys = [];
+    for (let x = -4.0; x <= 5.0; x += 0.05) {
+        xs.push(x);
+        ys.push(evalFn(x).y);
+    }
+
+    const p0 = evalFn(x0);
+    const pPlus = evalFn(x0 + h);
+    const pMinus = evalFn(x0 - h);
+
+    const forwardDiff = (pPlus.y - p0.y) / h;
+    const centralDiff = (pPlus.y - pMinus.y) / (2 * h);
+    const exactDy = p0.dy;
+
+    const lineSpan = 1.8;
+    const tx = [x0 - lineSpan, x0 + lineSpan];
+    const ty = tx.map(x => p0.y + exactDy * (x - x0));
+
+    const secSlope = forwardDiff;
+    const sx = [x0 - 0.5, x0 + h + 0.5];
+    const sy = sx.map(x => p0.y + secSlope * (x - x0));
+
+    const traces = [
+        { x: xs, y: ys, mode: 'lines', name: 'f(x)', line: { color: '#75523c', width: 3 } },
+        { x: tx, y: ty, mode: 'lines', name: `Касательная (f'=${exactDy.toFixed(3)})`, line: { color: '#5f7a4e', width: 2.5, dash: 'dash' } },
+        { x: sx, y: sy, mode: 'lines', name: `Секущая (наклон=${secSlope.toFixed(3)})`, line: { color: '#b34a3b', width: 2 } },
+        { x: [x0, x0 + h], y: [p0.y, pPlus.y], mode: 'markers', name: 'Точки (x₀) и (x₀+h)', marker: { size: 9, color: ['#2a1d17', '#b34a3b'] } }
+    ];
+
+    const layout = {
+        title: { text: 'Касательная и секущая (при h → 0 секущая переходит в касательную)', font: { size: 13, color: '#2a1d17' } },
+        height: 400,
+        autosize: true,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        margin: { l: 45, r: 20, t: 45, b: 40 },
+        xaxis: { title: 'x', zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        yaxis: { title: 'f(x)', zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        legend: { orientation: 'h', y: -0.18 }
+    };
+
+    Plotly.newPlot(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+
+    const calcBox = document.getElementById('deriv-calc-box');
+    if (calcBox) {
+        const errFwd = Math.abs(forwardDiff - exactDy);
+        const errCen = Math.abs(centralDiff - exactDy);
+        calcBox.innerHTML = `
+            <h4 style="margin-top:0; color:var(--primary);">Численное сравнение в точке $x_0 = ${x0.toFixed(1)}$ при $h = ${h.toFixed(2)}$</h4>
+            <ul style="margin-left:1.3rem; margin-bottom:0; font-size:0.9rem; color:var(--text-secondary);">
+                <li><b>Точная производная $f'(x_0)$:</b> <code>${exactDy.toFixed(5)}</code></li>
+                <li><b>Правая разность $\\dfrac{f(x_0+h)-f(x_0)}{h}$:</b> <code>${forwardDiff.toFixed(5)}</code> (погрешность $O(h)$: <code>${errFwd.toFixed(5)}</code>)</li>
+                <li><b>Центральная разность $\\dfrac{f(x_0+h)-f(x_0-h)}{2h}$:</b> <code>${centralDiff.toFixed(5)}</code> (погрешность $O(h^2)$: <b style="color:var(--success);">${errCen.toFixed(5)}</b>)</li>
+            </ul>
+        `;
+        safeRenderMath(calcBox);
+    }
+}
+
+// 4.4 Цепное правило на графике и по звеньям
+const CHAIN_RULE_PRESETS = {
+    sigmoid_loss: {
+        outName: 'L',
+        yRange: [-0.05, 1.05],
+        compute: (x, w, b) => {
+            const z = w * x + b;
+            const a = 1 / (1 + Math.exp(-z));
+            const L = (a - 1) * (a - 1);
+            const dL_da = 2 * (a - 1);
+            const da_dz = a * (1 - a);
+            const dL_dz = dL_da * da_dz;
+            return {
+                outVal: L,
+                dOut_dw: dL_dz * x,
+                dOut_dx: dL_dz * w,
+                dOut_db: dL_dz,
+                rowsFor: (v) => [
+                    { step: 'Звено 1 ($z$)', fwd: `$z = wx + b = ${z.toFixed(4)}$`, loc: v === 'w' ? `$\\dfrac{\\partial z}{\\partial w} = x = ${x.toFixed(2)}$` : `$\\dfrac{\\partial z}{\\partial x} = w = ${w.toFixed(2)}$`, acc: `$\\dfrac{\\partial L}{\\partial z} = ${dL_dz.toFixed(4)}$` },
+                    { step: 'Звено 2 ($a$)', fwd: `$a = \\sigma(z) = ${a.toFixed(4)}$`, loc: `$\\dfrac{da}{dz} = a(1-a) = ${da_dz.toFixed(4)}$`, acc: `$\\dfrac{\\partial L}{\\partial a} = ${dL_da.toFixed(4)}$` },
+                    { step: 'Выход ($L$)', fwd: `$L = (a - 1)^2 = ${L.toFixed(4)}$`, loc: `$\\dfrac{dL}{da} = 2(a-1) = ${dL_da.toFixed(4)}$`, acc: `$\\dfrac{dL}{dL} = 1$` }
+                ],
+                chainLatexW: `\\frac{\\partial L}{\\partial w} = \\frac{dL}{da} \\cdot \\frac{da}{dz} \\cdot \\frac{\\partial z}{\\partial w} = (${dL_da.toFixed(4)}) \\cdot (${da_dz.toFixed(4)}) \\cdot (${x.toFixed(2)}) = ${(dL_dz * x).toFixed(5)}`,
+                chainLatexX: `\\frac{\\partial L}{\\partial x} = \\frac{dL}{da} \\cdot \\frac{da}{dz} \\cdot \\frac{\\partial z}{\\partial x} = (${dL_da.toFixed(4)}) \\cdot (${da_dz.toFixed(4)}) \\cdot (${w.toFixed(2)}) = ${(dL_dz * w).toFixed(5)}`
+            };
+        }
+    },
+    comp_sin_quad: {
+        outName: 'f',
+        yRange: [-1.25, 1.25],
+        compute: (x, w, b) => {
+            const u = x * x;
+            const z = w * u + b;
+            const f = Math.sin(z);
+            const df_dz = Math.cos(z);
+            const df_du = df_dz * w;
+            const df_dx = df_du * 2 * x;
+            const df_dw = df_dz * u;
+            return {
+                outVal: f,
+                dOut_dw: df_dw,
+                dOut_dx: df_dx,
+                dOut_db: df_dz,
+                rowsFor: (v) => v === 'w'
+                    ? [
+                        { step: 'Звено 1 ($z$)', fwd: `$z = wx^2 + b = ${z.toFixed(4)}$`, loc: `$\\dfrac{\\partial z}{\\partial w} = x^2 = ${u.toFixed(4)}$`, acc: `$\\dfrac{\\partial f}{\\partial z} = ${df_dz.toFixed(4)}$` },
+                        { step: 'Выход ($f$)', fwd: `$f = \\sin(z) = ${f.toFixed(4)}$`, loc: `$\\dfrac{df}{dz} = \\cos(z) = ${df_dz.toFixed(4)}$`, acc: `$\\dfrac{df}{df} = 1$` }
+                    ]
+                    : [
+                        { step: 'Звено 1 ($u$)', fwd: `$u = x^2 = ${u.toFixed(4)}$`, loc: `$\\dfrac{du}{dx} = 2x = ${(2 * x).toFixed(2)}$`, acc: `$\\dfrac{\\partial f}{\\partial u} = ${df_du.toFixed(4)}$` },
+                        { step: 'Звено 2 ($z$)', fwd: `$z = wu + b = ${z.toFixed(4)}$`, loc: `$\\dfrac{\\partial z}{\\partial u} = w = ${w.toFixed(2)}$`, acc: `$\\dfrac{\\partial f}{\\partial z} = ${df_dz.toFixed(4)}$` },
+                        { step: 'Выход ($f$)', fwd: `$f = \\sin(z) = ${f.toFixed(4)}$`, loc: `$\\dfrac{df}{dz} = \\cos(z) = ${df_dz.toFixed(4)}$`, acc: `$\\dfrac{df}{df} = 1$` }
+                    ],
+                chainLatexW: `\\frac{\\partial f}{\\partial w} = \\frac{df}{dz} \\cdot \\frac{\\partial z}{\\partial w} = (${df_dz.toFixed(4)}) \\cdot (${u.toFixed(4)}) = ${df_dw.toFixed(5)}`,
+                chainLatexX: `\\frac{\\partial f}{\\partial x} = \\frac{df}{dz} \\cdot \\frac{\\partial z}{\\partial u} \\cdot \\frac{du}{dx} = (${df_dz.toFixed(4)}) \\cdot (${w.toFixed(2)}) \\cdot (${(2 * x).toFixed(2)}) = ${df_dx.toFixed(5)}`
+            };
+        }
+    },
+    softplus_chain: {
+        outName: 'f',
+        yRange: [-0.2, 6.0],
+        compute: (x, w, b) => {
+            const z = w * x + b;
+            const ez = Math.exp(z);
+            const s = 1 + ez;
+            const f = Math.log(s);
+            const df_ds = 1 / s;
+            const df_dz = df_ds * ez;
+            return {
+                outVal: f,
+                dOut_dw: df_dz * x,
+                dOut_dx: df_dz * w,
+                dOut_db: df_dz,
+                rowsFor: (v) => [
+                    { step: 'Звено 1 ($z$)', fwd: `$z = wx + b = ${z.toFixed(4)}$`, loc: v === 'w' ? `$\\dfrac{\\partial z}{\\partial w} = x = ${x.toFixed(2)}$` : `$\\dfrac{\\partial z}{\\partial x} = w = ${w.toFixed(2)}$`, acc: `$\\dfrac{\\partial f}{\\partial z} = \\sigma(z) = ${df_dz.toFixed(4)}$` },
+                    { step: 'Звено 2 ($s$)', fwd: `$s = 1 + e^z = ${s.toFixed(4)}$`, loc: `$\\dfrac{ds}{dz} = e^z = ${ez.toFixed(4)}$`, acc: `$\\dfrac{\\partial f}{\\partial s} = ${df_ds.toFixed(4)}$` },
+                    { step: 'Выход ($f$)', fwd: `$f = \\ln(s) = ${f.toFixed(4)}$`, loc: `$\\dfrac{df}{ds} = \\dfrac{1}{s} = ${df_ds.toFixed(4)}$`, acc: `$\\dfrac{df}{df} = 1$` }
+                ],
+                chainLatexW: `\\frac{\\partial f}{\\partial w} = \\frac{1}{s} \\cdot e^z \\cdot x = \\sigma(z)\\cdot x = (${df_dz.toFixed(4)}) \\cdot (${x.toFixed(2)}) = ${(df_dz * x).toFixed(5)}`,
+                chainLatexX: `\\frac{\\partial f}{\\partial x} = \\frac{1}{s} \\cdot e^z \\cdot w = \\sigma(z)\\cdot w = (${df_dz.toFixed(4)}) \\cdot (${w.toFixed(2)}) = ${(df_dz * w).toFixed(5)}`
+            };
+        }
+    },
+    exp_gauss: {
+        outName: 'f',
+        yRange: [-0.1, 1.15],
+        compute: (x, w, b) => {
+            const z = w * x + b;
+            const s = z * z;
+            const f = Math.exp(-s);
+            const df_ds = -f;
+            const ds_dz = 2 * z;
+            const df_dz = df_ds * ds_dz;
+            return {
+                outVal: f,
+                dOut_dw: df_dz * x,
+                dOut_dx: df_dz * w,
+                dOut_db: df_dz,
+                rowsFor: (v) => [
+                    { step: 'Звено 1 ($z$)', fwd: `$z = wx + b = ${z.toFixed(4)}$`, loc: v === 'w' ? `$\\dfrac{\\partial z}{\\partial w} = x = ${x.toFixed(2)}$` : `$\\dfrac{\\partial z}{\\partial x} = w = ${w.toFixed(2)}$`, acc: `$\\dfrac{\\partial f}{\\partial z} = ${df_dz.toFixed(4)}$` },
+                    { step: 'Звено 2 ($s$)', fwd: `$s = z^2 = ${s.toFixed(4)}$`, loc: `$\\dfrac{ds}{dz} = 2z = ${ds_dz.toFixed(4)}$`, acc: `$\\dfrac{\\partial f}{\\partial s} = ${df_ds.toFixed(4)}$` },
+                    { step: 'Выход ($f$)', fwd: `$f = e^{-s} = ${f.toFixed(4)}$`, loc: `$\\dfrac{df}{ds} = -e^{-s} = ${df_ds.toFixed(4)}$`, acc: `$\\dfrac{df}{df} = 1$` }
+                ],
+                chainLatexW: `\\frac{\\partial f}{\\partial w} = (-e^{-s}) \\cdot (2z) \\cdot x = (${df_ds.toFixed(4)}) \\cdot (${ds_dz.toFixed(4)}) \\cdot (${x.toFixed(2)}) = ${(df_dz * x).toFixed(5)}`,
+                chainLatexX: `\\frac{\\partial f}{\\partial x} = (-e^{-s}) \\cdot (2z) \\cdot w = (${df_ds.toFixed(4)}) \\cdot (${ds_dz.toFixed(4)}) \\cdot (${w.toFixed(2)}) = ${(df_dz * w).toFixed(5)}`
+            };
+        }
+    }
+};
+
+function renderChainGraphLab() {
+    const plotEl = document.getElementById('plot-chain-rule');
+    if (!plotEl || !window.Plotly) return;
+
+    const exprType = document.getElementById('select-chain-expr')?.value || 'sigmoid_loss';
+    const activeVar = document.getElementById('select-chain-var')?.value || 'w';
+    const preset = CHAIN_RULE_PRESETS[exprType] || CHAIN_RULE_PRESETS.sigmoid_loss;
+    const x = parseFloat(document.getElementById('slider-chain-x')?.value || '1.0');
+    const w = parseFloat(document.getElementById('slider-chain-w')?.value || '1.2');
+    const b = parseFloat(document.getElementById('slider-chain-b')?.value || '-0.4');
+
+    const spanX = document.getElementById('val-chain-x');
+    const spanW = document.getElementById('val-chain-w');
+    const spanB = document.getElementById('val-chain-b');
+    if (spanX) spanX.textContent = x.toFixed(1);
+    if (spanW) spanW.textContent = w.toFixed(1);
+    if (spanB) spanB.textContent = b.toFixed(1);
+
+    const cur = preset.compute(x, w, b);
+    const t0 = activeVar === 'w' ? w : x;
+    const slope = activeVar === 'w' ? cur.dOut_dw : cur.dOut_dx;
+
+    const ts = [];
+    const ys = [];
+    for (let t = -2.6; t <= 2.601; t += 0.04) {
+        ts.push(t);
+        const pt = activeVar === 'w' ? preset.compute(x, t, b) : preset.compute(t, w, b);
+        ys.push(pt.outVal);
+    }
+
+    const tx = [t0 - 1.0, t0 + 1.0];
+    const ty = tx.map(t => cur.outVal + slope * (t - t0));
+
+    const traces = [
+        { x: ts, y: ys, mode: 'lines', name: `${preset.outName}(${activeVar})`, line: { color: '#75523c', width: 3 } },
+        { x: tx, y: ty, mode: 'lines', name: `Касательная (наклон = ${slope.toFixed(3)})`, line: { color: '#5f7a4e', width: 2.4, dash: 'dash' } },
+        { x: [t0], y: [cur.outVal], mode: 'markers', name: `Точка (${activeVar} = ${t0.toFixed(1)})`, marker: { color: '#b34a3b', size: 11, line: { color: '#2a1d17', width: 2 } } }
+    ];
+
+    const layout = {
+        title: { text: `Срез композиции по ${activeVar} и касательная (наклон по цепному правилу)`, font: { size: 13, color: '#2a1d17' } },
+        height: 400,
+        autosize: true,
+        showlegend: true,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        margin: { l: 48, r: 20, t: 45, b: 85 },
+        xaxis: { title: activeVar, range: [-2.7, 2.7], zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        yaxis: { title: preset.outName, range: preset.yRange, zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.18, yanchor: 'top' }
+    };
+
+    Plotly.newPlot(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+
+    const h = 1e-5;
+    const fd = activeVar === 'w'
+        ? (preset.compute(x, w + h, b).outVal - preset.compute(x, w - h, b).outVal) / (2 * h)
+        : (preset.compute(x + h, w, b).outVal - preset.compute(x - h, w, b).outVal) / (2 * h);
+
+    const breakdownBox = document.getElementById('chain-breakdown-box');
+    if (breakdownBox) {
+        const rowsHtml = cur.rowsFor(activeVar).map(r => `
+            <tr>
+                <td><b>${r.step}</b></td>
+                <td>${r.fwd}</td>
+                <td>${r.loc}</td>
+                <td>${r.acc}</td>
+            </tr>
+        `).join('');
+        const activeFormula = activeVar === 'w' ? cur.chainLatexW : cur.chainLatexX;
+        breakdownBox.innerHTML = `
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Звено</th>
+                        <th>Значение (прямой ход)</th>
+                        <th>Локальная производная</th>
+                        <th>Накопленный градиент</th>
+                    </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+            </table>
+            <div class="callout callout-theory" style="margin-top:0.9rem; margin-bottom:0;">
+                <b>Цепное правило по $${activeVar}$:</b> $${activeFormula}$
+                <br>
+                <span style="font-size:0.88rem; color:var(--text-secondary);">
+                    Проверка центральной разностью ($h = 10^{-5}$): <code>${fd.toFixed(5)}</code>
+                    &nbsp;|&nbsp; По сдвигу $b$: $\\dfrac{\\partial ${preset.outName}}{\\partial b} = ${cur.dOut_db.toFixed(5)}$
+                </span>
+            </div>
+        `;
+        safeRenderMath(breakdownBox);
+    }
+}
+
+// 4.6 Одномерная оптимизация: Градиентный спуск vs Метод Ньютона
+const OPT1D_PRESETS = {
+    bimodal: {
+        label: '0.08x^4 - 0.8x^2 + 0.3x + 2.2',
+        yRange: [-0.9, 5.5],
+        evalFn: (x) => ({
+            y: 0.08 * Math.pow(x, 4) - 0.8 * x * x + 0.3 * x + 2.2,
+            dy: 0.32 * Math.pow(x, 3) - 1.6 * x + 0.3,
+            d2y: 0.96 * x * x - 1.6
+        })
+    },
+    convex: {
+        label: '0.4(x - 1)^2 + 0.3',
+        yRange: [-0.2, 6.5],
+        evalFn: (x) => ({
+            y: 0.4 * (x - 1) * (x - 1) + 0.3,
+            dy: 0.8 * (x - 1),
+            d2y: 0.8
+        })
+    },
+    plateau: {
+        label: '0.15x^4 + 0.2',
+        yRange: [-0.2, 5.5],
+        evalFn: (x) => ({
+            y: 0.15 * Math.pow(x, 4) + 0.2,
+            dy: 0.6 * Math.pow(x, 3),
+            d2y: 1.8 * x * x
+        })
+    },
+    cubic: {
+        label: '0.2x^3 + 0.8',
+        yRange: [-4.5, 5.5],
+        evalFn: (x) => ({
+            y: 0.2 * Math.pow(x, 3) + 0.8,
+            dy: 0.6 * x * x,
+            d2y: 1.2 * x
+        })
+    }
+};
+
+const opt1dState = {
+    step: 0,
+    timerId: null,
+    gd: { history: [], status: 'ready', note: '' },
+    newton: { history: [], status: 'ready', note: '' }
+};
+
+function stopOpt1dAnimation() {
+    if (opt1dState.timerId !== null) {
+        clearInterval(opt1dState.timerId);
+        opt1dState.timerId = null;
+    }
+    const playBtn = document.getElementById('btn-opt1d-play');
+    if (playBtn) playBtn.textContent = 'Запустить анимацию';
+}
+
+function resetOpt1dState() {
+    stopOpt1dAnimation();
+    const w0 = parseFloat(document.getElementById('slider-opt1d-w0')?.value || '2.2');
+    opt1dState.step = 0;
+    opt1dState.gd = { history: [w0], status: 'ready', note: 'Ожидает шага' };
+    opt1dState.newton = { history: [w0], status: 'ready', note: 'Ожидает шага' };
+}
+
+function advanceSingleOpt1dMethod(tracker, evalFn, mode, lr) {
+    if (tracker.status === 'converged' || tracker.status === 'diverged' || tracker.status === 'stalled') {
+        return;
+    }
+    const w = tracker.history[tracker.history.length - 1];
+    const { dy, d2y } = evalFn(w);
+
+    if (Math.abs(dy) < 1e-4) {
+        tracker.status = 'converged';
+        if (d2y > 1e-4) {
+            tracker.note = 'Сошёлся к локальному минимуму ($f\'\' > 0$)';
+        } else if (d2y < -1e-4) {
+            tracker.note = 'Остановился в локальном максимуме ($f\'\' < 0$)!';
+        } else {
+            tracker.note = 'Стационарная точка с $f\'\' \\approx 0$ (плато/перегиб)';
+        }
+        return;
+    }
+
+    let nextW;
+    if (mode === 'gd') {
+        nextW = w - lr * dy;
+    } else {
+        if (Math.abs(d2y) < 1e-5) {
+            tracker.status = 'stalled';
+            tracker.note = 'Остановлен: $f\'\'(w_t) \\approx 0$, деление на ноль запрещено';
+            return;
+        }
+        nextW = w - dy / d2y;
+    }
+
+    if (!Number.isFinite(nextW) || Math.abs(nextW) > 15) {
+        tracker.history.push(Math.max(-15, Math.min(15, nextW)));
+        tracker.status = 'diverged';
+        tracker.note = mode === 'gd'
+            ? 'Расходимость ($|w_t| > 15$): слишком большой шаг $\\eta$ или склон в $-\\infty$'
+            : 'Выход за границы ландшафта ($|w_t| > 15$)';
+        return;
+    }
+
+    tracker.history.push(nextW);
+    const nextEval = evalFn(nextW);
+    if (Math.abs(nextEval.dy) < 1e-4) {
+        tracker.status = 'converged';
+        if (nextEval.d2y > 1e-4) {
+            tracker.note = 'Сошёлся к локальному минимуму ($f\'\' > 0$)';
+        } else if (nextEval.d2y < -1e-4) {
+            tracker.note = 'Ловушка максимума ($f\'\' < 0$): метод зашёл на вершину';
+        } else {
+            tracker.note = 'Достигнута стационарная точка ($f\' \\approx 0, f\'\' \\approx 0$)';
+        }
+    } else if (mode === 'newton' && d2y < -1e-4) {
+        tracker.status = 'running';
+        tracker.note = 'Внимание: $f\'\'(w_t) < 0$, чистый Ньютон движется к максимуму';
+    } else {
+        tracker.status = 'running';
+        tracker.note = 'Выполняется спуск';
+    }
+}
+
+function stepOpt1dSimulation() {
+    const fType = document.getElementById('select-opt1d-func')?.value || 'bimodal';
+    const preset = OPT1D_PRESETS[fType] || OPT1D_PRESETS.bimodal;
+    const methodMode = document.getElementById('select-opt1d-method')?.value || 'both';
+    const lr = parseFloat(document.getElementById('slider-opt1d-lr')?.value || '0.20');
+
+    opt1dState.step += 1;
+    if (methodMode === 'both' || methodMode === 'gd') {
+        advanceSingleOpt1dMethod(opt1dState.gd, preset.evalFn, 'gd', lr);
+    }
+    if (methodMode === 'both' || methodMode === 'newton') {
+        advanceSingleOpt1dMethod(opt1dState.newton, preset.evalFn, 'newton', lr);
+    }
+}
+
+function isOpt1dMethodFinished(tracker) {
+    return tracker.status === 'converged' || tracker.status === 'diverged' || tracker.status === 'stalled';
+}
+
+function toggleOpt1dAnimation() {
+    if (opt1dState.timerId !== null) {
+        stopOpt1dAnimation();
+        return;
+    }
+
+    const methodMode = document.getElementById('select-opt1d-method')?.value || 'both';
+    const playBtn = document.getElementById('btn-opt1d-play');
+    if (playBtn) playBtn.textContent = 'Пауза';
+
+    opt1dState.timerId = setInterval(() => {
+        stepOpt1dSimulation();
+        renderOpt1dLab();
+
+        const gdDone = methodMode === 'newton' || isOpt1dMethodFinished(opt1dState.gd);
+        const ntDone = methodMode === 'gd' || isOpt1dMethodFinished(opt1dState.newton);
+        if ((gdDone && ntDone) || opt1dState.step >= 60) {
+            stopOpt1dAnimation();
+        }
+    }, 320);
+}
+
+function formatOpt1dStatusRow(title, colorHex, tracker, evalFn) {
+    const w = tracker.history[tracker.history.length - 1];
+    const v = evalFn(w);
+    const statusLabel = {
+        ready: 'Старт',
+        running: 'В пути',
+        converged: 'Сошёлся',
+        diverged: 'Расходимость',
+        stalled: 'Остановлен'
+    }[tracker.status] || tracker.status;
+
+    return `
+        <li style="margin-bottom:0.35rem;">
+            <b style="color:${colorHex};">${title} [${statusLabel}]:</b>
+            $w_t = ${w.toFixed(4)}$, $f(w_t) = ${v.y.toFixed(4)}$,
+            $f'(w_t) = ${v.dy.toFixed(4)}$, $f''(w_t) = ${v.d2y.toFixed(4)}$ — ${tracker.note}
+        </li>
+    `;
+}
+
+function renderOpt1dLab() {
+    const plotEl = document.getElementById('plot-opt1d-landscape');
+    if (!plotEl || !window.Plotly) return;
+
+    const fType = document.getElementById('select-opt1d-func')?.value || 'bimodal';
+    const preset = OPT1D_PRESETS[fType] || OPT1D_PRESETS.bimodal;
+    const methodMode = document.getElementById('select-opt1d-method')?.value || 'both';
+    const w0 = parseFloat(document.getElementById('slider-opt1d-w0')?.value || '2.2');
+    const lr = parseFloat(document.getElementById('slider-opt1d-lr')?.value || '0.20');
+
+    const spanW0 = document.getElementById('val-opt1d-w0');
+    const spanLr = document.getElementById('val-opt1d-lr');
+    if (spanW0) spanW0.textContent = w0.toFixed(1);
+    if (spanLr) spanLr.textContent = lr.toFixed(2);
+
+    if (opt1dState.gd.history.length === 0) {
+        opt1dState.gd.history = [w0];
+        opt1dState.newton.history = [w0];
+    }
+
+    const xs = [];
+    const ys = [];
+    for (let x = -3.6; x <= 3.6001; x += 0.04) {
+        xs.push(x);
+        ys.push(preset.evalFn(x).y);
+    }
+
+    const traces = [
+        { x: xs, y: ys, mode: 'lines', name: `f(x) = ${preset.label}`, line: { color: '#75523c', width: 3 } }
+    ];
+
+    const addMethodTraces = (tracker, label, colorHex, symbol) => {
+        const clampedXs = tracker.history.map(x => Math.max(-3.6, Math.min(3.6, x)));
+        const clampedYs = clampedXs.map(x => preset.evalFn(x).y);
+        const curW = tracker.history[tracker.history.length - 1];
+        const curClampedW = clampedXs[clampedXs.length - 1];
+        const curEval = preset.evalFn(curW);
+
+        // Локальная модель шага: касательная для GD, квадратичная аппроксимация Тейлора для Ньютона
+        if (Math.abs(curW) <= 3.6) {
+            if (symbol === 'circle') {
+                const tx = [curW - 0.9, curW + 0.9];
+                const ty = tx.map(x => curEval.y + curEval.dy * (x - curW));
+                traces.push({
+                    x: tx, y: ty, mode: 'lines',
+                    name: 'Касательная (GD)',
+                    line: { color: '#b8863b', width: 1.8, dash: 'dash' }
+                });
+            } else if (Math.abs(curEval.d2y) >= 1e-4) {
+                const qx = [];
+                const qy = [];
+                for (let dx = -1.2; dx <= 1.201; dx += 0.06) {
+                    const px = curW + dx;
+                    qx.push(px);
+                    qy.push(curEval.y + curEval.dy * dx + 0.5 * curEval.d2y * dx * dx);
+                }
+                traces.push({
+                    x: qx, y: qy, mode: 'lines',
+                    name: 'Квадр. модель Ньютона',
+                    line: { color: '#b34a3b', width: 1.6, dash: 'dot' }
+                });
+            }
+        }
+
+        traces.push({
+            x: clampedXs,
+            y: clampedYs,
+            mode: 'lines+markers',
+            name: `Траектория ${label}`,
+            line: { color: colorHex, width: 2 },
+            marker: { color: colorHex, size: 6, opacity: 0.7 }
+        });
+
+        traces.push({
+            x: [curClampedW],
+            y: [preset.evalFn(curClampedW).y],
+            mode: 'markers',
+            name: `Шарик ${label}`,
+            marker: {
+                color: colorHex,
+                size: 13,
+                symbol: symbol,
+                line: { color: '#2a1d17', width: 2 }
+            }
+        });
+    };
+
+    if (methodMode === 'both' || methodMode === 'gd') {
+        addMethodTraces(opt1dState.gd, 'GD', '#5f7a4e', 'circle');
+    }
+    if (methodMode === 'both' || methodMode === 'newton') {
+        addMethodTraces(opt1dState.newton, 'Ньютон', '#b34a3b', 'diamond');
+    }
+
+    const layout = {
+        title: { text: `Траектория оптимизации (шаг t = ${opt1dState.step})`, font: { size: 13, color: '#2a1d17' } },
+        height: 540,
+        autosize: true,
+        showlegend: true,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        margin: { l: 48, r: 20, t: 45, b: 115 },
+        xaxis: { title: 'w', range: [-3.7, 3.7], zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        yaxis: { title: 'f(w)', range: preset.yRange, zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.16, yanchor: 'top' }
+    };
+
+    Plotly.newPlot(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+
+    const infoBox = document.getElementById('opt1d-info-box');
+    if (infoBox) {
+        let rowsHtml = '';
+        if (methodMode === 'both' || methodMode === 'gd') {
+            rowsHtml += formatOpt1dStatusRow(`Градиентный спуск ($\\eta = ${lr.toFixed(2)}$)`, '#5f7a4e', opt1dState.gd, preset.evalFn);
+        }
+        if (methodMode === 'both' || methodMode === 'newton') {
+            rowsHtml += formatOpt1dStatusRow('Метод Ньютона', '#b34a3b', opt1dState.newton, preset.evalFn);
+        }
+        infoBox.innerHTML = `
+            <h4 style="margin-top:0; color:var(--primary);">Диагностика на шаге $t = ${opt1dState.step}$ (старт $w_0 = ${w0.toFixed(1)}$)</h4>
+            <ul style="margin-left:1.3rem; margin-bottom:0; font-size:0.9rem; color:var(--text-secondary);">
+                ${rowsHtml}
+            </ul>
+        `;
+        safeRenderMath(infoBox);
+    }
+}
+
+// 4.7 Визуализатор выпуклости и неравенства Йенсена
+function renderConvexityLab() {
+    const plotEl = document.getElementById('plot-convexity-jensen');
+    if (!plotEl || !window.Plotly) return;
+
+    const fType = document.getElementById('select-convex-func')?.value || 'softplus';
+    const x1 = parseFloat(document.getElementById('slider-conv-x1')?.value || '-2.0');
+    const x2 = parseFloat(document.getElementById('slider-conv-x2')?.value || '2.0');
+    const t = parseFloat(document.getElementById('slider-conv-t')?.value || '0.5');
+
+    const sX1 = document.getElementById('val-conv-x1');
+    const sX2 = document.getElementById('val-conv-x2');
+    const sT = document.getElementById('val-conv-t');
+    if (sX1) sX1.textContent = x1.toFixed(1);
+    if (sX2) sX2.textContent = x2.toFixed(1);
+    if (sT) sT.textContent = t.toFixed(2);
+
+    const evalConv = (x) => {
+        if (fType === 'softplus') {
+            const y = x > 20 ? x : Math.log1p(Math.exp(x));
+            const sig = 1 / (1 + Math.exp(-x));
+            return { y, ddy: sig * (1 - sig) };
+        }
+        if (fType === 'quad') return { y: 0.4 * x * x, ddy: 0.8 };
+        if (fType === 'exp') return { y: Math.exp(0.5 * x), ddy: 0.25 * Math.exp(0.5 * x) };
+        return { y: 0.25 * x * x * x - x, ddy: 1.5 * x };
+    };
+
+    const xs = [];
+    const ys = [];
+    for (let x = -3.5; x <= 3.5; x += 0.05) {
+        xs.push(x);
+        ys.push(evalConv(x).y);
+    }
+
+    const y1 = evalConv(x1).y;
+    const y2 = evalConv(x2).y;
+    const xm = t * x1 + (1 - t) * x2;
+    const pMid = evalConv(xm);
+    const yChord = t * y1 + (1 - t) * y2;
+
+    const traces = [
+        { x: xs, y: ys, mode: 'lines', name: 'График f(x)', line: { color: '#75523c', width: 3 } },
+        { x: [x1, x2], y: [y1, y2], mode: 'lines+markers', name: 'Хорда [x₁, x₂]', line: { color: '#b8863b', width: 2.5 }, marker: { size: 8, color: '#2a1d17' } },
+        { x: [xm, xm], y: [pMid.y, yChord], mode: 'lines', name: 'Разрыв Йенсена', line: { color: '#5f7a4e', width: 2.5, dash: 'dot' } },
+        { x: [xm], y: [pMid.y], mode: 'markers', name: 'На кривой f(tx₁+(1-t)x₂)', marker: { size: 10, color: '#5f7a4e', symbol: 'circle' } },
+        { x: [xm], y: [yChord], mode: 'markers', name: 'На хорде tf(x₁)+(1-t)f(x₂)', marker: { size: 10, color: '#b34a3b', symbol: 'diamond' } }
+    ];
+
+    const layout = {
+        title: { text: 'Геометрия выпуклости: положение хорды относительно графика f(x)', font: { size: 13, color: '#2a1d17' } },
+        height: 400,
+        autosize: true,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        margin: { l: 45, r: 20, t: 45, b: 40 },
+        xaxis: { title: 'x', zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        yaxis: { title: 'f(x)', zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        legend: { orientation: 'h', y: -0.2 }
+    };
+
+    Plotly.newPlot(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+
+    const calcBox = document.getElementById('convexity-calc-box');
+    if (calcBox) {
+        const holds = pMid.y <= yChord + 1e-9;
+        const signBadge = holds
+            ? `<span class="badge" style="background:var(--success); color:#ffffff;">Выпуклость на [x₁, x₂]: кривая не выше хорды</span>`
+            : `<span class="badge" style="background:var(--danger); color:#ffffff;">Нарушение (участок вогнутости, f'' < 0)</span>`;
+        calcBox.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+                <b>Проверка неравенства Йенсена в точке $x_t = ${xm.toFixed(2)}$:</b>
+                ${signBadge}
+            </div>
+            <div style="font-size:0.9rem; color:var(--text-secondary);">
+                $f(t x_1 + (1-t) x_2) = ${pMid.y.toFixed(4)} \\quad ${holds ? '\\le' : '>'} \\quad t f(x_1) + (1-t) f(x_2) = ${yChord.toFixed(4)}$<br>
+                Вторая производная в точке $x_t$: $f''(x_t) = ${pMid.ddy.toFixed(4)}$ ${pMid.ddy >= 0 ? '($\\ge 0$, изгиб вверх)' : '($< 0$, изгиб вниз)'}.
+            </div>
+        `;
+        safeRenderMath(calcBox);
+    }
+}
+
+// 4.8 Каталог функций активации
+function renderActivationCatalogLab() {
+    const plotEl = document.getElementById('plot-activations-catalog');
+    if (!plotEl || !window.Plotly) return;
+
+    const actType = document.getElementById('select-act-type')?.value || 'sigmoid';
+    const alphaGroup = document.getElementById('group-act-alpha');
+    const needsAlpha = (actType === 'leaky_relu' || actType === 'elu');
+    if (alphaGroup) alphaGroup.style.display = needsAlpha ? 'block' : 'none';
+
+    const alpha = parseFloat(document.getElementById('slider-act-alpha')?.value || '0.10');
+    const testX = parseFloat(document.getElementById('slider-act-x')?.value || '0.0');
+
+    const sAlpha = document.getElementById('val-act-alpha');
+    const sX = document.getElementById('val-act-x');
+    if (sAlpha) sAlpha.textContent = alpha.toFixed(2);
+    if (sX) sX.textContent = testX.toFixed(1);
+
+    const xs = [];
+    const ys = [];
+    const dys = [];
+    for (let x = -4.5; x <= 4.5; x += 0.05) {
+        xs.push(x);
+        const res = evalActivation(actType, x, alpha);
+        ys.push(res.val);
+        dys.push(res.grad);
+    }
+
+    const pt = evalActivation(actType, testX, alpha);
+
+    const traces = [
+        { x: xs, y: ys, mode: 'lines', name: 'Функция ϕ(x)', line: { color: '#75523c', width: 3 } },
+        { x: xs, y: dys, mode: 'lines', name: "Производная ϕ'(x)", line: { color: '#5f7a4e', width: 2.5, dash: 'dash' } },
+        { x: [testX], y: [pt.val], mode: 'markers', name: 'ϕ(x₀)', marker: { size: 9, color: '#2a1d17' } },
+        { x: [testX], y: [pt.grad], mode: 'markers', name: "ϕ'(x₀)", marker: { size: 9, color: '#b34a3b', symbol: 'diamond' } }
+    ];
+
+    const layout = {
+        title: { text: `Профиль функции активации и её производной`, font: { size: 13, color: '#2a1d17' } },
+        height: 410,
+        autosize: true,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        margin: { l: 45, r: 20, t: 45, b: 40 },
+        xaxis: { title: 'x', zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        yaxis: { title: 'Значение', zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        legend: { orientation: 'h', y: -0.18 }
+    };
+
+    Plotly.newPlot(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+
+    const infoBox = document.getElementById('activations-info-box');
+    if (infoBox) {
+        let extraNote = '';
+        if (actType === 'softplus') {
+            const sig = evalActivation('sigmoid', testX).val;
+            extraNote = `<br><b>Проверка тождества 4.8:</b> $\\sigma(x_0) = ${sig.toFixed(6)} = \\operatorname{softplus}'(x_0)$ (разница $< 10^{-15}$).`;
+        } else if (pt.nonDiff) {
+            extraNote = `<br><b>Точка излома ($x_0 = 0$):</b> $\\phi'_-(0) = ${pt.gradLeft.toFixed(2)} \\ne \\phi'_+(0) = ${pt.gradRight.toFixed(2)}$. По соглашению библиотек берётся субградиент из $[${Math.min(pt.gradLeft, pt.gradRight).toFixed(2)}, ${Math.max(pt.gradLeft, pt.gradRight).toFixed(2)}]$.`;
+        }
+        infoBox.innerHTML = `
+            <b>Значения в точке $x_0 = ${testX.toFixed(1)}$:</b>
+            $\\phi(x_0) = ${pt.val.toFixed(4)}, \\quad \\phi'(x_0) = ${pt.grad.toFixed(4)}$.${extraNote}
+        `;
+        safeRenderMath(infoBox);
+    }
+}
+
+// 4.9 Симулятор затухания градиента через L слоёв
+function renderVanishingGradientLab() {
+    const plotEl = document.getElementById('plot-vanishing-grad');
+    if (!plotEl || !window.Plotly) return;
+
+    const Lmax = parseInt(document.getElementById('slider-vg-depth')?.value || '16', 10);
+    const zVal = parseFloat(document.getElementById('slider-vg-z')?.value || '1.5');
+    const useRes = document.getElementById('cb-vg-residual')?.checked || false;
+
+    const sL = document.getElementById('val-vg-depth');
+    const sZ = document.getElementById('val-vg-z');
+    if (sL) sL.textContent = Lmax;
+    if (sZ) sZ.textContent = zVal.toFixed(1);
+
+    const layers = Array.from({ length: Lmax }, (_, i) => i + 1);
+    const candidates = [
+        { type: 'sigmoid', label: 'Sigmoid', color: '#b34a3b', dash: 'solid' },
+        { type: 'tanh', label: 'Tanh', color: '#b8863b', dash: 'dot' },
+        { type: 'gelu', label: 'GELU', color: '#75523c', dash: 'dash' },
+        { type: 'relu', label: 'ReLU', color: '#5f7a4e', dash: 'solid' }
+    ];
+
+    const traces = candidates.map(c => {
+        const g1 = Math.abs(evalActivation(c.type, zVal).grad);
+        const factor = useRes ? (1.0 + g1) : g1;
+        const yVals = layers.map(l => Math.max(1e-16, Math.pow(factor, l)));
+        return {
+            x: layers,
+            y: yVals,
+            mode: 'lines+markers',
+            name: `${c.label} (множитель/слой: ${factor.toFixed(3)})`,
+            line: { color: c.color, width: 2.5, dash: c.dash }
+        };
+    });
+
+    const layout = {
+        title: { text: `Норма градиента через L слоёв (вход z=${zVal.toFixed(1)}, ${useRes ? 'с ResNet-связями' : 'обычная цепь'})`, font: { size: 12.5, color: '#2a1d17' } },
+        height: 400,
+        autosize: true,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        margin: { l: 55, r: 20, t: 45, b: 40 },
+        xaxis: { title: 'Глубина L (число слоёв)', gridcolor: '#f0ece6' },
+        yaxis: { title: 'Множитель градиента (log)', type: 'log', gridcolor: '#f0ece6' },
+        legend: { orientation: 'h', y: -0.2 }
+    };
+
+    Plotly.newPlot(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+
+    const box = document.getElementById('vg-analysis-box');
+    if (box) {
+        const sigG = evalActivation('sigmoid', zVal).grad;
+        const reluG = evalActivation('relu', zVal).grad;
+        const sigTotal = Math.pow(useRes ? (1 + sigG) : sigG, Lmax);
+        const reluTotal = Math.pow(useRes ? (1 + reluG) : reluG, Lmax);
+        box.innerHTML = `
+            <b>Диагностика на глубине $L = ${Lmax}$ при $z = ${zVal.toFixed(1)}$:</b><br>
+            • <b>Sigmoid:</b> производная одного слоя $\\sigma'(z) = ${sigG.toFixed(4)} \\implies$ итоговый множитель равен <code>${sigTotal.toExponential(2)}</code> ${sigTotal < 1e-6 ? '(критическое затухание градиента!)' : ''}.<br>
+            • <b>ReLU:</b> производная одного слоя $\\operatorname{ReLU}'(z) = ${reluG.toFixed(1)} \\implies$ итоговый множитель равен <code>${reluTotal.toExponential(2)}</code> ${(!useRes && reluG === 0) ? '(нейрон находится в отрицательной зоне — «мёртвый» ReLU).' : '(сигнал проходит без экспоненциального затухания).'}${useRes ? '<br>• <b>Остаточная связь $x_{k+1} = x_k + \\phi(W_k x_k)$:</b> добавляет $+1$ к диагонали якобиана каждого блока, гарантируя прохождение градиента через любую глубину.' : ''}
+        `;
+        safeRenderMath(box);
+    }
+}
+
+// Семинар 4: Калькулятор всех 20 вариантов
+function loadSeminar4Variant(vId) {
+    const v = getSeminar4Variant(vId);
+    const t1El = document.getElementById('sem4-t1-content');
+    const t2El = document.getElementById('sem4-t2-content');
+    const t3El = document.getElementById('sem4-t3-content');
+    if (!t1El || !t2El || !t3El) return;
+
+    const bStr = v.b === 0 ? '' : (v.b > 0 ? `+ ${v.b}x^2` : `- ${Math.abs(v.b)}x^2`);
+    const cStr = v.c === 0 ? '' : (v.c > 0 ? `+ ${v.c}x` : `- ${Math.abs(v.c)}x`);
+    const derivBStr = v.b === 0 ? '' : (2 * v.b > 0 ? `+ ${2 * v.b}x` : `- ${Math.abs(2 * v.b)}x`);
+    const derivCStr = v.c === 0 ? '' : (v.c > 0 ? `+ ${v.c}` : `- ${Math.abs(v.c)}`);
+
+    const [r1, r2] = v.crit;
+    const fpp1 = 2 * r1 + 2 * v.b;
+    const fpp2 = 2 * r2 + 2 * v.b;
+    const type1 = fpp1 < 0 ? 'локальный максимум' : 'локальный минимум';
+    const type2 = fpp2 < 0 ? 'локальный максимум' : 'локальный минимум';
+
+    t1El.innerHTML = `
+        <p style="font-size:0.9rem;">
+            <b>Функция:</b> $f(x) = \\dfrac{x^3}{3} ${bStr} ${cStr}$<br>
+            <b>1. Первая производная:</b> $f'(x) = x^2 ${derivBStr} ${derivCStr} = (x - (${r1}))(x - (${r2}))$<br>
+            <b>2. Критические точки:</b> $x_1 = ${r1}, \\quad x_2 = ${r2}$<br>
+            <b>3. Вторая производная и тип точек:</b> $f''(x) = 2x ${v.b >= 0 ? '+ ' + (2 * v.b) : '- ' + Math.abs(2 * v.b)}$<br>
+            • $f''(${r1}) = ${fpp1} \\implies x_1 = ${r1}$ — <b>${type1}</b><br>
+            • $f''(${r2}) = ${fpp2} \\implies x_2 = ${r2}$ — <b>${type2}</b><br>
+            <b>4. Точка перегиба:</b> $f''(x) = 0 \\implies x_{\\text{пер}} = ${v.infl}$.<br>
+            На $(-\\infty, ${v.infl})$ функция вогнута ($f'' < 0$), на $(${v.infl}, +\\infty)$ выпукла ($f'' > 0$).
+        </p>
+    `;
+
+    const rowsHtml = v.points.map(px => {
+        const res = evalActivation(v.act, px, v.alpha);
+        const derivStr = res.nonDiff
+            ? `не дифф. ($f'_-=${res.gradLeft.toFixed(2)}, \\; f'_+=${res.gradRight.toFixed(2)}$, по соглашению $${res.grad.toFixed(2)}$)`
+            : `$${res.grad.toFixed(4)}$`;
+        return `<tr><td><b>$x = ${px}$</b></td><td>$${res.val.toFixed(4)}$</td><td>${derivStr}</td></tr>`;
+    }).join('');
+
+    t2El.innerHTML = `
+        <p style="font-size:0.88rem; margin-bottom:0.4rem;">
+            <b>Активация:</b> ${v.actLabel}
+        </p>
+        <table class="data-table">
+            <thead><tr><th>Точка</th><th>$\\phi(x)$</th><th>Производная $\\phi'(x)$</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+        </table>
+    `;
+
+    const layerRes = evalActivation(v.act, v.layerInput, v.alpha);
+    const singleG = Math.abs(layerRes.grad);
+    const g8 = Math.pow(singleG, 8);
+    const factorStr = g8 > 1e-12 ? `в ${(1.0 / Math.max(g8, 1e-30)).toExponential(2)} раз` : 'практически до нуля';
+
+    t3El.innerHTML = `
+        <p style="font-size:0.9rem; margin-bottom:0;">
+            При входе каждого слоя $z = ${v.layerInput}$ производная активации <b>${v.actLabel}</b> равна $\\phi'(${v.layerInput}) = ${layerRes.grad.toFixed(4)}$.<br>
+            После прохождения через <b>8 последовательных слоёв</b> по цепному правилу градиент умножается на $(\\phi'(z))^8 = (${singleG.toFixed(4)})^8 = $ <code>${g8.toExponential(3)}</code>
+            ${singleG === 0 ? '(градиент полностью занулён — нейрон в мёртвой зоне).' : (singleG < 1 ? `(ослабление градиента ${factorStr}).` : '(затухания нет, множитель равен 1).')}
+        </p>
+    `;
+
+    safeRenderMath(t1El);
+    safeRenderMath(t2El);
+    safeRenderMath(t3El);
+}
+
+// Лабораторная работа 4: Параметры и эксперимент
+function loadLab4Variant(studentId) {
+    const p = getLab4VariantParams(studentId);
+    const hdrEl = document.getElementById('lab4-variant-header');
+    if (hdrEl) {
+        hdrEl.innerHTML = `
+            <h4>Вариант №${p.student_id} (seed = ${p.seed})</h4>
+            <p><b>Основная активация:</b> ${p.actLabel} | <b>Масштаб весов $W_k$:</b> <code>${p.scaleLabel}</code></p>
+            <p style="margin-top:0.4rem; color:var(--primary);"><b>Содержательный вопрос варианта:</b> <i>${p.question}</i></p>
+        `;
+        safeRenderMath(hdrEl);
+    }
+}
+
+function runLab4Experiment(studentId) {
+    const p = getLab4VariantParams(studentId);
+    loadLab4Variant(studentId);
+
+    // 1. График верификации производных (Центральная разность vs Аналитическая, баланс h)
+    const hs = [1e-1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7, 1e-8, 1e-9, 1e-10];
+    const grid = [];
+    for (let x = -4.5; x <= 4.5; x += 0.1) {
+        if (Math.abs(x) > 0.08) grid.push(x); // избегаем x=0 для недифференцируемых изломов
+    }
+
+    const errorsPrimary = hs.map(h => {
+        let maxErr = 0;
+        for (const x of grid) {
+            const exact = evalActivation(p.act, x, p.alpha).grad;
+            const fp = evalActivation(p.act, x + h, p.alpha).val;
+            const fm = evalActivation(p.act, x - h, p.alpha).val;
+            const num = (fp - fm) / (2 * h);
+            const err = Math.abs(exact - num);
+            if (err > maxErr) maxErr = err;
+        }
+        return Math.max(1e-16, maxErr);
+    });
+
+    const errorsSoftplusId = hs.map(h => {
+        let maxErr = 0;
+        for (const x of grid) {
+            const sig = evalActivation('sigmoid', x).val;
+            const num = (evalActivation('softplus', x + h).val - evalActivation('softplus', x - h).val) / (2 * h);
+            const err = Math.abs(sig - num);
+            if (err > maxErr) maxErr = err;
+        }
+        return Math.max(1e-16, maxErr);
+    });
+
+    const plotDiff = document.getElementById('plot-lab4-finitediff');
+    if (plotDiff && window.Plotly) {
+        Plotly.react(plotDiff, [
+            { x: hs, y: errorsPrimary, mode: 'lines+markers', name: `${p.actLabel} (центр. разность)`, line: { color: '#75523c', width: 3 } },
+            { x: hs, y: errorsSoftplusId, mode: 'lines+markers', name: "Тождество softplus' = σ", line: { color: '#5f7a4e', width: 2, dash: 'dash' } }
+        ], {
+            title: { text: 'Этап 2–3: Ошибка конечных разностей от шага h (log-log)', font: { size: 12.5, color: '#2a1d17' } },
+            height: 400,
+            autosize: true,
+            paper_bgcolor: '#ffffff',
+            plot_bgcolor: '#ffffff',
+            xaxis: { title: 'Шаг h (log)', type: 'log', autorange: 'reversed', gridcolor: '#f0ece6' },
+            yaxis: { title: 'Макс. ошибка (log)', type: 'log', gridcolor: '#f0ece6' },
+            margin: { l: 55, r: 20, t: 45, b: 45 },
+            legend: { orientation: 'h', y: -0.22 }
+        }, { responsive: true, displayModeBar: false });
+    }
+
+    // 2. График затухания / взрыва нормы градиента через L слоёв (W_k width=24 для мгновенного расчёта)
+    const rng = createRng(p.seed);
+    const width = 24;
+    const depths = [1, 2, 4, 8, 16, 32, 64];
+
+    function simulateGradientFlow(actType, alpha, scaleMode, customScale, residual, inScale) {
+        const localRng = createRng(p.seed + 77);
+        const Wlist = [];
+        for (let l = 0; l < 64; l++) {
+            let std = customScale / Math.sqrt(width);
+            if (scaleMode === 'he_scale') std = Math.sqrt(2.0 / width) * (1 + l * 0.04);
+            else if (scaleMode === 'xavier') std = Math.sqrt(1.0 / width);
+            else if (customScale >= 1.0) std = customScale / Math.sqrt(width) * 1.1;
+
+            const W = [];
+            for (let r = 0; r < width; r++) {
+                const row = new Float64Array(width);
+                for (let c = 0; c < width; c++) {
+                    row[c] = sampleNormal(localRng, 0, std);
+                }
+                W.push(row);
+            }
+            Wlist.push(W);
+        }
+
+        const x0 = new Float64Array(width);
+        for (let i = 0; i < width; i++) x0[i] = sampleNormal(localRng, 0, inScale);
+
+        return depths.map(L => {
+            // Прямой проход и сохранение якобианов слоёв
+            let x = Float64Array.from(x0);
+            const preActs = [];
+            for (let l = 0; l < L; l++) {
+                const z = new Float64Array(width);
+                const W = Wlist[l];
+                for (let r = 0; r < width; r++) {
+                    let s = 0;
+                    for (let c = 0; c < width; c++) s += W[r][c] * x[c];
+                    z[r] = s;
+                }
+                preActs.push(z);
+                const xNext = new Float64Array(width);
+                for (let r = 0; r < width; r++) {
+                    const fx = evalActivation(actType, z[r], alpha).val;
+                    xNext[r] = residual ? (x[r] + fx) : fx;
+                }
+                x = xNext;
+            }
+
+            // Обратный проход: grad по входу x0 от суммы выходов y = sum(x_L)/width
+            let g = new Float64Array(width).fill(1.0 / width);
+            for (let l = L - 1; l >= 0; l--) {
+                const z = preActs[l];
+                const W = Wlist[l];
+                const dPhi = new Float64Array(width);
+                for (let r = 0; r < width; r++) {
+                    dPhi[r] = evalActivation(actType, z[r], alpha).grad;
+                }
+                const gScaled = new Float64Array(width);
+                for (let r = 0; r < width; r++) gScaled[r] = g[r] * dPhi[r];
+
+                const gPrev = new Float64Array(width);
+                for (let c = 0; c < width; c++) {
+                    let acc = 0;
+                    for (let r = 0; r < width; r++) acc += W[r][c] * gScaled[r];
+                    gPrev[c] = residual ? (g[c] + acc) : acc;
+                }
+                g = gPrev;
+            }
+
+            let normSq = 0;
+            for (let i = 0; i < width; i++) normSq += g[i] * g[i];
+            const norm = Math.sqrt(normSq);
+            return Math.min(1e12, Math.max(1e-16, isFinite(norm) ? norm : 1e12));
+        });
+    }
+
+    const flowMain = simulateGradientFlow(p.act, p.alpha, p.mode, p.scaleStd, p.residual, p.inputScale);
+    const flowRelu = simulateGradientFlow('relu', 0.0, 'single', p.scaleStd, p.residual, p.inputScale);
+
+    const flowTraces = [
+        { x: depths, y: flowMain, mode: 'lines+markers', name: `${p.actLabel}`, line: { color: '#b34a3b', width: 3 } }
+    ];
+
+    if (p.act !== 'relu') {
+        flowTraces.push({ x: depths, y: flowRelu, mode: 'lines+markers', name: 'ReLU (базовый эталон)', line: { color: '#5f7a4e', width: 2.5, dash: 'dash' } });
+    }
+    if (p.mode === 'cmp_sig' && p.act !== 'sigmoid') {
+        const flowSig = simulateGradientFlow('sigmoid', 0.0, 'single', p.scaleStd, false, p.inputScale);
+        flowTraces.push({ x: depths, y: flowSig, mode: 'lines+markers', name: 'Sigmoid (эталон затухания)', line: { color: '#b8863b', width: 2, dash: 'dot' } });
+    }
+    if (p.mode === 'multi_scale') {
+        const flowSmall = simulateGradientFlow('sigmoid', 0.0, 'single', 0.5, false, 1.0);
+        const flowLarge = simulateGradientFlow('sigmoid', 0.0, 'single', 2.5, false, 1.0);
+        flowTraces.push({ x: depths, y: flowSmall, mode: 'lines+markers', name: 'Sigmoid (scale=0.5)', line: { color: '#75523c', width: 2, dash: 'dot' } });
+        flowTraces.push({ x: depths, y: flowLarge, mode: 'lines+markers', name: 'Sigmoid (scale=2.5)', line: { color: '#2a1d17', width: 2, dash: 'dashdot' } });
+    }
+
+    const plotFlow = document.getElementById('plot-lab4-gradient-flow');
+    if (plotFlow && window.Plotly) {
+        Plotly.react(plotFlow, flowTraces, {
+            title: { text: `Этап 4–5: Норма градиента ||∇ₓ₀ y||₂ от глубины L`, font: { size: 12.5, color: '#2a1d17' } },
+            height: 400,
+            autosize: true,
+            paper_bgcolor: '#ffffff',
+            plot_bgcolor: '#ffffff',
+            xaxis: { title: 'Глубина сети L (слоёв)', gridcolor: '#f0ece6' },
+            yaxis: { title: 'Норма градиента (log)', type: 'log', gridcolor: '#f0ece6' },
+            margin: { l: 55, r: 20, t: 45, b: 45 },
+            legend: { orientation: 'h', y: -0.22 }
+        }, { responsive: true, displayModeBar: false });
+    }
+
+    const conclEl = document.getElementById('lab4-conclusion-box');
+    if (conclEl) {
+        const ratio64 = flowMain[flowMain.length - 1] / Math.max(1e-16, flowMain[0]);
+        conclEl.innerHTML = `
+            <h4>Заключение по индивидуальному варианту №${p.student_id}</h4>
+            <p><b>Исследовательский вопрос:</b> <i>${p.question}</i></p>
+            <p style="margin-top:0.5rem;">
+                <b>Наблюдаемые результаты эксперимента:</b><br>
+                1. <b>Верификация производных и баланс ошибок:</b> Центральная разность даёт минимум ошибки $\\sim 10^{-11}$ при оптимальном шаге $h \\approx 10^{-5}..10^{-6}$. При дальнейшем уменьшении $h < 10^{-8}$ ошибка снова растёт из-за потери значащих цифр в <code>float64</code>.<br>
+                2. <b>Поведение градиента в глубокой цепи ($L=1 \\to 64$):</b> Для варианта <b>${p.actLabel}</b> при $L=1$ норма градиента равна <code>${flowMain[0].toExponential(2)}</code>, а при $L=64$ — <code>${flowMain[flowMain.length - 1].toExponential(2)}</code> (изменение в <code>${ratio64.toExponential(2)}</code> раз).<br>
+                3. <b>Практический вывод:</b> ${p.residual ? 'Остаточные связи $x_{k+1} = x_k + \\phi(W_k x_k)$ создают сквозной путь для градиента и предотвращают его коллапс на глубинах $L=32..64$ даже при нелинейностях с насыщением.' : (ratio64 < 1e-4 ? 'Из-за перемножения производных $< 1$ наблюдается выраженное экспоненциальное затухание градиента; переход к ReLU / остаточным связям устраняет деградацию обучения.' : (ratio64 > 1e4 ? 'Крупный масштаб весов приводит к экспоненциальному взрыву нормы градиента (необходимы нормировка слоёв или клиппинг градиента).' : 'Градиентный сигнал остаётся в устойчивом численном диапазоне на рассматриваемой глубине.'))}
+            </p>
+        `;
+        safeRenderMath(conclEl);
     }
 }
 
@@ -11165,7 +12751,7 @@ const DocxProcessor = {
         }
 
         // Автоопределение номера следующего модуля
-        let nextMod = 4;
+        let nextMod = 5;
         document.querySelectorAll('.btn-module-tab').forEach(t => {
             const num = parseInt(t.getAttribute('data-module'), 10);
             if (!isNaN(num) && num >= nextMod) nextMod = num + 1;
@@ -11480,7 +13066,7 @@ const DocxProcessor = {
             const htmlStr = mammothRes.value || '';
 
             this.updateProgress(80, 'Выделение разделов, определений и теорем...');
-            const modNum = parseInt(this.modNumInput?.value || 4, 10);
+            const modNum = parseInt(this.modNumInput?.value || 5, 10);
             const userTitle = this.modTitleInput?.value?.trim() || '';
 
             const parsedModule = this.parseSections(htmlStr, modNum, userTitle);

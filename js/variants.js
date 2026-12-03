@@ -2720,3 +2720,64 @@ function getLab3VariantParams(studentId) {
     const clamped = Math.max(1, Math.min(20, id));
     return LAB_3_VARIANTS[clamped] || LAB_3_VARIANTS[1];
 }
+
+
+// =========================================================================
+// МОДУЛЬ 4: ВАРИАНТЫ ДЛЯ СЕМИНАРА 4 И ЛАБОРАТОРНОЙ РАБОТЫ 4
+// =========================================================================
+
+const SEMINAR_4_VARIANTS = {
+    1:  { b: 4,  c: 15,  crit: [-5, -3], infl: -4, act: 'sigmoid',    actLabel: 'Sigmoid',             alpha: 0,    points: [-2, 0, 2],    layerInput: 2.0 },
+    2:  { b: 3,  c: 5,   crit: [-5, -1], infl: -3, act: 'tanh',       actLabel: 'Tanh',                alpha: 0,    points: [-1, 0, 1],    layerInput: 1.5 },
+    3:  { b: 2,  c: -5,  crit: [-5, 1],  infl: -2, act: 'relu',       actLabel: 'ReLU',                alpha: 0,    points: [-1, 0, 1],    layerInput: -0.5 },
+    4:  { b: 1,  c: -15, crit: [-5, 3],  infl: -1, act: 'leaky_relu', actLabel: 'Leaky ReLU (α=0.1)',  alpha: 0.1,  points: [-1, 0, 1],    layerInput: -1.0 },
+    5:  { b: 0,  c: -25, crit: [-5, 5],  infl: 0,  act: 'leaky_relu', actLabel: 'Leaky ReLU (α=0.01)', alpha: 0.01, points: [-2, 0, 2],    layerInput: -2.0 },
+    6:  { b: 3,  c: 8,   crit: [-4, -2], infl: -3, act: 'elu',        actLabel: 'ELU (α=1)',           alpha: 1.0,  points: [-2, 0, 2],    layerInput: -1.5 },
+    7:  { b: 2,  c: 0,   crit: [-4, 0],  infl: -2, act: 'softplus',   actLabel: 'Softplus',            alpha: 0,    points: [-3, 0, 3],    layerInput: 3.0 },
+    8:  { b: 1,  c: -8,  crit: [-4, 2],  infl: -1, act: 'sigmoid',    actLabel: 'Sigmoid',             alpha: 0,    points: [-3, -1, 1],   layerInput: 3.0 },
+    9:  { b: 0,  c: -16, crit: [-4, 4],  infl: 0,  act: 'tanh',       actLabel: 'Tanh',                alpha: 0,    points: [-2, 0, 2],    layerInput: 2.0 },
+    10: { b: 2,  c: 3,   crit: [-3, -1], infl: -2, act: 'relu',       actLabel: 'ReLU',                alpha: 0,    points: [-2, 0, 2],    layerInput: -1.0 },
+    11: { b: 1,  c: -3,  crit: [-3, 1],  infl: -1, act: 'leaky_relu', actLabel: 'Leaky ReLU (α=0.2)',  alpha: 0.2,  points: [-1, 0, 2],    layerInput: -0.5 },
+    12: { b: 0,  c: -9,  crit: [-3, 3],  infl: 0,  act: 'elu',        actLabel: 'ELU (α=0.5)',         alpha: 0.5,  points: [-1, 0, 1],    layerInput: -2.0 },
+    13: { b: -1, c: -15, crit: [-3, 5],  infl: 1,  act: 'softplus',   actLabel: 'Softplus',            alpha: 0,    points: [-2, 0, 2],    layerInput: 2.0 },
+    14: { b: 1,  c: 0,   crit: [-2, 0],  infl: -1, act: 'sigmoid',    actLabel: 'Sigmoid',             alpha: 0,    points: [-1, 1, 3],    layerInput: 2.5 },
+    15: { b: 0,  c: -4,  crit: [-2, 2],  infl: 0,  act: 'tanh',       actLabel: 'Tanh',                alpha: 0,    points: [-3, 0, 3],    layerInput: 3.0 },
+    16: { b: -1, c: -8,  crit: [-2, 4],  infl: 1,  act: 'relu',       actLabel: 'ReLU',                alpha: 0,    points: [-3, 0, 3],    layerInput: -2.0 },
+    17: { b: 0,  c: -1,  crit: [-1, 1],  infl: 0,  act: 'leaky_relu', actLabel: 'Leaky ReLU (α=0.05)', alpha: 0.05, points: [-2, -1, 1],   layerInput: -3.0 },
+    18: { b: -1, c: -3,  crit: [-1, 3],  infl: 1,  act: 'elu',        actLabel: 'ELU (α=2)',           alpha: 2.0,  points: [-2, 0, 2],    layerInput: -1.0 },
+    19: { b: -2, c: -5,  crit: [-1, 5],  infl: 2,  act: 'softplus',   actLabel: 'Softplus',            alpha: 0,    points: [-1, 0, 1],    layerInput: 1.0 },
+    20: { b: -1, c: 0,   crit: [0, 2],   infl: 1,  act: 'sigmoid',    actLabel: 'Sigmoid',             alpha: 0,    points: [0, 1, 2],     layerInput: 2.0 }
+};
+
+function getSeminar4Variant(variantId) {
+    const id = Math.max(1, Math.min(20, parseInt(variantId, 10) || 1));
+    return { id, ...SEMINAR_4_VARIANTS[id] };
+}
+
+const LAB_4_VARIANTS = {
+    1:  { student_id: 1,  act: 'sigmoid',    actLabel: 'Sigmoid',             alpha: 0.0,  scaleStd: 1.0,  scaleLabel: 'N(0, 1)',                        inputScale: 1.0, residual: false, mode: 'single',    question: 'При какой глубине норма градиента падает ниже 10⁻⁶ от исходной?' },
+    2:  { student_id: 2,  act: 'tanh',       actLabel: 'Tanh',                alpha: 0.0,  scaleStd: 1.0,  scaleLabel: 'N(0, 1)',                        inputScale: 1.0, residual: false, mode: 'cmp_sig',   question: 'Сравнить скорость затухания у tanh и sigmoid при одинаковом масштабе весов.' },
+    3:  { student_id: 3,  act: 'sigmoid',    actLabel: 'Sigmoid',             alpha: 0.0,  scaleStd: 0.1,  scaleLabel: 'N(0, 0.1²)',                     inputScale: 1.0, residual: false, mode: 'single',    question: 'Как уменьшение масштаба весов усиливает или ослабляет затухание?' },
+    4:  { student_id: 4,  act: 'sigmoid',    actLabel: 'Sigmoid',             alpha: 0.0,  scaleStd: 2.0,  scaleLabel: 'N(0, 2²)',                       inputScale: 1.0, residual: false, mode: 'single',    question: 'Что происходит при увеличении масштаба весов: затухание или взрыв градиента?' },
+    5:  { student_id: 5,  act: 'relu',       actLabel: 'ReLU',                alpha: 0.0,  scaleStd: 1.0,  scaleLabel: 'N(0, 1)',                        inputScale: 1.0, residual: false, mode: 'single',    question: 'Действительно ли ReLU полностью устраняет затухание на этой глубине?' },
+    6:  { student_id: 6,  act: 'leaky_relu', actLabel: 'Leaky ReLU (α=0.01)', alpha: 0.01, scaleStd: 1.0,  scaleLabel: 'N(0, 1)',                        inputScale: 1.0, residual: false, mode: 'single',    question: 'Отличается ли поведение градиента у Leaky ReLU от чистого ReLU численно?' },
+    7:  { student_id: 7,  act: 'elu',        actLabel: 'ELU (α=1)',           alpha: 1.0,  scaleStd: 1.0,  scaleLabel: 'N(0, 1)',                        inputScale: 1.0, residual: false, mode: 'cmp_sig',   question: 'Как ведёт себя градиент ELU по сравнению с ReLU и sigmoid?' },
+    8:  { student_id: 8,  act: 'gelu',       actLabel: 'GELU',                alpha: 0.0,  scaleStd: 1.0,  scaleLabel: 'N(0, 1)',                        inputScale: 1.0, residual: false, mode: 'cmp_sig',   question: 'Ближе ли поведение GELU к ReLU или к sigmoid по скорости затухания?' },
+    9:  { student_id: 9,  act: 'softplus',   actLabel: 'Softplus',            alpha: 0.0,  scaleStd: 1.0,  scaleLabel: 'N(0, 1)',                        inputScale: 1.0, residual: false, mode: 'cmp_sig',   question: 'Затухает ли градиент softplus так же, как у sigmoid (используя тождество производных)?' },
+    10: { student_id: 10, act: 'sigmoid',    actLabel: 'Sigmoid',             alpha: 0.0,  scaleStd: 1.41, scaleLabel: 'Масштаб растёт с глубиной (He)', inputScale: 1.0, residual: false, mode: 'he_scale',  question: 'Компенсирует ли рост масштаба весов затухание сигмоиды?' },
+    11: { student_id: 11, act: 'tanh',       actLabel: 'Tanh',                alpha: 0.0,  scaleStd: 0.5,  scaleLabel: 'N(0, 0.5²)',                     inputScale: 1.0, residual: false, mode: 'single',    question: 'Найти минимальный масштаб весов, при котором градиент не затухает быстрее заданного порога.' },
+    12: { student_id: 12, act: 'sigmoid',    actLabel: 'Sigmoid',             alpha: 0.0,  scaleStd: 0.2,  scaleLabel: 'Xavier-инициализация',           inputScale: 1.0, residual: false, mode: 'xavier',    question: 'Устраняет ли Xavier-инициализация затухание сигмоиды на глубине 32?' },
+    13: { student_id: 13, act: 'relu',       actLabel: 'ReLU',                alpha: 0.0,  scaleStd: 3.0,  scaleLabel: 'N(0, 3²)',                       inputScale: 1.0, residual: false, mode: 'single',    question: 'Возникает ли взрыв градиента у ReLU при большом масштабе весов?' },
+    14: { student_id: 14, act: 'sigmoid',    actLabel: 'Sigmoid',             alpha: 0.0,  scaleStd: 1.0,  scaleLabel: 'N(0, 1), вход вне [-1, 1]',      inputScale: 5.0, residual: false, mode: 'big_input', question: 'Как масштаб входных данных, а не только весов, влияет на насыщение первого слоя?' },
+    15: { student_id: 15, act: 'tanh',       actLabel: 'Tanh',                alpha: 0.0,  scaleStd: 1.0,  scaleLabel: 'N(0, 1), вход вне [-1, 1]',      inputScale: 5.0, residual: false, mode: 'big_input', question: 'Аналогичный вопрос для tanh: как масштаб входа влияет на насыщение?' },
+    16: { student_id: 16, act: 'leaky_relu', actLabel: 'Leaky ReLU (α=0.2)',  alpha: 0.2,  scaleStd: 1.0,  scaleLabel: 'N(0, 1)',                        inputScale: 1.0, residual: false, mode: 'single',    question: 'При каком α Leaky ReLU по поведению градиента практически неотличима от ReLU?' },
+    17: { student_id: 17, act: 'sigmoid',    actLabel: 'Sigmoid + ResNet',    alpha: 0.0,  scaleStd: 1.0,  scaleLabel: 'N(0, 1), остаточные связи',      inputScale: 1.0, residual: true,  mode: 'residual',  question: 'Помогают ли остаточные связи x_{k+1} = x_k + ϕ(W_k x_k) бороться с затуханием без смены активации?' },
+    18: { student_id: 18, act: 'relu',       actLabel: 'ReLU + ResNet',       alpha: 0.0,  scaleStd: 1.0,  scaleLabel: 'N(0, 1), остаточные связи',      inputScale: 1.0, residual: true,  mode: 'residual',  question: 'Для ReLU: остаточные связи избыточны или тоже изменяют норму градиента?' },
+    19: { student_id: 19, act: 'sigmoid',    actLabel: 'Sigmoid (3 масштаба)',alpha: 0.0,  scaleStd: 1.0,  scaleLabel: '0.5 vs 1.0 vs 2.5',              inputScale: 1.0, residual: false, mode: 'multi_scale',question: 'Существует ли масштаб весов, при котором градиент примерно сохраняет норму на глубине 32?' },
+    20: { student_id: 20, act: 'sigmoid',    actLabel: 'ReLU vs Sigmoid',     alpha: 0.0,  scaleStd: 1.0,  scaleLabel: 'N(0, 1)',                        inputScale: 1.0, residual: false, mode: 'single',    question: 'Прямое сравнение обеих активаций на общем графике при глубинах до 64.' }
+};
+
+function getLab4VariantParams(studentId) {
+    const id = Math.max(1, Math.min(20, parseInt(studentId, 10) || 1));
+    return { seed: 1000 + id, ...LAB_4_VARIANTS[id] };
+}
