@@ -3,10 +3,6 @@
    ========================================================================== */
 
 /* 1. Блок общего прогресса в сайдбаре */
-#mod1-progress-container.learning-progress-box,
-#mod2-progress-container.learning-progress-box,
-#mod3-progress-container.learning-progress-box,
-#mod4-progress-container.learning-progress-box,
 .learning-progress-box {
     margin: 0.4rem 0 1.15rem 0 !important;
     padding: 0 !important;
@@ -101,10 +97,7 @@
 
 
 /* 2. Стилизация пунктов меню в сайдбаре (борьба со съезжанием) */
-#nav-group-mod1 .nav-item,
-#nav-group-mod2 .nav-item,
-#nav-group-mod3 .nav-item,
-#nav-group-mod4 .nav-item {
+.module-nav-group .nav-item {
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
@@ -154,20 +147,14 @@
     font-size: 0.8rem !important;
 }
 
-#nav-group-mod1 .nav-item.locked,
-#nav-group-mod2 .nav-item.locked,
-#nav-group-mod3 .nav-item.locked,
-#nav-group-mod4 .nav-item.locked {
+.module-nav-group .nav-item.locked {
     opacity: 0.55 !important;
     cursor: not-allowed !important;
     background: transparent !important;
     color: #8C7A6E !important;
 }
 
-#nav-group-mod1 .nav-item.locked:hover,
-#nav-group-mod2 .nav-item.locked:hover,
-#nav-group-mod3 .nav-item.locked:hover,
-#nav-group-mod4 .nav-item.locked:hover {
+.module-nav-group .nav-item.locked:hover {
     background: #F5EFEB !important;
 }
 

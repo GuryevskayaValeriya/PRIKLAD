@@ -2781,3 +2781,121 @@ function getLab4VariantParams(studentId) {
     const id = Math.max(1, Math.min(20, parseInt(studentId, 10) || 1));
     return { seed: 1000 + id, ...LAB_4_VARIANTS[id] };
 }
+
+
+// =========================================================================
+// МОДУЛЬ 5: ВАРИАНТЫ ДЛЯ СЕМИНАРА 5 И ЛАБОРАТОРНОЙ РАБОТЫ 5
+// =========================================================================
+
+const SEMINAR_5_VARIANTS = {
+    1: { A: [[0, 3], [3, 0]], b: [9, -3], ws: [-1, 3], cls: "saddle", p: 3, q: 4 },
+    2: { A: [[1, 2], [2, -2]], b: [1, 8], ws: [3, -1], cls: "saddle", p: 1, q: 2 },
+    3: { A: [[2, 2], [2, 5]], b: [-4, -1], ws: [-3, 1], cls: "min", p: 2, q: 2 },
+    4: { A: [[-3, 5], [5, -3]], b: [7, -1], ws: [1, 2], cls: "saddle", p: 5, q: 12 },
+    5: { A: [[5, 5], [5, 5]], b: [15, 15], ws: [1.5, 1.5], cls: "degenerate", p: 1, q: 1 },
+    6: { A: [[-4, 1], [1, -4]], b: [-9, -9], ws: [3, 3], cls: "max", p: 3, q: 0 },
+    7: { A: [[1, 4], [4, 1]], b: [15, 15], ws: [3, 3], cls: "saddle", p: 0, q: 4 },
+    8: { A: [[3, 4], [4, -3]], b: [18, -1], ws: [2, 3], cls: "saddle", p: 6, q: 8 },
+    9: { A: [[-1, 2], [2, -1]], b: [-3, -3], ws: [-3, -3], cls: "saddle", p: 2, q: -1 },
+    10: { A: [[-3, 1], [1, -3]], b: [-6, 2], ws: [2, 0], cls: "max", p: -3, q: 4 },
+    11: { A: [[5, 3], [3, 5]], b: [10, 6], ws: [2, 0], cls: "min", p: 1, q: -1 },
+    12: { A: [[-1, 2], [2, 2]], b: [-9, 0], ws: [3, -3], cls: "saddle", p: 4, q: 3 },
+    13: { A: [[0, 5], [5, 0]], b: [-15, 5], ws: [1, -3], cls: "saddle", p: -1, q: -2 },
+    14: { A: [[-4, 4], [4, 2]], b: [16, -4], ws: [-2, 2], cls: "saddle", p: 2, q: 4 },
+    15: { A: [[3, 1], [1, 3]], b: [0, 8], ws: [-1, 3], cls: "min", p: -5, q: 0 },
+    16: { A: [[-5, 4], [4, 1]], b: [13, -2], ws: [-1, 2], cls: "saddle", p: 7, q: 24 },
+    17: { A: [[-1, 3], [3, -1]], b: [-6, 10], ws: [3, -1], cls: "saddle", p: 2, q: -3 },
+    18: { A: [[1, 4], [4, -5]], b: [7, 7], ws: [3, 1], cls: "saddle", p: -4, q: -3 },
+    19: { A: [[-3, 2], [2, -3]], b: [-11, 9], ws: [3, -1], cls: "max", p: 1, q: 3 },
+    20: { A: [[-4, 3], [3, 4]], b: [6, 8], ws: [0, 2], cls: "saddle", p: -2, q: 2 },
+};
+
+function getSeminar5Variant(variantId) {
+    const id = Math.max(1, Math.min(20, parseInt(variantId, 10) || 1));
+    return { id, ...SEMINAR_5_VARIANTS[id] };
+}
+
+const LAB_5_VARIANTS = {
+    1: { student_id: 1, kappa: 10, lrRatio: 0.9, angleDeg: 23, question: "При каком $\kappa$ число итераций превышает 1000?" },
+    2: { student_id: 2, kappa: 20, lrRatio: 0.99, angleDeg: 46, question: "Как чувствительность к шагу растёт с $\kappa$?" },
+    3: { student_id: 3, kappa: 50, lrRatio: 0.75, angleDeg: 69, question: "Помогает ли убывающий шаг при плохой обусловленности?" },
+    4: { student_id: 4, kappa: 100, lrRatio: 0.95, angleDeg: 92, question: "Насколько импульс ускоряет сходимость при большом $\kappa$?" },
+    5: { student_id: 5, kappa: 30, lrRatio: 0.9, angleDeg: 115, question: "Сохраняется ли оценка при размерности больше 2?" },
+    6: { student_id: 6, kappa: 15, lrRatio: 0.9, angleDeg: 138, question: "Как шум в градиенте влияет на Ньютон и градиентный спуск?" },
+    7: { student_id: 7, kappa: 200, lrRatio: 0.9, angleDeg: 161, question: "При каком $n$ Ньютон становится медленнее градиентного спуска?" },
+    8: { student_id: 8, kappa: 75, lrRatio: 0.9, angleDeg: 4, question: "Влияет ли средний $\lambda$, или только отношение крайних?" },
+    9: { student_id: 9, kappa: 40, lrRatio: 0.5, angleDeg: 27, question: "Зависит ли число итераций от начальной точки?" },
+    10: { student_id: 10, kappa: 60, lrRatio: 0.9, angleDeg: 50, question: "Совпадают ли оценки для двух критериев останова?" },
+    11: { student_id: 11, kappa: 120, lrRatio: 0.9, angleDeg: 73, question: "Зависит ли число итераций от ориентации эллипса?" },
+    12: { student_id: 12, kappa: 150, lrRatio: 0.9, angleDeg: 96, question: "Насколько BFGS близок к точному Ньютону на квадратичной функции?" },
+    13: { student_id: 13, kappa: 250, lrRatio: 0.95, angleDeg: 119, question: "Как меняется число итераций при ужесточении точности до $10^{-10}$?" },
+    14: { student_id: 14, kappa: 80, lrRatio: 0.9, angleDeg: 142, question: "Совпадает ли скорость убывания $f$ и расстояния до минимума?" },
+    15: { student_id: 15, kappa: 1000, lrRatio: 0.97, angleDeg: 165, question: "При каком $\kappa$ спуск перестаёт быть практичным?" },
+    16: { student_id: 16, kappa: 90, lrRatio: 0.9, angleDeg: 8, question: "Устраняет ли нормализация градиента зависимость от $\kappa$?" },
+    17: { student_id: 17, kappa: 300, lrRatio: 0.95, angleDeg: 31, question: "Совпадает ли предобусловленный спуск с Ньютоном на квадратичной функции?" },
+    18: { student_id: 18, kappa: 45, lrRatio: 0.3, angleDeg: 54, question: "Ускоряется ли сходимость при старте вдоль пологого направления?" },
+    19: { student_id: 19, kappa: 350, lrRatio: 0.6, angleDeg: 77, question: "Тот же вопрос для старта вдоль крутого направления." },
+    20: { student_id: 20, kappa: 500, lrRatio: 0.9, angleDeg: 100, question: "Как логарифмическая шкала осей меняет визуальное впечатление о зигзаге?" },
+};
+
+function getLab5VariantParams(studentId) {
+    const id = Math.max(1, Math.min(20, parseInt(studentId, 10) || 1));
+    return { seed: 5000 + id, ...LAB_5_VARIANTS[id] };
+}
+
+
+const SEMINAR_6_VARIANTS = {
+    1: { act: "Sigmoid", x: 1, bias: 0, target: 1, graphKey: "g1", graphLabel: "$u_1=a\\cdot b$, $u_2=u_1+c$, $L=u_2^2$", ga: 2, gb: 3, gc: 1, logits: [1, 2, 0], cls: 1 },
+    2: { act: "Tanh", x: 2, bias: -0.5, target: 0.5, graphKey: "g2", graphLabel: "$u_1=a+b$, $u_2=u_1\\cdot c$, $L=u_2^2$", ga: 1, gb: 2, gc: 3, logits: [0, 1, 2], cls: 2 },
+    3: { act: "ReLU", x: -1, bias: 0.5, target: 1, graphKey: "g3", graphLabel: "$u_1=a^2$, $u_2=u_1+b\\cdot c$, $L=u_2^2$", ga: 2, gb: 1, gc: -1, logits: [2, 0, 1], cls: 0 },
+    4: { act: "Sigmoid", x: 0.5, bias: 0, target: 0, graphKey: "g4", graphLabel: "$u_1=a\\cdot b+c$, $L=\\sin u_1$", ga: 1, gb: 2, gc: 0.5, logits: [1, -1, 0], cls: 0 },
+    5: { act: "Leaky ReLU (0.1)", x: -2, bias: 0, target: 1, graphKey: "g5", graphLabel: "$u_1=a\\cdot b$, $u_2=u_1-c$, $L=u_2^3$", ga: 2, gb: 2, gc: 1, logits: [0, 0, 1], cls: 2 },
+    6: { act: "Tanh", x: -1, bias: 0.2, target: -0.5, graphKey: "g6", graphLabel: "$u_1=a+b$, $u_2=u_1^2$, $L=u_2\\cdot c$", ga: 1, gb: 2, gc: 3, logits: [3, 1, 0], cls: 0 },
+    7: { act: "Sigmoid", x: 2, bias: 0, target: 1, graphKey: "g7", graphLabel: "$u_1=a\\cdot b$, $u_2=u_1+c^2$, $L=u_2^2$", ga: 1, gb: -2, gc: 2, logits: [-1, 2, 1], cls: 1 },
+    8: { act: "ReLU", x: 2, bias: -1, target: 2, graphKey: "g8", graphLabel: "$u_1=a-b$, $u_2=u_1\\cdot c$, $L=\\ln(1+e^{u_2})$", ga: 3, gb: 1, gc: 2, logits: [1, 1, 1], cls: 0 },
+    9: { act: "Softplus", x: 1, bias: 0, target: 1, graphKey: "g9", graphLabel: "$u_1=a\\cdot b\\cdot c$, $L=(u_1-1)^2$", ga: 2, gb: 1, gc: 0.5, logits: [2, -1, -1], cls: 0 },
+    10: { act: "Sigmoid", x: -1, bias: 1, target: 0, graphKey: "g10", graphLabel: "$u_1=a^2+b^2$, $u_2=u_1\\cdot c$, $L=u_2^2$", ga: 1, gb: 2, gc: 1, logits: [0, 2, -1], cls: 1 },
+    11: { act: "Tanh", x: 1, bias: 0, target: 0, graphKey: "g1", graphLabel: "$u_1=a\\cdot b$, $u_2=u_1+c$, $L=u_2^2$", ga: -1, gb: 3, gc: 2, logits: [1, 0, -1], cls: 2 },
+    12: { act: "ReLU", x: 3, bias: 0, target: 1, graphKey: "g2", graphLabel: "$u_1=a+b$, $u_2=u_1\\cdot c$, $L=u_2^2$", ga: 2, gb: -1, gc: 0.5, logits: [-1, 0, 1], cls: 2 },
+    13: { act: "Leaky ReLU (0.2)", x: -1, bias: 0, target: 0.5, graphKey: "g3", graphLabel: "$u_1=a^2$, $u_2=u_1+b\\cdot c$, $L=u_2^2$", ga: -2, gb: 3, gc: 1, logits: [2, 2, 0], cls: 2 },
+    14: { act: "Sigmoid", x: 0, bias: -1, target: 1, graphKey: "g4", graphLabel: "$u_1=a\\cdot b+c$, $L=\\sin u_1$", ga: 2, gb: 1, gc: -1, logits: [0, -1, 1], cls: 1 },
+    15: { act: "Tanh", x: 2, bias: 0.5, target: 0, graphKey: "g5", graphLabel: "$u_1=a\\cdot b$, $u_2=u_1-c$, $L=u_2^3$", ga: 1, gb: 4, gc: 2, logits: [1, 3, 0], cls: 1 },
+    16: { act: "ReLU", x: -2, bias: 1, target: 1, graphKey: "g6", graphLabel: "$u_1=a+b$, $u_2=u_1^2$, $L=u_2\\cdot c$", ga: -1, gb: 2, gc: 1.5, logits: [-2, 1, 0], cls: 0 },
+    17: { act: "Softplus", x: -1, bias: 0, target: 0.5, graphKey: "g7", graphLabel: "$u_1=a\\cdot b$, $u_2=u_1+c^2$, $L=u_2^2$", ga: 2, gb: 2, gc: -1, logits: [0, 1, -2], cls: 2 },
+    18: { act: "Sigmoid", x: 3, bias: 0, target: 1, graphKey: "g8", graphLabel: "$u_1=a-b$, $u_2=u_1\\cdot c$, $L=\\ln(1+e^{u_2})$", ga: 1, gb: 2, gc: -2, logits: [2, 1, 3], cls: 0 },
+    19: { act: "Tanh", x: -2, bias: 0, target: -1, graphKey: "g9", graphLabel: "$u_1=a\\cdot b\\cdot c$, $L=(u_1-1)^2$", ga: 1, gb: 2, gc: 3, logits: [1, 0, 0], cls: 1 },
+    20: { act: "ReLU", x: 1, bias: -0.5, target: 1, graphKey: "g10", graphLabel: "$u_1=a^2+b^2$, $u_2=u_1\\cdot c$, $L=u_2^2$", ga: -1, gb: 1, gc: 2, logits: [0, 0, 0], cls: 0 },
+};
+
+function getSeminar6Variant(variantId) {
+    const id = Math.max(1, Math.min(20, parseInt(variantId, 10) || 1));
+    return { id, ...SEMINAR_6_VARIANTS[id] };
+}
+
+const LAB_6_VARIANTS = {
+    1: { task: "регрессия на синтетических данных", act: "Sigmoid", loss: "MSE", question: "Совпадает ли обучение двухслойной сети собственным фреймворком и PyTorch с той же инициализацией", hidden: 9, lr: 0.12 },
+    2: { task: "регрессия", act: "Tanh", loss: "MSE", question: "Сравнить скорость сходимости с ReLU при одинаковой архитектуре", hidden: 10, lr: 0.1 },
+    3: { task: "регрессия", act: "ReLU", loss: "MSE", question: "Влияет ли инициализация весов на попадание в область «мёртвых» ReLU", hidden: 11, lr: 0.08 },
+    4: { task: "бинарная классификация (2 гауссовых кластера)", act: "Sigmoid", loss: "MSE от вероятности", question: "Сравнить с логистической функцией потерь по скорости сходимости", hidden: 12, lr: 0.1 },
+    5: { task: "бинарная классификация", act: "Sigmoid", loss: "логистическая (бинарная кросс-энтропия)", question: "Как отличается градиент в сравнении с MSE-версией варианта 4", hidden: 8, lr: 0.12 },
+    6: { task: "классификация на 3 класса (синтетические гауссианы)", act: "ReLU", loss: "softmax + кросс-энтропия", question: "Проверить численно тождество градиента p−y на обученной модели", hidden: 10, lr: 0.09 },
+    7: { task: "XOR-подобная задача (нелинейно разделимая)", act: "Tanh", loss: "MSE", question: "Способна ли однослойная сеть решить эту задачу; сравнить с двухслойной", hidden: 12, lr: 0.11 },
+    8: { task: "XOR-подобная задача", act: "ReLU", loss: "MSE", question: "Тот же вопрос с ReLU", hidden: 9, lr: 0.08 },
+    9: { task: "регрессия", act: "ELU (реализовать аналогично ReLU)", loss: "MSE", question: "Отличается ли скорость сходимости от ReLU и Sigmoid", hidden: 10, lr: 0.1 },
+    10: { task: "регрессия с зашумлёнными данными", act: "Sigmoid", loss: "MSE", question: "Как переобучение проявляется на кривой обучения при малом числе примеров", hidden: 14, lr: 0.13 },
+    11: { task: "классификация на 3 класса", act: "Sigmoid (для скрытого слоя)", loss: "softmax + кросс-энтропия", question: "Насколько хуже сходится сеть с сигмоидой в скрытом слое против ReLU при одинаковой глубине", hidden: 11, lr: 0.1 },
+    12: { task: "регрессия, глубина 3 слоя вместо 2", act: "ReLU", loss: "MSE", question: "Проявляется ли затухание градиента (Модуль 4) уже на такой небольшой глубине", hidden: 8, lr: 0.07 },
+    13: { task: "регрессия", act: "Tanh", loss: "MSE", question: "Сравнить норму градиента первого слоя между однослойной и трёхслойной сетью", hidden: 13, lr: 0.09 },
+    14: { task: "бинарная классификация", act: "ReLU", loss: "логистическая", question: "Как влияет ширина скрытого слоя на итоговую точность", hidden: 15, lr: 0.08 },
+    15: { task: "регрессия", act: "Sigmoid", loss: "MSE", question: "Реализовать и сравнить обычный градиентный спуск и версию с моментом (аналогично лабораторной 5)", hidden: 10, lr: 0.12 },
+    16: { task: "классификация на 3 класса", act: "ReLU", loss: "softmax + кросс-энтропия", question: "Сравнить необъединённую реализацию (raw softmax + log) с объединённым узлом по численной устойчивости при больших логитах", hidden: 12, lr: 0.1 },
+    17: { task: "регрессия", act: "GELU (использовать tanh-приближение из модуля 4)", loss: "MSE", question: "Сравнить с ReLU по кривой обучения", hidden: 11, lr: 0.1 },
+    18: { task: "классификация на 3 класса", act: "Tanh", loss: "softmax + кросс-энтропия", question: "Влияет ли выбор активации скрытого слоя на итоговую точность при равном числе эпох", hidden: 13, lr: 0.09 },
+    19: { task: "регрессия", act: "Leaky ReLU (0.1)", loss: "MSE", question: "Отличается ли обучение от чистого ReLU при инициализации, дающей много отрицательных предактиваций", hidden: 10, lr: 0.11 },
+    20: { task: "бинарная классификация", act: "ReLU", loss: "логистическая", question: "Построить границу решения двухслойной сети и сравнить с однослойной на нелинейно разделимых данных", hidden: 14, lr: 0.08 },
+};
+
+function getLab6VariantParams(studentId) {
+    const id = Math.max(1, Math.min(20, parseInt(studentId, 10) || 1));
+    return { id, seed: 6000 + id, ...LAB_6_VARIANTS[id] };
+}

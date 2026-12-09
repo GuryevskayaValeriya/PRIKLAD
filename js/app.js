@@ -2778,13 +2778,22 @@ function safeRenderMath(el) {
         window.renderMathInElement(el, {
             delimiters: [
                 {left: "$$", right: "$$", display: true},
-                {left: "$", right: "$", display: false}
+                {left: "$", right: "$", display: false},
+                {left: "\\[", right: "\\]", display: true},
+                {left: "\\(", right: "\\)", display: false}
             ],
             throwOnError: false
         });
     } catch (e) {
         console.warn("KaTeX render notice:", e);
     }
+}
+
+function stopAllAnimations() {
+    if (typeof stopOpt1dAnimation === 'function') stopOpt1dAnimation();
+    if (typeof stopOptRace === 'function') stopOptRace();
+    if (typeof autoGradStop === 'function') autoGradStop();
+    if (typeof nnStopTraining === 'function') nnStopTraining();
 }
 
 function switchModule(modId) {
@@ -2799,6 +2808,7 @@ function switchModule(modId) {
 
     const indicator = document.getElementById('course-section-indicator');
     if (window.TTSController) window.TTSController.stop();
+    stopAllAnimations();
     document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
     document.querySelectorAll('.module-nav-group').forEach(grp => grp.style.display = 'none');
@@ -2810,6 +2820,8 @@ function switchModule(modId) {
     const group2 = document.getElementById('nav-group-mod2');
     const group3 = document.getElementById('nav-group-mod3');
     const group4 = document.getElementById('nav-group-mod4');
+    const group5 = document.getElementById('nav-group-mod5');
+    const group6 = document.getElementById('nav-group-mod6');
 
     if (String(modId) === '1') {
         if (group1) group1.style.display = 'block';
@@ -2845,6 +2857,24 @@ function switchModule(modId) {
         const introSec = document.getElementById('sec-4-intro');
         if (introSec) introSec.classList.add('active');
         triggerRenderForSection('sec-4-intro');
+        safeRenderMath(introSec);
+    } else if (String(modId) === '5') {
+        if (group5) group5.style.display = 'block';
+        if (indicator) indicator.textContent = 'Раздел 5: Градиент, Гессе, условный экстремум';
+        const firstNav = group5?.querySelector('.nav-item[data-target="sec-5-intro"]');
+        firstNav?.classList.add('active');
+        const introSec = document.getElementById('sec-5-intro');
+        if (introSec) introSec.classList.add('active');
+        triggerRenderForSection('sec-5-intro');
+        safeRenderMath(introSec);
+    } else if (String(modId) === '6') {
+        if (group6) group6.style.display = 'block';
+        if (indicator) indicator.textContent = 'Раздел 6: Матричное дифференцирование и автодифференцирование';
+        const firstNav = group6?.querySelector('.nav-item[data-target="sec-6-intro"]');
+        firstNav?.classList.add('active');
+        const introSec = document.getElementById('sec-6-intro');
+        if (introSec) introSec.classList.add('active');
+        triggerRenderForSection('sec-6-intro');
         safeRenderMath(introSec);
     } else {
         const customGroup = document.getElementById(`nav-group-mod${modId}`);
@@ -2933,6 +2963,7 @@ function setupNavigation() {
 
             const targetId = navItem.getAttribute('data-target');
             if (window.TTSController) window.TTSController.stop();
+            stopAllAnimations();
             document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
             const activeSec = document.getElementById(targetId);
             if (activeSec) {
@@ -2967,24 +2998,27 @@ function triggerRenderForSection(sectionId) {
     } else if (sectionId === 'sec-1-6') {
         renderRankCollapse3D(false);
     } else if (sectionId === 'sec-1-7') {
-        renderScaleInvariance(20);
+        const scaleMax = parseFloat(document.getElementById('slider-scale-max')?.value || 20);
+        renderScaleInvariance(scaleMax);
         renderCosineCentering(false);
     } else if (sectionId === 'sec-1-8') {
         renderUnitBalls2D();
-        renderUnitBalls3D('L2');
-        renderVoronoiMetrics('l2');
+        renderUnitBalls3D(document.getElementById('select-3d-norm')?.value || 'L2');
+        renderVoronoiMetrics(document.getElementById('select-voronoi-metric')?.value || 'l2');
         initOrRenderKnnDigitLab();
     } else if (sectionId === 'sec-1-9') {
-        renderRegularizationContours(2.0);
+        const regCond = parseFloat(document.getElementById('slider-reg-cond')?.value || 2.0);
+        renderRegularizationContours(regCond);
         renderRegularizationPaths();
     } else if (sectionId === 'sec-1-10') {
-        renderAttentionScaling(64);
+        const dk = parseInt(document.getElementById('select-dk-attention')?.value || 64, 10);
+        renderAttentionScaling(dk);
     } else if (sectionId === 'sec-3-10') {
         initOrRenderAttentionSimulator();
     } else if (sectionId === 'sec-seminar') {
-        loadSeminarVariant(1);
+        loadSeminarVariant(parseInt(document.getElementById('select-seminar-variant')?.value || 1, 10));
     } else if (sectionId === 'sec-lab') {
-        loadLabVariant(1);
+        loadLabVariant(parseInt(document.getElementById('lab-student-id')?.value || 1, 10));
     } else if (sectionId === 'sec-2-2') {
         const c1 = parseFloat(document.getElementById('slider-slau-c1')?.value || 0);
         const c2 = parseFloat(document.getElementById('slider-slau-c2')?.value || 0);
@@ -3035,24 +3069,140 @@ function triggerRenderForSection(sectionId) {
         loadLab3Variant(parseInt(document.getElementById('lab3-student-id')?.value || 1));
     } else if (sectionId === 'sec-4-2') {
         renderEpsDeltaLab();
+        renderEpsTrainer();
+        renderLimitSurfaceLab();
     } else if (sectionId === 'sec-4-3') {
         renderDerivativeLab();
+        renderTangentPlaneLab();
     } else if (sectionId === 'sec-4-4') {
         renderChainGraphLab();
+        renderDerivConstructor();
     } else if (sectionId === 'sec-4-6') {
         renderOpt1dLab();
     } else if (sectionId === 'sec-4-7') {
         renderConvexityLab();
+        renderConvexSurfaceLab();
     } else if (sectionId === 'sec-4-8') {
+        renderActivationWhyLab();
         renderActivationCatalogLab();
     } else if (sectionId === 'sec-4-9') {
         renderVanishingGradientLab();
+        renderVanishingSurfaceLab();
     } else if (sectionId === 'sec-4-10') {
         renderLossConvexityLab();
+        renderLossSurfacesLab();
     } else if (sectionId === 'sec-4-seminar') {
         loadSeminar4Variant(parseInt(document.getElementById('select-seminar4-variant')?.value || 1));
     } else if (sectionId === 'sec-4-lab') {
         loadLab4Variant(parseInt(document.getElementById('lab4-student-id')?.value || 1));
+    } else if (sectionId === 'sec-5-1') {
+        renderModule5Landscape();
+    } else if (sectionId === 'sec-5-2') {
+        renderPartialSurface(
+            parseFloat(document.getElementById('slider-partial-x')?.value || 0.8),
+            parseFloat(document.getElementById('slider-partial-y')?.value || -0.6)
+        );
+    } else if (sectionId === 'sec-5-3') {
+        renderGradientDirection(
+            parseFloat(document.getElementById('slider-graddir-x')?.value || 0.9),
+            parseFloat(document.getElementById('slider-graddir-y')?.value || 0.7),
+            parseFloat(document.getElementById('slider-graddir-angle')?.value || 45)
+        );
+    } else if (sectionId === 'sec-5-4') {
+        renderTaylorQuadratic(
+            parseFloat(document.getElementById('slider-taylor-x')?.value || 0.7),
+            parseFloat(document.getElementById('slider-taylor-y')?.value || -0.5)
+        );
+    } else if (sectionId === 'sec-5-5') {
+        renderStationaryClassify(document.getElementById('select-stationary-case')?.value || 'min');
+    } else if (sectionId === 'sec-5-6') {
+        renderGDRace(
+            parseInt(document.getElementById('slider-gd-kappa')?.value || 50),
+            parseFloat(document.getElementById('slider-gd-lr')?.value || 0.9)
+        );
+        renderGradMethods(document.getElementById('select-grad-method')?.value || 'all');
+        renderOptRace();
+    } else if (sectionId === 'sec-5-7') {
+        renderLagrangeCircle(parseFloat(document.getElementById('slider-lagrange-angle')?.value || 45));
+        renderLagrangeProduct();
+        renderLagrangeQuadratic();
+        kktSyncControls();
+        renderKKT();
+    } else if (sectionId === 'sec-5-8') {
+        renderSVMMargin(parseInt(document.getElementById('slider-svm-angle')?.value || 35));
+        svmSyncControls();
+        renderSVMSandbox();
+    } else if (sectionId === 'sec-5-9') {
+        renderLossQuadratic(
+            parseFloat(document.getElementById('slider-lossh-x')?.value || -0.4),
+            parseFloat(document.getElementById('slider-lossh-y')?.value || 0.6)
+        );
+    } else if (sectionId === 'sec-5-seminar') {
+        loadSeminar5Variant(parseInt(document.getElementById('select-seminar5-variant')?.value || 1));
+    } else if (sectionId === 'sec-5-lab') {
+        runLab5Experiment(parseInt(document.getElementById('lab5-student-id')?.value || 1));
+    } else if (sectionId === 'sec-6-1') {
+        renderM6Cost(parseInt(document.getElementById('slider-m6-cost-n')?.value || 3));
+    } else if (sectionId === 'sec-6-2') {
+        renderM6Shape(
+            parseInt(document.getElementById('slider-m6-shape-m')?.value || 3),
+            parseInt(document.getElementById('slider-m6-shape-n')?.value || 4),
+            document.getElementById('chk-m6-shape-transpose')?.checked || false
+        );
+    } else if (sectionId === 'sec-6-3') {
+        renderM6Forms(
+            document.getElementById('select-m6-forms')?.value || 'quadratic',
+            parseFloat(document.getElementById('slider-m6-forms-x')?.value || 0.6),
+            parseFloat(document.getElementById('slider-m6-forms-y')?.value || -0.5)
+        );
+    } else if (sectionId === 'sec-6-4') {
+        renderM6LinearLayer(
+            parseFloat(document.getElementById('slider-m6-linear-lr')?.value || 0.08),
+            parseInt(document.getElementById('slider-m6-linear-steps')?.value || 18)
+        );
+    } else if (sectionId === 'sec-6-5') {
+        renderM6Chain(parseFloat(document.getElementById('slider-m6-chain-theta')?.value || 35));
+    } else if (sectionId === 'sec-6-6') {
+        renderM6Graph(
+            parseFloat(document.getElementById('slider-m6-graph-w')?.value || 1.5),
+            parseFloat(document.getElementById('slider-m6-graph-x')?.value || 1.0),
+            parseFloat(document.getElementById('slider-m6-graph-b')?.value || -0.5),
+            parseFloat(document.getElementById('slider-m6-graph-y')?.value || 0.8)
+        );
+    } else if (sectionId === 'sec-6-7') {
+        renderM6Modes(
+            parseInt(document.getElementById('slider-m6-modes-n')?.value || 6),
+            parseInt(document.getElementById('slider-m6-modes-m')?.value || 1)
+        );
+        autoGradActivate();
+    } else if (sectionId === 'sec-6-8') {
+        renderM6Backprop(
+            parseFloat(document.getElementById('slider-m6-backprop-w1')?.value || 0.8),
+            parseFloat(document.getElementById('slider-m6-backprop-w2')?.value || 1.2),
+            parseFloat(document.getElementById('slider-m6-backprop-x')?.value || 1.0),
+            parseFloat(document.getElementById('slider-m6-backprop-y')?.value || 0.7)
+        );
+        nnActivate();
+    } else if (sectionId === 'sec-6-9') {
+        renderM6Softmax(
+            parseFloat(document.getElementById('slider-m6-softmax-z1')?.value || 1.0),
+            parseFloat(document.getElementById('slider-m6-softmax-z2')?.value || 2.0),
+            parseInt(document.getElementById('select-m6-softmax-class')?.value || 1)
+        );
+    } else if (sectionId === 'sec-6-10') {
+        renderM6Convex(
+            document.getElementById('select-m6-convex-fn')?.value || 'convex',
+            parseFloat(document.getElementById('slider-m6-convex-t')?.value || 0.5)
+        );
+    } else if (sectionId === 'sec-6-11') {
+        renderM6Nonconvex(
+            parseFloat(document.getElementById('slider-m6-nonconvex-u')?.value || 1.4),
+            parseFloat(document.getElementById('slider-m6-nonconvex-v')?.value || 0.6)
+        );
+    } else if (sectionId === 'sec-6-seminar') {
+        loadSeminar6Variant(parseInt(document.getElementById('select-seminar6-variant')?.value || 1));
+    } else if (sectionId === 'sec-6-lab') {
+        runLab6Experiment(parseInt(document.getElementById('lab6-student-id')?.value || 1));
     }
 }
 
@@ -3558,7 +3708,6 @@ document.addEventListener('DOMContentLoaded', () => {
     setupMobileNav();
     setupNavigation();
     TTSController.init();
-    DocxProcessor.init();
 
     // Инициализация калькулятора Гаусса со встроенной сеткой
     const selectRows = document.getElementById('gauss-select-rows');
@@ -3702,7 +3851,9 @@ document.addEventListener('DOMContentLoaded', () => {
         renderMathInElement(document.body, {
             delimiters: [
                 {left: "$$", right: "$$", display: true},
-                {left: "$", right: "$", display: false}
+                {left: "$", right: "$", display: false},
+                {left: "\\[", right: "\\]", display: true},
+                {left: "\\(", right: "\\)", display: false}
             ],
             throwOnError: false
         });
@@ -4088,6 +4239,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- МОДУЛЬ 4: Слушатели событий и инициализация ---
     initModule4Controls();
+
+    // --- МОДУЛЬ 5: Слушатели событий и инициализация ---
+    initModule5Controls();
+
+    // --- МОДУЛЬ 6: Слушатели событий и инициализация ---
+    initModule6Controls();
 });
 
 
@@ -10607,6 +10764,572 @@ function evalActivation(type, x, alpha = 0.1) {
     return { val: x, grad: 1.0, gradLeft: 1.0, gradRight: 1.0, nonDiff: false };
 }
 
+// Общие помощники для поверхностей Модуля 4
+function buildSurfaceGrid(xMin, xMax, yMin, yMax, nx, ny, fn) {
+    const xs = [];
+    const ys = [];
+    const zs = [];
+    for (let i = 0; i <= nx; i += 1) xs.push(xMin + (xMax - xMin) * i / nx);
+    for (let j = 0; j <= ny; j += 1) ys.push(yMin + (yMax - yMin) * j / ny);
+    for (let j = 0; j <= ny; j += 1) {
+        const row = [];
+        for (let i = 0; i <= nx; i += 1) row.push(fn(xs[i], ys[j]));
+        zs.push(row);
+    }
+    return { xs, ys, zs };
+}
+
+function module4SurfaceLayout(title, options = {}) {
+    const key = options.key || 'module4-surface';
+    const scene = {
+        xaxis: { title: options.xTitle || 'x', gridcolor: '#ede8e1', zerolinecolor: '#8c7d70' },
+        yaxis: { title: options.yTitle || 'y', gridcolor: '#ede8e1', zerolinecolor: '#8c7d70' },
+        zaxis: { title: options.zTitle || 'f(x,y)', gridcolor: '#ede8e1', zerolinecolor: '#8c7d70' },
+        camera: options.camera || { eye: { x: 1.6, y: -1.7, z: 1.15 } },
+        aspectmode: options.aspectmode || 'cube',
+        uirevision: key
+    };
+    if (options.zRange) scene.zaxis.range = options.zRange;
+    return {
+        title: {
+            text: title,
+            font: { size: 14, color: '#2a1d17', family: 'Inter, sans-serif' }
+        },
+        height: options.height || 480,
+        autosize: true,
+        uirevision: key,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        font: { family: 'Inter, sans-serif', color: '#2a1d17' },
+        scene,
+        margin: { l: 0, r: 0, t: 48, b: 0 }
+    };
+}
+
+// 4.2 Предел в R²: зависимость от направления
+function renderLimitSurfaceLab() {
+    const plotEl = document.getElementById('plot-limit-surface');
+    if (!plotEl || !window.Plotly) return;
+
+    const k = parseFloat(document.getElementById('slider-limit-surface-k')?.value || '0.0');
+    const kLabel = document.getElementById('val-limit-surface-k');
+    if (kLabel) kLabel.textContent = k.toFixed(1);
+
+    const grid = buildSurfaceGrid(-1.15, 1.15, -1.15, 1.15, 32, 32, (x, y) => {
+        const r2 = x * x + y * y;
+        return r2 < 1e-12 ? 0 : (x * x - y * y) / r2;
+    });
+
+    const surface = {
+        type: 'surface',
+        x: grid.xs,
+        y: grid.ys,
+        z: grid.zs,
+        colorscale: [[0, '#b34a3b'], [0.5, '#f4ece4'], [1, '#5f7a4e']],
+        opacity: 0.92,
+        showscale: false,
+        hoverinfo: 'skip',
+        showlegend: false
+    };
+
+    const lineTraces = [];
+    const xMax = 1.1 / Math.max(1, Math.abs(k));
+    [-1, 1].forEach(sign => {
+        const lx = [];
+        const ly = [];
+        const lz = [];
+        const start = sign * 0.04;
+        for (let i = 0; i <= 60; i += 1) {
+            const x = start + (sign * xMax - start) * i / 60;
+            const y = k * x;
+            const r2 = x * x + y * y;
+            lx.push(x);
+            ly.push(y);
+            lz.push((r2 < 1e-12 ? 0 : (x * x - y * y) / r2) + 0.045);
+        }
+        lineTraces.push({
+            type: 'scatter3d',
+            mode: 'lines',
+            x: lx,
+            y: ly,
+            z: lz,
+            line: { color: '#75523c', width: 8 },
+            hoverinfo: 'skip',
+            showlegend: false
+        });
+    });
+
+    const origin = {
+        type: 'scatter3d',
+        mode: 'markers',
+        x: [0],
+        y: [0],
+        z: [0],
+        marker: { size: 6, color: '#2a1d17' },
+        hoverinfo: 'skip',
+        showlegend: false
+    };
+
+    const rayLabel = Math.abs(k) < 1e-9 ? 'y = 0' : `y = ${k.toFixed(1)}x`;
+    const layout = module4SurfaceLayout(
+        `Предел вдоль луча ${rayLabel}`,
+        {
+            key: 'limit-surface',
+            xTitle: 'x',
+            yTitle: 'y',
+            zTitle: 'f(x,y)',
+            zRange: [-1.2, 1.2],
+            height: 470
+        }
+    );
+
+    Plotly.react(plotEl, [surface, ...lineTraces, origin], layout, { responsive: true, displayModeBar: false });
+
+    const info = document.getElementById('limit-surface-info');
+    if (info) {
+        const limit = (1 - k * k) / (1 + k * k);
+        info.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.5rem;">
+                <b>Луч ${rayLabel}</b>
+                <span class="badge" style="background:var(--primary); color:#ffffff;">L(k) = ${limit.toFixed(3)}</span>
+            </div>
+            <div style="font-size:0.9rem; color:var(--text-secondary);">
+                $L(k)=\\lim_{x\\to 0} f(x,kx)=\\dfrac{1-k^2}{1+k^2}=${limit.toFixed(3)}$.
+                При $k=0$ предел равен $1$, при $k=1$ — $0$, при $k=2$ — $-0.6$.
+                Значение зависит от выбранного пути, поэтому предела в точке $(0,0)$ не существует.
+            </div>
+        `;
+        safeRenderMath(info);
+    }
+}
+
+// 4.3 Касательная плоскость к поверхности
+function renderTangentPlaneLab() {
+    const plotEl = document.getElementById('plot-tangent-plane');
+    if (!plotEl || !window.Plotly) return;
+
+    const x0 = parseFloat(document.getElementById('slider-tangent-x')?.value || '0.8');
+    const y0 = parseFloat(document.getElementById('slider-tangent-y')?.value || '-0.5');
+    const xLabel = document.getElementById('val-tangent-x');
+    const yLabel = document.getElementById('val-tangent-y');
+    if (xLabel) xLabel.textContent = x0.toFixed(1);
+    if (yLabel) yLabel.textContent = y0.toFixed(1);
+
+    const f = (x, y) => 0.45 * x * x + 0.28 * y * y + 0.22 * x * y;
+    const fx = (x, y) => 0.9 * x + 0.22 * y;
+    const fy = (x, y) => 0.56 * y + 0.22 * x;
+
+    const grid = buildSurfaceGrid(-2, 2, -2, 2, 34, 34, f);
+    const z0 = f(x0, y0);
+    const gx = fx(x0, y0);
+    const gy = fy(x0, y0);
+
+    const patchX0 = Math.max(-1.95, x0 - 1.4);
+    const patchX1 = Math.min(1.95, x0 + 1.4);
+    const patchY0 = Math.max(-1.95, y0 - 1.4);
+    const patchY1 = Math.min(1.95, y0 + 1.4);
+    const plane = buildSurfaceGrid(
+        patchX0, patchX1, patchY0, patchY1, 2, 2,
+        (x, y) => z0 + gx * (x - x0) + gy * (y - y0)
+    );
+
+    const traces = [
+        {
+            type: 'surface',
+            x: grid.xs,
+            y: grid.ys,
+            z: grid.zs,
+            colorscale: [[0, '#e5d7c9'], [0.55, '#b89372'], [1, '#75523c']],
+            opacity: 0.92,
+            showscale: false,
+            hoverinfo: 'skip',
+            showlegend: false
+        },
+        {
+            type: 'surface',
+            x: plane.xs,
+            y: plane.ys,
+            z: plane.zs,
+            colorscale: [[0, '#b8863b'], [1, '#b8863b']],
+            opacity: 0.44,
+            showscale: false,
+            hoverinfo: 'skip',
+            showlegend: false
+        },
+        {
+            type: 'scatter3d',
+            mode: 'lines',
+            x: [x0, x0],
+            y: [y0, y0],
+            z: [0, z0],
+            line: { color: '#2a1d17', width: 3, dash: 'dot' },
+            hoverinfo: 'skip',
+            showlegend: false
+        },
+        {
+            type: 'scatter3d',
+            mode: 'markers+text',
+            x: [x0],
+            y: [y0],
+            z: [z0],
+            text: [`(${x0.toFixed(1)}, ${y0.toFixed(1)})`],
+            textposition: 'top center',
+            textfont: { size: 10, color: '#2a1d17' },
+            marker: { size: 6, color: '#b34a3b', line: { color: '#ffffff', width: 1.5 } },
+            hoverinfo: 'skip',
+            showlegend: false
+        }
+    ];
+
+    const layout = module4SurfaceLayout(
+        `Касательная плоскость в точке (${x0.toFixed(1)}, ${y0.toFixed(1)})`,
+        {
+            key: 'tangent-plane',
+            xTitle: 'x',
+            yTitle: 'y',
+            zTitle: 'f(x,y)',
+            height: 500
+        }
+    );
+
+    Plotly.react(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+
+    const info = document.getElementById('tangent-plane-info');
+    if (info) {
+        const xShift = `(x ${x0 >= 0 ? '-' : '+'} ${Math.abs(x0).toFixed(1)})`;
+        const yShift = `(y ${y0 >= 0 ? '-' : '+'} ${Math.abs(y0).toFixed(1)})`;
+        const gxTerm = `${gx >= 0 ? '+' : '-'} ${Math.abs(gx).toFixed(3)}`;
+        const gyTerm = `${gy >= 0 ? '+' : '-'} ${Math.abs(gy).toFixed(3)}`;
+        info.innerHTML = `
+            <div style="margin-bottom:0.45rem;"><b>Линеаризация поверхности</b></div>
+            <div style="font-size:0.9rem; color:var(--text-secondary);">
+                $f(x_0,y_0)=${z0.toFixed(3)}$, &nbsp;
+                $f_x(x_0,y_0)=${gx.toFixed(3)}$, &nbsp;
+                $f_y(x_0,y_0)=${gy.toFixed(3)}$.<br>
+                $\\nabla f(x_0,y_0)=(${gx.toFixed(3)},\\; ${gy.toFixed(3)})$.<br>
+                $z=${z0.toFixed(3)} ${gxTerm}${xShift} ${gyTerm}${yShift}$.
+            </div>
+            <p style="margin:0.6rem 0 0; font-size:0.88rem; color:var(--text-muted);">
+                Касательная плоскость совпадает с поверхностью в точке и даёт наилучшее линейное
+                приближение в её окрестности.
+            </p>
+        `;
+        safeRenderMath(info);
+    }
+}
+
+// 4.7 Выпуклая чаша и седло
+function renderConvexSurfaceLab() {
+    const plotEl = document.getElementById('plot-convex-surface');
+    if (!plotEl || !window.Plotly) return;
+
+    const mode = document.getElementById('select-convex-surface')?.value || 'bowl';
+    const isBowl = mode === 'bowl';
+    const f = isBowl
+        ? (x, y) => 0.6 * x * x + 0.9 * y * y
+        : (x, y) => x * x - y * y;
+    const grid = buildSurfaceGrid(-2, 2, -2, 2, 34, 34, f);
+
+    const traces = [
+        {
+            type: 'surface',
+            x: grid.xs,
+            y: grid.ys,
+            z: grid.zs,
+            colorscale: isBowl
+                ? [[0, '#f5ede5'], [0.55, '#c2a184'], [1, '#75523c']]
+                : [[0, '#5f7a4e'], [0.5, '#f5ede5'], [1, '#b34a3b']],
+            opacity: 0.93,
+            showscale: false,
+            hoverinfo: 'skip',
+            showlegend: false
+        },
+        {
+            type: 'scatter3d',
+            mode: 'markers+text',
+            x: [0],
+            y: [0],
+            z: [0],
+            text: ['∇f = 0'],
+            textposition: 'top center',
+            textfont: { size: 11, color: '#2a1d17' },
+            marker: { size: 6, color: '#2a1d17' },
+            hoverinfo: 'skip',
+            showlegend: false
+        }
+    ];
+
+    if (!isBowl) {
+        const upX = [];
+        const upZ = [];
+        const downY = [];
+        const downZ = [];
+        for (let t = -2; t <= 2.0001; t += 0.05) {
+            upX.push(t);
+            upZ.push(t * t);
+            downY.push(t);
+            downZ.push(-t * t);
+        }
+        traces.push({
+            type: 'scatter3d',
+            mode: 'lines',
+            x: upX,
+            y: upX.map(() => 0),
+            z: upZ,
+            line: { color: '#5f7a4e', width: 6 },
+            hoverinfo: 'skip',
+            showlegend: false
+        });
+        traces.push({
+            type: 'scatter3d',
+            mode: 'lines',
+            x: downY.map(() => 0),
+            y: downY,
+            z: downZ,
+            line: { color: '#b34a3b', width: 6 },
+            hoverinfo: 'skip',
+            showlegend: false
+        });
+    }
+
+    const layout = module4SurfaceLayout(
+        isBowl
+            ? 'Выпуклая чаша: f(x,y) = 0.6x² + 0.9y²'
+            : 'Седло: f(x,y) = x² − y²',
+        {
+            key: 'convex-surface',
+            xTitle: 'x',
+            yTitle: 'y',
+            zTitle: 'f(x,y)',
+            zRange: isBowl ? [0, 6] : [-4, 4],
+            height: 490
+        }
+    );
+
+    Plotly.react(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+
+    const info = document.getElementById('convex-surface-info');
+    if (info) {
+        info.innerHTML = isBowl
+            ? `
+                <div style="margin-bottom:0.45rem;"><b>Положительно определённая матрица Гессе</b></div>
+                <div style="font-size:0.9rem; color:var(--text-secondary);">
+                    $f(x,y)=0.6x^2+0.9y^2$, &nbsp;
+                    $H=\\begin{pmatrix}1.2&0\\\\0&1.8\\end{pmatrix}$.<br>
+                    Собственные значения $1.2$ и $1.8$ положительны, поэтому функция строго выпукла,
+                    а точка $(0,0)$ — единственный глобальный минимум.
+                </div>
+            `
+            : `
+                <div style="margin-bottom:0.45rem;"><b>Неопределённая матрица Гессе</b></div>
+                <div style="font-size:0.9rem; color:var(--text-secondary);">
+                    $f(x,y)=x^2-y^2$, &nbsp;
+                    $H=\\begin{pmatrix}2&0\\\\0&-2\\end{pmatrix}$.<br>
+                    Собственные значения $+2$ и $-2$ имеют разные знаки: в точке $(0,0)$ градиент равен нулю,
+                    но это не минимум и не максимум, а седло. Вдоль оси $x$ поверхность растёт, вдоль оси $y$ — падает.
+                </div>
+            `;
+        safeRenderMath(info);
+    }
+}
+
+// 4.9 Поверхность затухания градиента
+function renderVanishingSurfaceLab() {
+    const plotEl = document.getElementById('plot-vanishing-surface');
+    if (!plotEl || !window.Plotly) return;
+
+    const sigmaPrime = (z) => {
+        const s = z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z));
+        return s * (1 - s);
+    };
+
+    const grid = buildSurfaceGrid(1, 30, -3, 3, 29, 30, (L, z) => {
+        const d = Math.max(sigmaPrime(z), 1e-15);
+        return -L * Math.log10(d);
+    });
+
+    const surface = {
+        type: 'surface',
+        x: grid.xs,
+        y: grid.ys,
+        z: grid.zs,
+        colorscale: [[0, '#f5ede5'], [0.35, '#c2a184'], [0.7, '#8a6247'], [1, '#5f3d2a']],
+        opacity: 0.94,
+        showscale: false,
+        hoverinfo: 'skip',
+        showlegend: false
+    };
+
+    const layout = module4SurfaceLayout(
+        'Потеря порядка градиента: −log₁₀(σ′(z)^L)',
+        {
+            key: 'vanishing-surface',
+            xTitle: 'глубина L',
+            yTitle: 'вход z',
+            zTitle: '−log₁₀ R',
+            zRange: [0, 42],
+            height: 500
+        }
+    );
+
+    Plotly.react(plotEl, [surface], layout, { responsive: true, displayModeBar: false });
+
+    const info = document.getElementById('vanishing-surface-info');
+    if (info) {
+        const loss10zero = -10 * Math.log10(0.25);
+        const s3 = 1 / (1 + Math.exp(-3));
+        const loss10three = -10 * Math.log10(s3 * (1 - s3));
+        const loss30zero = -30 * Math.log10(0.25);
+        info.innerHTML = `
+            <div style="margin-bottom:0.45rem;"><b>Как читать высоту поверхности</b></div>
+            <div style="font-size:0.9rem; color:var(--text-secondary);">
+                При $L=10$ и $z=0$: $-\\log_{10} R=${loss10zero.toFixed(2)}$ — потеряно около
+                $6$ порядков. При $z=3$: $-\\log_{10} R=${loss10three.toFixed(2)}$ — уже больше
+                $13$ порядков. На глубине $L=30$ даже идеальный $z=0$ даёт ${loss30zero.toFixed(2)}
+                порядка потерь.
+            </div>
+            <p style="margin:0.6rem 0 0; font-size:0.88rem; color:var(--text-muted);">
+                Именно поэтому сигмоидные сети без нормализации и остаточных связей плохо обучаются:
+                градиент до ранних слоёв доходит численно равным нулю.
+            </p>
+        `;
+        safeRenderMath(info);
+    }
+}
+
+// 4.10 Поверхности потерь по (w,b)
+function renderLossSurfacesLab() {
+    const logEl = document.getElementById('plot-loss-surface-logistic');
+    const mseEl = document.getElementById('plot-loss-surface-mse');
+    if (!logEl || !mseEl || !window.Plotly) return;
+
+    const xsData = [-2, -1, 1, 2];
+    const ysData = [0, 0, 1, 1];
+    const tsData = [-1, -1, 1, 1];
+    const reg = 0.08;
+
+    const sigmoid = (z) => {
+        if (z >= 0) return 1 / (1 + Math.exp(-z));
+        const e = Math.exp(z);
+        return e / (1 + e);
+    };
+    const softplus = (u) => {
+        if (u > 30) return u;
+        if (u < -30) return Math.exp(u);
+        return Math.log1p(Math.exp(u));
+    };
+    const logLoss = (w, b) => {
+        let sum = 0;
+        for (let i = 0; i < xsData.length; i += 1) {
+            sum += softplus(-tsData[i] * (w * xsData[i] + b));
+        }
+        return sum / xsData.length + 0.5 * reg * (w * w + b * b);
+    };
+    const mseLoss = (w, b) => {
+        let sum = 0;
+        for (let i = 0; i < xsData.length; i += 1) {
+            const err = sigmoid(w * xsData[i] + b) - ysData[i];
+            sum += err * err;
+        }
+        return sum / xsData.length + 0.5 * reg * (w * w + b * b);
+    };
+
+    const logGrid = buildSurfaceGrid(-4, 4, -4, 4, 30, 30, logLoss);
+    const mseGrid = buildSurfaceGrid(-4, 4, -4, 4, 30, 30, mseLoss);
+
+    const logSurface = {
+        type: 'surface',
+        x: logGrid.xs,
+        y: logGrid.ys,
+        z: logGrid.zs,
+        colorscale: [[0, '#e8f0e1'], [0.45, '#a9bea0'], [1, '#5f7a4e']],
+        opacity: 0.94,
+        showscale: false,
+        hoverinfo: 'skip',
+        showlegend: false
+    };
+    const mseSurface = {
+        type: 'surface',
+        x: mseGrid.xs,
+        y: mseGrid.ys,
+        z: mseGrid.zs,
+        colorscale: [[0, '#f7e5e1'], [0.45, '#d9a398'], [1, '#b34a3b']],
+        opacity: 0.94,
+        showscale: false,
+        hoverinfo: 'skip',
+        showlegend: false
+    };
+
+    const findMin = (grid) => {
+        let best = { x: grid.xs[0], y: grid.ys[0], z: grid.zs[0][0] };
+        for (let j = 0; j < grid.zs.length; j += 1) {
+            for (let i = 0; i < grid.zs[j].length; i += 1) {
+                if (grid.zs[j][i] < best.z) {
+                    best = { x: grid.xs[i], y: grid.ys[j], z: grid.zs[j][i] };
+                }
+            }
+        }
+        return best;
+    };
+    const logMin = findMin(logGrid);
+    const mseMin = findMin(mseGrid);
+    const minTrace = (min, text) => ({
+        type: 'scatter3d',
+        mode: 'markers+text',
+        x: [min.x],
+        y: [min.y],
+        z: [min.z],
+        text: [text],
+        textposition: 'top center',
+        textfont: { size: 10, color: '#2a1d17' },
+        marker: { size: 5, color: '#2a1d17', line: { color: '#ffffff', width: 1 } },
+        hoverinfo: 'skip',
+        showlegend: false
+    });
+
+    const logLayout = module4SurfaceLayout('Log-Loss: выпуклая чаша', {
+        key: 'loss-surface-log',
+        xTitle: 'w',
+        yTitle: 'b',
+        zTitle: 'L(w,b)',
+        height: 430
+    });
+    const mseLayout = module4SurfaceLayout('MSE + sigmoid: невыпуклый рельеф', {
+        key: 'loss-surface-mse',
+        xTitle: 'w',
+        yTitle: 'b',
+        zTitle: 'L(w,b)',
+        height: 430
+    });
+
+    Plotly.react(logEl, [logSurface, minTrace(logMin, 'min')], logLayout, { responsive: true, displayModeBar: false });
+    Plotly.react(mseEl, [mseSurface, minTrace(mseMin, 'min')], mseLayout, { responsive: true, displayModeBar: false });
+
+    const info = document.getElementById('loss-surface-info');
+    if (info) {
+        info.innerHTML = `
+            <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+                <div style="flex:1 1 260px;">
+                    <b style="color:var(--success);">Слева: Log-Loss</b>
+                    <p style="margin:0.35rem 0 0; font-size:0.9rem; color:var(--text-secondary);">
+                        Матрица Гессе положительно определена во всех точках. Поверхность — выпуклая чаша,
+                        у неё один глобальный минимум; градиентный спуск не может застрять в локальной яме.
+                    </p>
+                </div>
+                <div style="flex:1 1 260px;">
+                    <b style="color:var(--danger);">Справа: MSE + sigmoid</b>
+                    <p style="margin:0.35rem 0 0; font-size:0.9rem; color:var(--text-secondary);">
+                        В окрестности $w\\approx -1.5$, $b\\approx 0$ кривизна отрицательна:
+                        поверхность изгибается вниз, появляются седловые направления и плато.
+                        Поэтому выпуклая интуиция логистической регрессии не переносится на эту потерю.
+                    </p>
+                </div>
+            </div>
+        `;
+        safeRenderMath(info);
+    }
+}
+
 function initModule4Controls() {
     // 4.2 Предел и непрерывность (epsilon-delta)
     ['select-lim-func', 'slider-lim-eps', 'slider-lim-delta'].forEach(id => {
@@ -10615,6 +11338,13 @@ function initModule4Controls() {
         const evt = el.tagName === 'SELECT' ? 'change' : 'input';
         el.addEventListener(evt, rafThrottle(renderEpsDeltaLab));
     });
+    document.getElementById('slider-limit-surface-k')?.addEventListener('input', rafThrottle(renderLimitSurfaceLab));
+
+    // 4.2 Тренажёр «Поймай предел»
+    document.getElementById('slider-eps-trainer-delta')?.addEventListener('input', rafThrottle(onEpsTrainerDeltaInput));
+    document.getElementById('btn-eps-trainer-check')?.addEventListener('click', () => submitEpsTrainer(false));
+    document.getElementById('btn-eps-trainer-none')?.addEventListener('click', () => submitEpsTrainer(true));
+    document.getElementById('btn-eps-trainer-new')?.addEventListener('click', newEpsTrainerTask);
 
     // 4.3 Касательная и разности
     ['select-deriv-func', 'slider-deriv-x0', 'slider-deriv-h'].forEach(id => {
@@ -10623,6 +11353,11 @@ function initModule4Controls() {
         const evt = el.tagName === 'SELECT' ? 'change' : 'input';
         el.addEventListener(evt, rafThrottle(renderDerivativeLab));
     });
+    ['slider-tangent-x', 'slider-tangent-y'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', rafThrottle(renderTangentPlaneLab));
+    });
 
     // 4.4 Цепное правило
     ['select-chain-expr', 'select-chain-var', 'slider-chain-x', 'slider-chain-w', 'slider-chain-b'].forEach(id => {
@@ -10630,6 +11365,14 @@ function initModule4Controls() {
         if (!el) return;
         const evt = el.tagName === 'SELECT' ? 'change' : 'input';
         el.addEventListener(evt, rafThrottle(renderChainGraphLab));
+    });
+
+    // 4.4 Конструктор производной
+    ['select-deriv-outer', 'select-deriv-inner', 'slider-deriv-ctor-w', 'slider-deriv-ctor-b', 'slider-deriv-ctor-x0'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evt, rafThrottle(renderDerivConstructor));
     });
 
     // 4.6 Одномерная оптимизация (GD vs Newton)
@@ -10661,6 +11404,10 @@ function initModule4Controls() {
         const evt = el.tagName === 'SELECT' ? 'change' : 'input';
         el.addEventListener(evt, rafThrottle(renderConvexityLab));
     });
+    document.getElementById('select-convex-surface')?.addEventListener('change', rafThrottle(renderConvexSurfaceLab));
+
+    // 4.8 Зачем нужны активации
+    document.getElementById('select-activation-why-mode')?.addEventListener('change', rafThrottle(renderActivationWhyLab));
 
     // 4.8 Каталог активаций
     ['select-act-type', 'slider-act-alpha', 'slider-act-x'].forEach(id => {
@@ -10702,14 +11449,22 @@ function initModule4Controls() {
 
     // Первичный рендер
     renderEpsDeltaLab();
+    renderEpsTrainer();
+    renderLimitSurfaceLab();
     renderDerivativeLab();
+    renderTangentPlaneLab();
     renderChainGraphLab();
+    renderDerivConstructor();
     resetOpt1dState();
     renderOpt1dLab();
     renderConvexityLab();
+    renderConvexSurfaceLab();
+    renderActivationWhyLab();
     renderActivationCatalogLab();
     renderVanishingGradientLab();
+    renderVanishingSurfaceLab();
     renderLossConvexityLab();
+    renderLossSurfacesLab();
     loadSeminar4Variant(1);
     loadLab4Variant(1);
 }
@@ -11027,6 +11782,435 @@ function renderEpsDeltaLab() {
     }
 }
 
+// 4.2 Тренажёр «Поймай предел»
+const EPS_TRAINER_TASKS = [
+    {
+        name: 'Непрерывная квадратичная',
+        latex: 'f(x) = 0.5x^2 + 0.5',
+        a: 1.0, L: 1.0, eps: 0.35,
+        xRange: [-1.5, 3.5], yRange: [-0.4, 5.5],
+        hasLimit: true, isContinuous: true,
+        evalFn: (x) => 0.5 * x * x + 0.5,
+        hole: null,
+        actual: { x: 1.0, y: 1.0 },
+        curve: () => {
+            const xs = [], ys = [];
+            for (let x = -1.5; x <= 3.501; x += 0.04) { xs.push(x); ys.push(0.5 * x * x + 0.5); }
+            return { xs, ys };
+        }
+    },
+    {
+        name: 'Непрерывная линейная',
+        latex: 'f(x) = 2x + 1',
+        a: 0.5, L: 2.0, eps: 0.30,
+        xRange: [-2.5, 3.0], yRange: [-4.0, 7.0],
+        hasLimit: true, isContinuous: true,
+        evalFn: (x) => 2 * x + 1,
+        hole: null,
+        actual: { x: 0.5, y: 2.0 },
+        curve: () => {
+            const xs = [], ys = [];
+            for (let x = -2.5; x <= 3.001; x += 0.04) { xs.push(x); ys.push(2 * x + 1); }
+            return { xs, ys };
+        }
+    },
+    {
+        name: 'Устранимый разрыв (дробь)',
+        latex: 'f(x) = \\dfrac{x^2 - 1}{x - 1}, \\quad f(1) = 3',
+        a: 1.0, L: 2.0, eps: 0.40,
+        xRange: [-1.0, 3.5], yRange: [-0.5, 5.5],
+        hasLimit: true, isContinuous: false,
+        evalFn: (x) => Math.abs(x - 1) < 1e-9 ? 3.0 : (x * x - 1) / (x - 1),
+        hole: { x: 1.0, y: 2.0 },
+        actual: { x: 1.0, y: 3.0 },
+        curve: () => {
+            const xs = [], ys = [];
+            for (let x = -1.0; x <= 3.501; x += 0.04) {
+                xs.push(x);
+                ys.push(Math.abs(x - 1) < 1e-9 ? null : (x * x - 1) / (x - 1));
+            }
+            return { xs, ys };
+        }
+    },
+    {
+        name: 'Устранимый разрыв (sinc)',
+        latex: 'f(x) = \\dfrac{\\sin 3x}{x}, \\quad f(0) = 1.5',
+        a: 0.0, L: 3.0, eps: 0.45,
+        xRange: [-2.5, 2.5], yRange: [-2.5, 4.5],
+        hasLimit: true, isContinuous: false,
+        evalFn: (x) => Math.abs(x) < 1e-9 ? 1.5 : Math.sin(3 * x) / x,
+        hole: { x: 0.0, y: 3.0 },
+        actual: { x: 0.0, y: 1.5 },
+        curve: () => {
+            const xs = [], ys = [];
+            for (let x = -2.5; x <= 2.501; x += 0.035) {
+                xs.push(x);
+                ys.push(Math.abs(x) < 1e-9 ? null : Math.sin(3 * x) / x);
+            }
+            return { xs, ys };
+        }
+    },
+    {
+        name: 'Устранимый разрыв (1 − cos x)/x²',
+        latex: 'f(x) = \\dfrac{1 - \\cos x}{x^2}, \\quad f(0) = 0',
+        a: 0.0, L: 0.5, eps: 0.15,
+        xRange: [-3.0, 3.0], yRange: [-0.4, 1.2],
+        hasLimit: true, isContinuous: false,
+        evalFn: (x) => Math.abs(x) < 1e-9 ? 0.0 : (1 - Math.cos(x)) / (x * x),
+        hole: { x: 0.0, y: 0.5 },
+        actual: { x: 0.0, y: 0.0 },
+        curve: () => {
+            const xs = [], ys = [];
+            for (let x = -3.0; x <= 3.001; x += 0.045) {
+                xs.push(x);
+                ys.push(Math.abs(x) < 1e-9 ? null : (1 - Math.cos(x)) / (x * x));
+            }
+            return { xs, ys };
+        }
+    },
+    {
+        name: 'Скачок (ступенька)',
+        latex: 'f(x) = \\begin{cases} 0, & x < 0 \\\\ 1, & x \\ge 0 \\end{cases}',
+        a: 0.0, L: 0.5, eps: 0.30,
+        xRange: [-2.5, 2.5], yRange: [-0.5, 1.7],
+        hasLimit: false, isContinuous: false,
+        evalFn: (x) => x >= 0 ? 1.0 : 0.0,
+        hole: { x: 0.0, y: 0.0 },
+        actual: { x: 0.0, y: 1.0 },
+        curve: () => {
+            const xs = [], ys = [];
+            for (let x = -2.5; x <= -0.02; x += 0.05) { xs.push(x); ys.push(0.0); }
+            xs.push(null); ys.push(null);
+            for (let x = 0.0; x <= 2.501; x += 0.05) { xs.push(x); ys.push(1.0); }
+            return { xs, ys };
+        }
+    },
+    {
+        name: 'Скачок с наклоном',
+        latex: 'f(x) = \\begin{cases} 1, & x < 0 \\\\ 3 + 0.5x, & x \\ge 0 \\end{cases}',
+        a: 0.0, L: 2.0, eps: 0.40,
+        xRange: [-2.5, 2.5], yRange: [0.0, 5.0],
+        hasLimit: false, isContinuous: false,
+        evalFn: (x) => x < 0 ? 1.0 : 3 + 0.5 * x,
+        hole: { x: 0.0, y: 1.0 },
+        actual: { x: 0.0, y: 3.0 },
+        curve: () => {
+            const xs = [], ys = [];
+            for (let x = -2.5; x <= -0.02; x += 0.05) { xs.push(x); ys.push(1.0); }
+            xs.push(null); ys.push(null);
+            for (let x = 0.0; x <= 2.501; x += 0.05) { xs.push(x); ys.push(3 + 0.5 * x); }
+            return { xs, ys };
+        }
+    },
+    {
+        name: 'Полюс 1/x²',
+        latex: 'f(x) = \\dfrac{1}{x^2}',
+        a: 0.0, L: 0.0, eps: 0.50,
+        xRange: [-2.5, 2.5], yRange: [-1.0, 10.0],
+        hasLimit: false, isContinuous: false,
+        evalFn: (x) => Math.abs(x) < 1e-9 ? Infinity : 1 / (x * x),
+        hole: null,
+        actual: null,
+        curve: () => {
+            const xs = [], ys = [];
+            for (let x = -2.5; x <= -0.12; x += 0.03) { xs.push(x); ys.push(1 / (x * x)); }
+            xs.push(null); ys.push(null);
+            for (let x = 0.12; x <= 2.501; x += 0.03) { xs.push(x); ys.push(1 / (x * x)); }
+            return { xs, ys };
+        }
+    },
+    {
+        name: 'Полюс 0.7/x',
+        latex: 'f(x) = \\dfrac{0.7}{x}',
+        a: 0.0, L: 0.0, eps: 0.40,
+        xRange: [-2.5, 2.5], yRange: [-5.0, 5.0],
+        hasLimit: false, isContinuous: false,
+        evalFn: (x) => Math.abs(x) < 1e-9 ? Infinity : 0.7 / x,
+        hole: null,
+        actual: null,
+        curve: () => {
+            const xs = [], ys = [];
+            for (let x = -2.5; x <= -0.05; x += 0.025) { xs.push(x); ys.push(0.7 / x); }
+            xs.push(null); ys.push(null);
+            for (let x = 0.05; x <= 2.501; x += 0.025) { xs.push(x); ys.push(0.7 / x); }
+            return { xs, ys };
+        }
+    },
+    {
+        name: 'Устранимый разрыв (куб)',
+        latex: 'f(x) = \\dfrac{x^3 - 8}{x - 2}, \\quad f(2) = 5',
+        a: 2.0, L: 12.0, eps: 2.0,
+        xRange: [-0.5, 4.0], yRange: [-2.0, 30.0],
+        hasLimit: true, isContinuous: false,
+        evalFn: (x) => Math.abs(x - 2) < 1e-9 ? 5.0 : (x * x * x - 8) / (x - 2),
+        hole: { x: 2.0, y: 12.0 },
+        actual: { x: 2.0, y: 5.0 },
+        curve: () => {
+            const xs = [], ys = [];
+            for (let x = -0.5; x <= 4.001; x += 0.04) {
+                xs.push(x);
+                ys.push(Math.abs(x - 2) < 1e-9 ? null : (x * x * x - 8) / (x - 2));
+            }
+            return { xs, ys };
+        }
+    }
+];
+
+const epsTrainerState = {
+    index: 0,
+    attempts: 0,
+    correct: 0,
+    solved: false,
+    lastAttempt: null
+};
+
+function epsTrainerCurrentTask() {
+    return EPS_TRAINER_TASKS[epsTrainerState.index] || EPS_TRAINER_TASKS[0];
+}
+
+function epsTrainerDeviation(task, delta) {
+    let maxDev = 0;
+    const samples = 400;
+    for (let i = 1; i < samples; i++) {
+        const x = (task.a - delta) + (2 * delta * i) / samples;
+        if (Math.abs(x - task.a) < 1e-5) continue;
+        const val = task.evalFn(x);
+        const dev = Number.isFinite(val) ? Math.abs(val - task.L) : Infinity;
+        if (dev > maxDev) maxDev = dev;
+    }
+    return maxDev;
+}
+
+function updateEpsTrainerTaskBox(task) {
+    const box = document.getElementById('eps-trainer-task');
+    if (box) {
+        box.innerHTML = `
+            <div class="callout-title">Задача: ${task.name}</div>
+            <div style="font-size:1.02rem; margin-bottom:0.35rem;">$$${task.latex}$$</div>
+            <div style="font-size:0.9rem; color:var(--text-secondary);">
+                Точка $a = ${task.a.toFixed(2)}$, кандидат на предел $L = ${task.L.toFixed(2)}$,
+                допуск $\\varepsilon = ${task.eps.toFixed(2)}$.
+            </div>
+        `;
+        safeRenderMath(box);
+    }
+    const scoreEl = document.getElementById('eps-trainer-score');
+    if (scoreEl) {
+        scoreEl.textContent = `Счёт: ${epsTrainerState.correct} / ${epsTrainerState.attempts}`;
+    }
+}
+
+function renderEpsTrainer() {
+    const plotEl = document.getElementById('plot-eps-trainer');
+    if (!plotEl || !window.Plotly) return;
+
+    const task = epsTrainerCurrentTask();
+    const slider = document.getElementById('slider-eps-trainer-delta');
+    const delta = parseFloat(slider?.value || '0.50');
+    if (slider) slider.disabled = epsTrainerState.solved;
+    const spanDelta = document.getElementById('val-eps-trainer-delta');
+    if (spanDelta) spanDelta.textContent = delta.toFixed(2);
+
+    updateEpsTrainerTaskBox(task);
+
+    const maxDev = epsTrainerDeviation(task, delta);
+    const last = epsTrainerState.lastAttempt;
+    const answeredWithDelta = last && !last.claimNoLimit;
+    const bandFill = answeredWithDelta
+        ? (last.correct ? 'rgba(95, 122, 78, 0.16)' : 'rgba(179, 74, 59, 0.15)')
+        : 'rgba(184, 134, 59, 0.12)';
+    const bandLine = answeredWithDelta ? (last.correct ? '#5f7a4e' : '#b34a3b') : '#b8863b';
+
+    const curve = task.curve();
+    const traces = [
+        { x: curve.xs, y: curve.ys, mode: 'lines', name: 'f(x)', line: { color: '#75523c', width: 3 } }
+    ];
+    if (task.hole) {
+        traces.push({
+            x: [task.hole.x], y: [task.hole.y], mode: 'markers', name: 'Выколотая точка (предел)',
+            marker: { color: '#ffffff', size: 10, line: { color: '#2a1d17', width: 2.2 } }
+        });
+    }
+    if (task.actual) {
+        traces.push({
+            x: [task.actual.x], y: [task.actual.y], mode: 'markers', name: 'Значение f(a)',
+            marker: { color: '#2a1d17', size: 9 }
+        });
+    }
+
+    const probeXs = [task.a - delta, task.a - delta / 2, task.a + delta / 2, task.a + delta];
+    const probeYs = probeXs.map(x => {
+        const val = task.evalFn(x);
+        return Number.isFinite(val) ? val : null;
+    });
+    traces.push({
+        x: probeXs, y: probeYs, mode: 'markers', name: 'Пробные точки внутри δ',
+        marker: { color: '#b8863b', size: 7, symbol: 'circle-open', line: { width: 2 } }
+    });
+
+    const layout = {
+        title: {
+            text: `δ = ${delta.toFixed(2)}: проверьте весь ε-коридор слева и справа от a = ${task.a.toFixed(2)}`,
+            font: { size: 13, color: '#2a1d17' }
+        },
+        height: 420,
+        autosize: true,
+        showlegend: true,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        margin: { l: 48, r: 20, t: 45, b: 85 },
+        xaxis: { title: 'x', range: task.xRange, zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        yaxis: { title: 'f(x)', range: task.yRange, zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.18, yanchor: 'top' },
+        shapes: [
+            {
+                type: 'rect', xref: 'paper', yref: 'y', x0: 0, x1: 1,
+                y0: task.L - task.eps, y1: task.L + task.eps,
+                fillcolor: 'rgba(184, 134, 59, 0.13)',
+                line: { color: '#b8863b', width: 1.2, dash: 'dash' },
+                layer: 'below'
+            },
+            {
+                type: 'rect', xref: 'x', yref: 'paper',
+                x0: task.a - delta, x1: task.a + delta, y0: 0, y1: 1,
+                fillcolor: bandFill,
+                line: { color: bandLine, width: 1.5, dash: 'dot' },
+                layer: 'below'
+            },
+            {
+                type: 'line', xref: 'x', yref: 'paper', x0: task.a, x1: task.a, y0: 0, y1: 1,
+                line: { color: '#2a1d17', width: 1, dash: 'dash' },
+                layer: 'below'
+            }
+        ]
+    };
+
+    Plotly.newPlot(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+
+    const tableEl = document.getElementById('eps-trainer-table');
+    if (tableEl) {
+        const rows = [];
+        [delta, delta / 2, delta / 4].forEach((off, idx) => {
+            [task.a - off, task.a + off].forEach((x, side) => {
+                const val = task.evalFn(x);
+                const dev = Number.isFinite(val) ? Math.abs(val - task.L) : Infinity;
+                const ok = dev < task.eps;
+                rows.push(`
+                    <tr>
+                        <td>${['δ', 'δ/2', 'δ/4'][idx]}</td>
+                        <td>${side === 0 ? 'слева' : 'справа'}</td>
+                        <td><code>${x.toFixed(3)}</code></td>
+                        <td><code>${Number.isFinite(val) ? val.toFixed(4) : '∞'}</code></td>
+                        <td><code>${Number.isFinite(dev) ? dev.toFixed(4) : '∞'}</code></td>
+                        <td>${ok ? '<b style="color:var(--success);">в коридоре</b>' : '<b style="color:var(--danger);">вне коридора</b>'}</td>
+                    </tr>
+                `);
+            });
+        });
+        tableEl.innerHTML = `
+            <table class="data-table">
+                <thead>
+                    <tr><th>Отступ</th><th>Сторона</th><th>x</th><th>f(x)</th><th>|f(x) − L|</th><th>Проверка ε</th></tr>
+                </thead>
+                <tbody>${rows.join('')}</tbody>
+            </table>
+        `;
+    }
+
+    const feedback = document.getElementById('eps-trainer-feedback');
+    if (!feedback) return;
+
+    if (epsTrainerState.solved) {
+        const why = task.hasLimit
+            ? `Все значения в $0 < |x - a| < \\delta$ отклонились от $L$ не больше чем на <code>${(last && !last.claimNoLimit ? last.maxDev : maxDev).toFixed(4)}</code>, а это меньше $\\varepsilon = ${task.eps.toFixed(2)}$.`
+            : `Вы верно заметили: ${task.name.toLowerCase().includes('скач') ? 'левый и правый пределы различны — единого предела нет' : 'функция неограниченно растёт у точки — конечного предела нет'}.`;
+        feedback.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <h4 style="margin:0; color:var(--success);">Верно!</h4>
+                <span class="badge" style="background:var(--success); color:#ffffff;">Попыток: ${epsTrainerState.attempts}</span>
+            </div>
+            <div style="font-size:0.9rem; color:var(--text-secondary); margin-top:0.4rem; line-height:1.6;">${why}</div>
+        `;
+        safeRenderMath(feedback);
+        return;
+    }
+
+    if (!last) {
+        feedback.innerHTML = `
+            <h4 style="margin-top:0; color:${epsTrainerState.attempts > 0 ? 'var(--danger)' : 'var(--primary)'};">${epsTrainerState.attempts > 0 ? 'Попробуйте ещё раз' : 'Как играть'}</h4>
+            <div style="font-size:0.9rem; color:var(--text-secondary); line-height:1.6;">
+                Двигайте $\\delta$ и смотрите на пробные точки: все они должны попасть в горизонтальный коридор
+                шириной $2\\varepsilon$ вокруг $L$. Когда найдёте подходящее $\\delta$, нажмите «Проверить $\\delta$».
+                Если график рвётся (скачок) или уходит в бесконечность (полюс), жмите «Предела нет».
+                <br>Попыток в задаче может быть сколько угодно — каждая проверка засчитывается в счёт.
+            </div>
+        `;
+        safeRenderMath(feedback);
+        return;
+    }
+
+    let reason = '';
+    if (last.claimNoLimit) {
+        reason = `Предел в этой задаче <b>существует</b>. Вернитесь к ползунку $\\delta$ и нажмите «Проверить $\\delta$»: нужно найти полосу, целиком лежащую внутри коридора.`;
+    } else if (!task.hasLimit) {
+        reason = task.name.toLowerCase().includes('скач')
+            ? `Слева и справа от $a = ${task.a.toFixed(2)}$ функция стремится к разным значениям, поэтому никакое $\\delta$ не удержит её в одном коридоре. Нажмите «Предела нет».`
+            : `При приближении к $a = ${task.a.toFixed(2)}$ значения неограниченно растут по модулю, поэтому конечного предела не существует. Нажмите «Предела нет».`;
+    } else {
+        reason = `Максимальное отклонение в выбранной полосе: <code>${Number.isFinite(last.maxDev) ? last.maxDev.toFixed(4) : '∞'}</code>,
+                а допуск $\\varepsilon = ${task.eps.toFixed(2)}$. Уменьшите $\\delta$: вся полоса должна лежать внутри коридора.`;
+    }
+
+    feedback.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <h4 style="margin:0; color:var(--danger);">Пока не попали</h4>
+            <span class="badge" style="background:var(--danger); color:#ffffff;">Попытка ${epsTrainerState.attempts}</span>
+        </div>
+        <div style="font-size:0.9rem; color:var(--text-secondary); margin-top:0.4rem; line-height:1.6;">
+            ${reason}
+            <br>Можно попробовать снова: измените $\\delta$ или выберите другой ответ.
+        </div>
+    `;
+    safeRenderMath(feedback);
+}
+
+function submitEpsTrainer(claimNoLimit) {
+    if (epsTrainerState.solved) return;
+    const task = epsTrainerCurrentTask();
+    const slider = document.getElementById('slider-eps-trainer-delta');
+    const delta = parseFloat(slider?.value || '0.50');
+    const maxDev = epsTrainerDeviation(task, delta);
+
+    const correct = claimNoLimit
+        ? !task.hasLimit
+        : (task.hasLimit && maxDev < task.eps);
+
+    epsTrainerState.attempts += 1;
+    epsTrainerState.lastAttempt = { claimNoLimit, delta, maxDev, correct };
+    if (correct) {
+        epsTrainerState.solved = true;
+        epsTrainerState.correct += 1;
+    }
+    renderEpsTrainer();
+}
+
+function onEpsTrainerDeltaInput() {
+    if (!epsTrainerState.solved) epsTrainerState.lastAttempt = null;
+    renderEpsTrainer();
+}
+
+function newEpsTrainerTask() {
+    epsTrainerState.index = (epsTrainerState.index + 1) % EPS_TRAINER_TASKS.length;
+    epsTrainerState.solved = false;
+    epsTrainerState.lastAttempt = null;
+    const slider = document.getElementById('slider-eps-trainer-delta');
+    if (slider) {
+        slider.value = '0.50';
+        slider.disabled = false;
+    }
+    renderEpsTrainer();
+}
+
 // 4.3 Стенд касательной, секущей и конечных разностей
 function renderDerivativeLab() {
     const plotEl = document.getElementById('plot-deriv-tangent');
@@ -11316,6 +12500,276 @@ function renderChainGraphLab() {
     }
 }
 
+// 4.4 Конструктор производной: f(x) = g(u(x))
+const DERIV_CTOR_OUTERS = {
+    square: {
+        label: 'u²',
+        compose: (u) => `\\left(${u}\\right)^2`,
+        derivExpr: (u) => `2\\left(${u}\\right)`,
+        fn: (u) => u * u,
+        d: (u) => 2 * u
+    },
+    sin: {
+        label: 'sin u',
+        compose: (u) => `\\sin\\left(${u}\\right)`,
+        derivExpr: (u) => `\\cos\\left(${u}\\right)`,
+        fn: (u) => Math.sin(u),
+        d: (u) => Math.cos(u)
+    },
+    exp: {
+        label: 'e^u',
+        compose: (u) => `e^{${u}}`,
+        derivExpr: (u) => `e^{${u}}`,
+        fn: (u) => Math.exp(u),
+        d: (u) => Math.exp(u)
+    },
+    ln: {
+        label: 'ln u',
+        compose: (u) => `\\ln\\left(${u}\\right)`,
+        derivExpr: (u) => `\\dfrac{1}{${u}}`,
+        fn: (u) => Math.log(u),
+        d: (u) => 1 / u,
+        domain: (u) => u > 0
+    },
+    sigmoid: {
+        label: 'σ(u)',
+        compose: (u) => `\\sigma\\left(${u}\\right)`,
+        derivExpr: (u) => `\\sigma\\left(${u}\\right)\\left(1-\\sigma\\left(${u}\\right)\\right)`,
+        fn: (u) => 1 / (1 + Math.exp(-u)),
+        d: (u) => {
+            const s = 1 / (1 + Math.exp(-u));
+            return s * (1 - s);
+        }
+    },
+    tanh: {
+        label: 'tanh u',
+        compose: (u) => `\\tanh\\left(${u}\\right)`,
+        derivExpr: (u) => `1-\\tanh^2\\left(${u}\\right)`,
+        fn: (u) => Math.tanh(u),
+        d: (u) => 1 - Math.tanh(u) * Math.tanh(u)
+    },
+    softplus: {
+        label: 'ln(1 + e^u)',
+        compose: (u) => `\\ln\\left(1+e^{${u}}\\right)`,
+        derivExpr: (u) => `\\sigma\\left(${u}\\right)`,
+        fn: (u) => u > 30 ? u : Math.log1p(Math.exp(u)),
+        d: (u) => 1 / (1 + Math.exp(-u))
+    }
+};
+
+const DERIV_CTOR_INNERS = {
+    linear: {
+        label: 'w·x + b',
+        expr: (w, b) => `${w.toFixed(2)}x ${b >= 0 ? '+' : '-'} ${Math.abs(b).toFixed(2)}`,
+        dexpr: (w) => w.toFixed(2),
+        fn: (x, w, b) => w * x + b,
+        d: (x, w, b) => w
+    },
+    quad: {
+        label: 'w·x² + b',
+        expr: (w, b) => `${w.toFixed(2)}x^2 ${b >= 0 ? '+' : '-'} ${Math.abs(b).toFixed(2)}`,
+        dexpr: (w) => `${(2 * w).toFixed(2)}x`,
+        fn: (x, w, b) => w * x * x + b,
+        d: (x, w, b) => 2 * w * x
+    },
+    sin: {
+        label: 'w·sin x + b',
+        expr: (w, b) => `${w.toFixed(2)}\\sin x ${b >= 0 ? '+' : '-'} ${Math.abs(b).toFixed(2)}`,
+        dexpr: (w) => `${w.toFixed(2)}\\cos x`,
+        fn: (x, w, b) => w * Math.sin(x) + b,
+        d: (x, w, b) => w * Math.cos(x)
+    },
+    exp: {
+        label: 'w·e^x + b',
+        expr: (w, b) => `${w.toFixed(2)}e^x ${b >= 0 ? '+' : '-'} ${Math.abs(b).toFixed(2)}`,
+        dexpr: (w) => `${w.toFixed(2)}e^x`,
+        fn: (x, w, b) => w * Math.exp(x) + b,
+        d: (x, w, b) => w * Math.exp(x)
+    }
+};
+
+function derivCtorRange(values, fallback) {
+    const finite = values.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+    if (!finite.length) return fallback;
+    const lo = finite[Math.floor(finite.length * 0.02)];
+    const hi = finite[Math.floor(finite.length * 0.98)];
+    if (!Number.isFinite(lo) || !Number.isFinite(hi)) return fallback;
+    if (hi - lo < 1e-9) return [lo - 1, hi + 1];
+    const pad = 0.12 * (hi - lo);
+    return [lo - pad, hi + pad];
+}
+
+function renderDerivConstructor() {
+    const plotEl = document.getElementById('plot-deriv-constructor');
+    if (!plotEl || !window.Plotly) return;
+
+    const outerKey = document.getElementById('select-deriv-outer')?.value || 'square';
+    const innerKey = document.getElementById('select-deriv-inner')?.value || 'linear';
+    const outer = DERIV_CTOR_OUTERS[outerKey] || DERIV_CTOR_OUTERS.square;
+    const inner = DERIV_CTOR_INNERS[innerKey] || DERIV_CTOR_INNERS.linear;
+    const w = parseFloat(document.getElementById('slider-deriv-ctor-w')?.value || '1.20');
+    const b = parseFloat(document.getElementById('slider-deriv-ctor-b')?.value || '0.30');
+    const x0 = parseFloat(document.getElementById('slider-deriv-ctor-x0')?.value || '1.00');
+
+    const spanW = document.getElementById('val-deriv-ctor-w');
+    const spanB = document.getElementById('val-deriv-ctor-b');
+    const spanX0 = document.getElementById('val-deriv-ctor-x0');
+    if (spanW) spanW.textContent = w.toFixed(2);
+    if (spanB) spanB.textContent = b.toFixed(2);
+    if (spanX0) spanX0.textContent = x0.toFixed(2);
+
+    const badge = document.getElementById('deriv-constructor-badge');
+    if (badge) badge.textContent = `g(u) = ${outer.label}`;
+
+    const xMin = -2.0;
+    const xMax = 2.0;
+    const step = 0.025;
+    const xs = [];
+    const fVals = [];
+    const dfVals = [];
+    const uVals = [];
+
+    for (let x = xMin; x <= xMax + 1e-9; x += step) {
+        const u = inner.fn(x, w, b);
+        const du = inner.d(x, w, b);
+        const valid = Number.isFinite(u) && (!outer.domain || outer.domain(u));
+        const f = valid ? outer.fn(u) : NaN;
+        const df = valid && Number.isFinite(du) ? outer.d(u) * du : NaN;
+        xs.push(x);
+        uVals.push(u);
+        fVals.push(Number.isFinite(f) && Math.abs(f) < 1e8 ? f : NaN);
+        dfVals.push(Number.isFinite(df) && Math.abs(df) < 1e8 ? df : NaN);
+    }
+
+    const u0 = inner.fn(x0, w, b);
+    const valid0 = Number.isFinite(u0) && (!outer.domain || outer.domain(u0));
+    const f0 = valid0 ? outer.fn(u0) : NaN;
+    const gPrime0 = valid0 ? outer.d(u0) : NaN;
+    const uPrime0 = inner.d(x0, w, b);
+    const df0 = valid0 ? gPrime0 * uPrime0 : NaN;
+
+    const tangentSpan = 0.55;
+    const tangentXs = [x0 - tangentSpan, x0 + tangentSpan];
+    const tangentYs = Number.isFinite(df0)
+        ? tangentXs.map((x) => f0 + df0 * (x - x0))
+        : [null, null];
+
+    const fRangeVals = fVals.concat(tangentYs, Number.isFinite(f0) ? [f0] : []);
+    const fRange = derivCtorRange(fRangeVals, [-2, 2]);
+    const dfRange = derivCtorRange(dfVals.concat(Number.isFinite(df0) ? [df0] : []), [-2, 2]);
+
+    const traces = [
+        {
+            x: xs, y: fVals, mode: 'lines', name: 'f(x) = g(u(x))',
+            line: { color: '#75523c', width: 3 }
+        },
+        {
+            x: xs, y: dfVals, mode: 'lines', name: "f'(x)",
+            yaxis: 'y2', line: { color: '#5f7a4e', width: 2.2, dash: 'dash' }
+        }
+    ];
+    if (Number.isFinite(df0)) {
+        traces.push({
+            x: tangentXs, y: tangentYs, mode: 'lines', name: `Касательная (наклон ${df0.toFixed(3)})`,
+            line: { color: '#b34a3b', width: 1.8, dash: 'dot' }
+        });
+    }
+    if (Number.isFinite(f0)) {
+        traces.push({
+            x: [x0], y: [f0], mode: 'markers', name: `Точка x₀ = ${x0.toFixed(2)}`,
+            marker: { color: '#2a1d17', size: 10, line: { color: '#ffffff', width: 2 } }
+        });
+    }
+
+    const layout = {
+        title: {
+            text: `Собранная композиция и её производная (справа — масштаб f')`,
+            font: { size: 13, color: '#2a1d17' }
+        },
+        height: 420,
+        autosize: true,
+        showlegend: true,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        margin: { l: 52, r: 52, t: 45, b: 85 },
+        xaxis: { title: 'x', range: [xMin, xMax], zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        yaxis: { title: 'f(x)', range: fRange, zeroline: true, zerolinecolor: '#d4c5b9', gridcolor: '#f0ece6' },
+        yaxis2: { title: "f'(x)", overlaying: 'y', side: 'right', range: dfRange, showgrid: false, zeroline: false },
+        legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.18, yanchor: 'top' }
+    };
+
+    Plotly.newPlot(plotEl, traces, layout, { responsive: true, displayModeBar: false });
+
+    const box = document.getElementById('deriv-constructor-breakdown');
+    if (!box) return;
+
+    const innerLatex = inner.expr(w, b);
+    const innerDerivLatex = inner.dexpr(w);
+    const composedLatex = outer.compose(innerLatex);
+    const outerDerivLatex = outer.derivExpr(innerLatex);
+
+    const h = 1e-5;
+    const fPlus = outer.domain && !outer.domain(inner.fn(x0 + h, w, b)) ? NaN : outer.fn(inner.fn(x0 + h, w, b));
+    const fMinus = outer.domain && !outer.domain(inner.fn(x0 - h, w, b)) ? NaN : outer.fn(inner.fn(x0 - h, w, b));
+    const fd = (Number.isFinite(fPlus) && Number.isFinite(fMinus)) ? (fPlus - fMinus) / (2 * h) : NaN;
+
+    const validNote = valid0
+        ? ''
+        : `<div class="callout callout-warning" style="margin-top:0.8rem; margin-bottom:0;">
+                <b>В точке $x_0$ композиция не определена:</b> для внешней функции $${outer.label}$ требуется
+                $u(x_0) ${outerKey === 'ln' ? '> 0' : ''}$, а получилось $u(x_0) = ${Number.isFinite(u0) ? u0.toFixed(4) : '\\text{не определено}'}$.
+                Сдвиньте $w$, $b$ или $x_0$ в область определения.
+           </div>`;
+
+    box.innerHTML = `
+        <div class="formula-box" style="margin-top:0; text-align:left;">
+            $$f(x) = ${composedLatex}, \\qquad f'(x) = ${outerDerivLatex} \\cdot \\left(${innerDerivLatex}\\right)$$
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Звено</th>
+                    <th>Прямой ход в $x_0 = ${x0.toFixed(2)}$</th>
+                    <th>Локальная производная</th>
+                    <th>Вклад в $f'(x_0)$</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>Внутреннее $u(x)$</b></td>
+                    <td>$u(x_0) = ${Number.isFinite(u0) ? u0.toFixed(4) : '\\text{—}'}$</td>
+                    <td>$u'(x_0) = ${Number.isFinite(uPrime0) ? uPrime0.toFixed(4) : '\\text{—}'}$</td>
+                    <td>множитель $u'(x_0)$</td>
+                </tr>
+                <tr>
+                    <td><b>Внешнее $g(u)$</b></td>
+                    <td>$g(u_0) = ${Number.isFinite(f0) ? f0.toFixed(4) : '\\text{—}'}$</td>
+                    <td>$g'(u_0) = ${Number.isFinite(gPrime0) ? gPrime0.toFixed(4) : '\\text{—}'}$</td>
+                    <td>множитель $g'(u_0)$</td>
+                </tr>
+                <tr>
+                    <td><b>Композиция $f$</b></td>
+                    <td>$f(x_0) = ${Number.isFinite(f0) ? f0.toFixed(4) : '\\text{—}'}$</td>
+                    <td>$f'(x_0) = g'(u_0)\\,u'(x_0)$</td>
+                    <td><b>${Number.isFinite(df0) ? df0.toFixed(5) : '—'}</b></td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="callout callout-theory" style="margin-top:0.9rem; margin-bottom:0;">
+            <b>Разбор по цепному правилу:</b>
+            $f'(x_0) = ${Number.isFinite(gPrime0) ? gPrime0.toFixed(4) : '?'} \\cdot ${Number.isFinite(uPrime0) ? uPrime0.toFixed(4) : '?'} = ${Number.isFinite(df0) ? df0.toFixed(5) : '?'}$.
+            <br>
+            <span style="font-size:0.88rem; color:var(--text-secondary);">
+                Проверка центральной разностью ($h = 10^{-5}$):
+                <code>${Number.isFinite(fd) ? fd.toFixed(5) : '—'}</code>
+                ${Number.isFinite(fd) && Number.isFinite(df0) ? `&nbsp;|&nbsp; расхождение <code>${Math.abs(fd - df0).toExponential(2)}</code>` : ''}
+            </span>
+        </div>
+        ${validNote}
+    `;
+    safeRenderMath(box);
+}
+
 // 4.6 Одномерная оптимизация: Градиентный спуск vs Метод Ньютона
 const OPT1D_PRESETS = {
     bimodal: {
@@ -11386,29 +12840,59 @@ function advanceSingleOpt1dMethod(tracker, evalFn, mode, lr) {
     }
     const w = tracker.history[tracker.history.length - 1];
     const { dy, d2y } = evalFn(w);
+    const pureNewton = mode === 'newton_pure';
 
     if (Math.abs(dy) < 1e-4) {
-        tracker.status = 'converged';
         if (d2y > 1e-4) {
+            tracker.status = 'converged';
             tracker.note = 'Сошёлся к локальному минимуму ($f\'\' > 0$)';
-        } else if (d2y < -1e-4) {
-            tracker.note = 'Остановился в локальном максимуме ($f\'\' < 0$)!';
-        } else {
-            tracker.note = 'Стационарная точка с $f\'\' \\approx 0$ (плато/перегиб)';
+            return;
         }
+        if (d2y < -1e-4) {
+            if (pureNewton) {
+                tracker.status = 'converged';
+                tracker.note = 'Остановился в локальном максимуме ($f\'\' < 0$)!';
+                return;
+            }
+            // Защищённый Ньютон: в стационарном максимуме градиент нулевой,
+            // поэтому выходим из ловушки малым шагом в более низкую сторону.
+            const escape = Math.max(0.4, Math.min(1.2, lr * 2));
+            const rightW = w + escape;
+            const leftW = w - escape;
+            const rightY = evalFn(rightW).y;
+            const leftY = evalFn(leftW).y;
+            const nextW = Number.isFinite(rightY) && (!Number.isFinite(leftY) || rightY <= leftY)
+                ? rightW
+                : leftW;
+            tracker.history.push(nextW);
+            tracker.status = 'running';
+            tracker.note = 'Защита от максимума: $f\'\' < 0$ и $f\' \\approx 0$, выходим из вершины малым возмущением';
+            return;
+        }
+        tracker.status = 'converged';
+        tracker.note = 'Стационарная точка с $f\'\' \\approx 0$ (плато/перегиб)';
         return;
     }
 
     let nextW;
+    let noteOverride = '';
     if (mode === 'gd') {
         nextW = w - lr * dy;
-    } else {
+    } else if (pureNewton) {
         if (Math.abs(d2y) < 1e-5) {
             tracker.status = 'stalled';
             tracker.note = 'Остановлен: $f\'\'(w_t) \\approx 0$, деление на ноль запрещено';
             return;
         }
         nextW = w - dy / d2y;
+    } else {
+        // Защищённый Ньютон использует кривизну только там, где модель выпукла.
+        if (d2y > 1e-5) {
+            nextW = w - dy / d2y;
+        } else {
+            nextW = w - lr * dy;
+            noteOverride = 'Защита: $f\'\'(w_t) \\le 0$, шаг Ньютона заменён на градиентный спуск';
+        }
     }
 
     if (!Number.isFinite(nextW) || Math.abs(nextW) > 15) {
@@ -11423,17 +12907,27 @@ function advanceSingleOpt1dMethod(tracker, evalFn, mode, lr) {
     tracker.history.push(nextW);
     const nextEval = evalFn(nextW);
     if (Math.abs(nextEval.dy) < 1e-4) {
-        tracker.status = 'converged';
         if (nextEval.d2y > 1e-4) {
+            tracker.status = 'converged';
             tracker.note = 'Сошёлся к локальному минимуму ($f\'\' > 0$)';
         } else if (nextEval.d2y < -1e-4) {
-            tracker.note = 'Ловушка максимума ($f\'\' < 0$): метод зашёл на вершину';
+            if (pureNewton) {
+                tracker.status = 'converged';
+                tracker.note = 'Ловушка максимума ($f\'\' < 0$): метод зашёл на вершину';
+            } else {
+                tracker.status = 'running';
+                tracker.note = 'Защита: попали в стационарный максимум, следующим шагом выйдем из него';
+            }
         } else {
+            tracker.status = 'converged';
             tracker.note = 'Достигнута стационарная точка ($f\' \\approx 0, f\'\' \\approx 0$)';
         }
+    } else if (noteOverride) {
+        tracker.status = 'running';
+        tracker.note = noteOverride;
     } else if (mode === 'newton' && d2y < -1e-4) {
         tracker.status = 'running';
-        tracker.note = 'Внимание: $f\'\'(w_t) < 0$, чистый Ньютон движется к максимуму';
+        tracker.note = 'Защита: $f\'\'(w_t) < 0$, движемся в сторону спуска, а не к максимуму';
     } else {
         tracker.status = 'running';
         tracker.note = 'Выполняется спуск';
@@ -11445,13 +12939,20 @@ function stepOpt1dSimulation() {
     const preset = OPT1D_PRESETS[fType] || OPT1D_PRESETS.bimodal;
     const methodMode = document.getElementById('select-opt1d-method')?.value || 'both';
     const lr = parseFloat(document.getElementById('slider-opt1d-lr')?.value || '0.20');
+    const gdActive = methodMode === 'both' || methodMode === 'gd';
+    const newtonActive = methodMode === 'both' || methodMode === 'newton' || methodMode === 'newton_pure';
 
     opt1dState.step += 1;
-    if (methodMode === 'both' || methodMode === 'gd') {
+    if (gdActive) {
         advanceSingleOpt1dMethod(opt1dState.gd, preset.evalFn, 'gd', lr);
     }
-    if (methodMode === 'both' || methodMode === 'newton') {
-        advanceSingleOpt1dMethod(opt1dState.newton, preset.evalFn, 'newton', lr);
+    if (newtonActive) {
+        advanceSingleOpt1dMethod(
+            opt1dState.newton,
+            preset.evalFn,
+            methodMode === 'newton_pure' ? 'newton_pure' : 'newton',
+            lr
+        );
     }
 }
 
@@ -11468,13 +12969,15 @@ function toggleOpt1dAnimation() {
     const methodMode = document.getElementById('select-opt1d-method')?.value || 'both';
     const playBtn = document.getElementById('btn-opt1d-play');
     if (playBtn) playBtn.textContent = 'Пауза';
+    const gdActive = methodMode === 'both' || methodMode === 'gd';
+    const newtonActive = methodMode === 'both' || methodMode === 'newton' || methodMode === 'newton_pure';
 
     opt1dState.timerId = setInterval(() => {
         stepOpt1dSimulation();
         renderOpt1dLab();
 
-        const gdDone = methodMode === 'newton' || isOpt1dMethodFinished(opt1dState.gd);
-        const ntDone = methodMode === 'gd' || isOpt1dMethodFinished(opt1dState.newton);
+        const gdDone = !gdActive || isOpt1dMethodFinished(opt1dState.gd);
+        const ntDone = !newtonActive || isOpt1dMethodFinished(opt1dState.newton);
         if ((gdDone && ntDone) || opt1dState.step >= 60) {
             stopOpt1dAnimation();
         }
@@ -11588,11 +13091,14 @@ function renderOpt1dLab() {
         });
     };
 
+    const newtonActive = methodMode === 'both' || methodMode === 'newton' || methodMode === 'newton_pure';
+    const newtonLabel = methodMode === 'newton_pure' ? 'Чистый Ньютон' : 'Ньютон (с защитой)';
+
     if (methodMode === 'both' || methodMode === 'gd') {
         addMethodTraces(opt1dState.gd, 'GD', '#5f7a4e', 'circle');
     }
-    if (methodMode === 'both' || methodMode === 'newton') {
-        addMethodTraces(opt1dState.newton, 'Ньютон', '#b34a3b', 'diamond');
+    if (newtonActive) {
+        addMethodTraces(opt1dState.newton, newtonLabel, '#b34a3b', 'diamond');
     }
 
     const layout = {
@@ -11616,14 +13122,21 @@ function renderOpt1dLab() {
         if (methodMode === 'both' || methodMode === 'gd') {
             rowsHtml += formatOpt1dStatusRow(`Градиентный спуск ($\\eta = ${lr.toFixed(2)}$)`, '#5f7a4e', opt1dState.gd, preset.evalFn);
         }
-        if (methodMode === 'both' || methodMode === 'newton') {
-            rowsHtml += formatOpt1dStatusRow('Метод Ньютона', '#b34a3b', opt1dState.newton, preset.evalFn);
+        if (methodMode === 'both' || methodMode === 'newton' || methodMode === 'newton_pure') {
+            rowsHtml += formatOpt1dStatusRow(newtonLabel, '#b34a3b', opt1dState.newton, preset.evalFn);
         }
+        const modeHint = methodMode === 'newton_pure'
+            ? `<div class="callout callout-warning" style="margin-top:0.8rem; margin-bottom:0;">
+                    <b>Почему шарик может замереть на вершине:</b> чистый Ньютон ищет корень $f'(w)=0$, а не минимум.
+                    В точке максимума $f'=0$ и $f''<0$ — это тоже корень, поэтому метод останавливается. Выберите режим «с защитой», чтобы выйти из ловушки.
+               </div>`
+            : '';
         infoBox.innerHTML = `
             <h4 style="margin-top:0; color:var(--primary);">Диагностика на шаге $t = ${opt1dState.step}$ (старт $w_0 = ${w0.toFixed(1)}$)</h4>
             <ul style="margin-left:1.3rem; margin-bottom:0; font-size:0.9rem; color:var(--text-secondary);">
                 ${rowsHtml}
             </ul>
+            ${modeHint}
         `;
         safeRenderMath(infoBox);
     }
@@ -11679,7 +13192,12 @@ function renderConvexityLab() {
     ];
 
     const layout = {
-        title: { text: 'Геометрия выпуклости: положение хорды относительно графика f(x)', font: { size: 13, color: '#2a1d17' } },
+        title: {
+            text: window.innerWidth < 640
+                ? 'Геометрия выпуклости: хорда и график'
+                : 'Геометрия выпуклости: положение хорды относительно графика f(x)',
+            font: { size: 13, color: '#2a1d17' }
+        },
         height: 400,
         autosize: true,
         paper_bgcolor: '#ffffff',
@@ -11692,9 +13210,9 @@ function renderConvexityLab() {
 
     Plotly.newPlot(plotEl, traces, layout, { responsive: true, displayModeBar: false });
 
+    const holds = pMid.y <= yChord + 1e-9;
     const calcBox = document.getElementById('convexity-calc-box');
     if (calcBox) {
-        const holds = pMid.y <= yChord + 1e-9;
         const signBadge = holds
             ? `<span class="badge" style="background:var(--success); color:#ffffff;">Выпуклость на [x₁, x₂]: кривая не выше хорды</span>`
             : `<span class="badge" style="background:var(--danger); color:#ffffff;">Нарушение (участок вогнутости, f'' < 0)</span>`;
@@ -11710,6 +13228,340 @@ function renderConvexityLab() {
         `;
         safeRenderMath(calcBox);
     }
+
+    // Нижняя панель: автоматический детектор знака f''(x)
+    const detectorEl = document.getElementById('plot-convexity-detector');
+    if (detectorEl && window.Plotly) {
+        const dVals = xs.map((x) => {
+            const dd = evalConv(x).ddy;
+            return Number.isFinite(dd) && Math.abs(dd) < 1e6 ? dd : NaN;
+        });
+        const finiteD = dVals.filter(Number.isFinite);
+        const dScale = finiteD.length ? Math.max(...finiteD.map((v) => Math.abs(v)), 0.3) : 1;
+        const yLim = Math.max(0.5, dScale * 1.25);
+
+        // Разбиение оси x на интервалы постоянного знака f''
+        const intervals = [];
+        let segStart = xs[0];
+        let segSign = dVals[0] >= 0 ? 1 : -1;
+        for (let i = 1; i < xs.length; i += 1) {
+            if (!Number.isFinite(dVals[i])) continue;
+            const s = dVals[i] >= 0 ? 1 : -1;
+            if (s !== segSign) {
+                const xA = xs[i - 1];
+                const xB = xs[i];
+                const vA = dVals[i - 1];
+                const vB = dVals[i];
+                const root = Number.isFinite(vA) && Number.isFinite(vB) && Math.abs(vB - vA) > 1e-12
+                    ? xA + (0 - vA) * (xB - xA) / (vB - vA)
+                    : xB;
+                intervals.push({ from: segStart, to: root, sign: segSign });
+                segStart = root;
+                segSign = s;
+            }
+        }
+        intervals.push({ from: segStart, to: xs[xs.length - 1], sign: segSign });
+
+        const intervalHtml = intervals.map((seg, idx) => {
+            const label = seg.sign > 0 ? 'выпукла' : 'вогнута';
+            const color = seg.sign > 0 ? 'var(--success)' : 'var(--danger)';
+            const from = idx === 0 ? '−∞' : seg.from.toFixed(2);
+            const to = idx === intervals.length - 1 ? '+∞' : seg.to.toFixed(2);
+            return `<span class="badge" style="background:${color}; color:#ffffff; margin:0 0.2rem 0.3rem 0;">${label}: (${from}; ${to})</span>`;
+        }).join('');
+
+        // Закрашенные фоновые зоны вместо «полузалитой» области под графиком
+        const bandShapes = intervals.map((seg) => ({
+            type: 'rect',
+            xref: 'x',
+            yref: 'paper',
+            x0: seg.from,
+            x1: seg.to,
+            y0: 0,
+            y1: 1,
+            fillcolor: seg.sign > 0 ? 'rgba(95, 122, 78, 0.10)' : 'rgba(179, 74, 59, 0.09)',
+            line: { width: 0 },
+            layer: 'below'
+        }));
+
+        // Подписи только для самых широких зон, чтобы не было визуального шума
+        const bandAnnotations = intervals
+            .map((seg) => ({ from: seg.from, to: seg.to, sign: seg.sign, width: seg.to - seg.from }))
+            .filter((seg) => seg.width >= 0.4)
+            .sort((a, b) => b.width - a.width)
+            .slice(0, 3)
+            .map((seg) => ({
+                x: (seg.from + seg.to) / 2,
+                y: yLim * 0.86,
+                xref: 'x',
+                yref: 'y',
+                text: seg.sign > 0 ? "выпукло: f'' ≥ 0" : "вогнуто: f'' < 0",
+                showarrow: false,
+                font: { size: 10, color: seg.sign > 0 ? '#4f6940' : '#9e3f33' },
+                bgcolor: 'rgba(255, 255, 255, 0.78)',
+                borderpad: 2
+            }));
+
+        const detectorTraces = [
+            {
+                x: xs, y: dVals, mode: 'lines', name: "f''(x)",
+                line: { color: '#2a1d17', width: 2.4 }
+            },
+            {
+                x: [xm], y: [pMid.ddy], mode: 'markers', showlegend: false, hoverinfo: 'skip',
+                marker: { color: '#5f7a4e', size: 9, line: { color: '#ffffff', width: 2 } }
+            }
+        ];
+
+        const detectorTitle = window.innerWidth < 640
+            ? "Детектор знака f''(x)"
+            : "Детектор кривизны: цвет фона показывает знак f''(x)";
+        const detectorLayout = {
+            title: { text: detectorTitle, font: { size: 13, color: '#2a1d17' } },
+            height: 250,
+            autosize: true,
+            showlegend: false,
+            paper_bgcolor: '#ffffff',
+            plot_bgcolor: '#ffffff',
+            margin: { l: 48, r: 18, t: 40, b: 38 },
+            shapes: bandShapes,
+            annotations: bandAnnotations,
+            xaxis: { title: 'x', range: [-3.5, 3.5], zeroline: false, gridcolor: '#f0ece6', tickfont: { size: 10 } },
+            yaxis: {
+                title: "f''(x)", range: [-yLim, yLim], zeroline: true,
+                zerolinecolor: '#2a1d17', zerolinewidth: 1.2, gridcolor: '#f0ece6', tickfont: { size: 10 }
+            }
+        };
+
+        Plotly.newPlot(detectorEl, detectorTraces, detectorLayout, { responsive: true, displayModeBar: false });
+
+        const noteEl = document.getElementById('convexity-detector-note');
+        if (noteEl) {
+            const curvatureVerdict = Math.abs(pMid.ddy) < 5e-4
+                ? `В точке $x_t$ вторая производная практически равна нулю — это точка перегиба, и кривизна меняет знак.`
+                : (holds
+                    ? 'Разрыв неотрицателен — хорда лежит не ниже графика, как и требует выпуклость на этом участке.'
+                    : "Разрыв отрицателен — хорда провалилась ниже графика: на этом участке функция вогнута, и $f'' < 0$.");
+            noteEl.innerHTML = `
+                <div style="margin-bottom:0.45rem;"><b>Автоматический разбор знака $f''$:</b> ${intervalHtml}</div>
+                <div style="font-size:0.9rem; color:var(--text-secondary); line-height:1.6;">
+                    В точке $x_t = ${xm.toFixed(2)}$: $f''(x_t) = ${pMid.ddy.toFixed(4)}$;
+                    разрыв Йенсена $t f(x_1) + (1-t)f(x_2) - f(x_t) = ${(yChord - pMid.y).toFixed(4)}$.
+                    ${curvatureVerdict}
+                </div>
+            `;
+            safeRenderMath(noteEl);
+        }
+    }
+}
+
+// 4.8 Зачем нужны функции активации: XOR и граница решения
+function renderActivationWhyLab() {
+    const boundaryEl = document.getElementById('plot-activation-why-boundary');
+    const profileEl = document.getElementById('plot-activation-why-profile');
+    if (!boundaryEl || !profileEl || !window.Plotly) return;
+
+    const mode = document.getElementById('select-activation-why-mode')?.value || 'relu';
+    const modelValue = (s) => mode === 'linear'
+        ? s - 0.25
+        : Math.max(0, s) - 2 * Math.max(0, s - 1);
+
+    const axis = [];
+    for (let i = 0; i <= 30; i += 1) axis.push(-0.25 + i * 0.05);
+
+    const heatZ = [];
+    for (let j = 0; j < axis.length; j += 1) {
+        const row = [];
+        for (let i = 0; i < axis.length; i += 1) {
+            row.push(modelValue(axis[i] + axis[j]) > 0.5 ? 1 : 0);
+        }
+        heatZ.push(row);
+    }
+
+    const boundaryTraces = [];
+    const boundaries = mode === 'linear' ? [0.75] : [0.5, 1.5];
+    boundaries.forEach((level, idx) => {
+        boundaryTraces.push({
+            x: [-0.25, 1.25],
+            y: [level + 0.25, level - 1.25],
+            mode: 'lines',
+            type: 'scatter',
+            name: idx === 0 ? 'Граница решения' : 'Вторая граница',
+            showlegend: idx === 0,
+            line: { color: '#2a1d17', width: 2.5, dash: idx === 0 ? 'solid' : 'dash' },
+            hoverinfo: 'skip'
+        });
+    });
+
+    const class0 = [{ x: 0, y: 0, label: '(0,0)' }, { x: 1, y: 1, label: '(1,1)' }];
+    const class1 = [{ x: 0, y: 1, label: '(0,1)' }, { x: 1, y: 0, label: '(1,0)' }];
+    const pointTraces = [
+        {
+            x: class0.map(p => p.x),
+            y: class0.map(p => p.y),
+            text: class0.map(p => p.label),
+            mode: 'markers+text',
+            type: 'scatter',
+            name: 'Истинный класс 0',
+            textposition: 'top center',
+            textfont: { size: 10, color: '#2a1d17' },
+            marker: { size: 15, color: '#5f7a4e', line: { color: '#ffffff', width: 2 } },
+            hoverinfo: 'skip'
+        },
+        {
+            x: class1.map(p => p.x),
+            y: class1.map(p => p.y),
+            text: class1.map(p => p.label),
+            mode: 'markers+text',
+            type: 'scatter',
+            name: 'Истинный класс 1',
+            textposition: 'top center',
+            textfont: { size: 10, color: '#2a1d17' },
+            marker: { size: 15, color: '#b34a3b', line: { color: '#ffffff', width: 2 } },
+            hoverinfo: 'skip'
+        }
+    ];
+
+    const boundaryLayout = {
+        title: {
+            text: mode === 'linear'
+                ? 'Без активации: одна прямая делит плоскость'
+                : 'ReLU-сеть: полоса положительного класса',
+            font: { size: 13, color: '#2a1d17' }
+        },
+        height: 380,
+        autosize: true,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        margin: { l: 45, r: 20, t: 45, b: 45 },
+        xaxis: { title: 'x', range: [-0.25, 1.25], gridcolor: '#f0ece6', zeroline: false },
+        yaxis: {
+            title: 'y',
+            range: [-0.25, 1.25],
+            gridcolor: '#f0ece6',
+            zeroline: false,
+            scaleanchor: 'x',
+            scaleratio: 1
+        },
+        legend: { orientation: 'h', y: -0.2, font: { size: 10 } }
+    };
+
+    Plotly.newPlot(boundaryEl, [
+        {
+            x: axis,
+            y: axis,
+            z: heatZ,
+            type: 'heatmap',
+            colorscale: [[0, '#f5ede5'], [1, '#f1dcd6']],
+            zmin: 0,
+            zmax: 1,
+            showscale: false,
+            opacity: 0.95,
+            hoverinfo: 'skip'
+        },
+        ...boundaryTraces,
+        ...pointTraces
+    ], boundaryLayout, { responsive: true, displayModeBar: false });
+
+    const sValues = [];
+    const curveValues = [];
+    for (let i = 0; i <= 100; i += 1) {
+        const s = 2 * i / 100;
+        sValues.push(s);
+        curveValues.push(modelValue(s));
+    }
+
+    const profileClass0 = [
+        { s: 0, n: 1, label: 's=0 (1)' },
+        { s: 2, n: 1, label: 's=2 (1)' }
+    ];
+    const profileClass1 = [{ s: 1, n: 2, label: 's=1 (2)' }];
+
+    const profileLayout = {
+        title: {
+            text: 'Выход модели вдоль диагонали s = x + y',
+            font: { size: 13, color: '#2a1d17' }
+        },
+        height: 380,
+        autosize: true,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        margin: { l: 50, r: 20, t: 45, b: 45 },
+        xaxis: { title: 's = x + y', range: [-0.15, 2.15], gridcolor: '#f0ece6', zeroline: false },
+        yaxis: { title: 'f(s)', range: [-0.5, 2.0], gridcolor: '#f0ece6', zeroline: true, zerolinecolor: '#d4c5b9' },
+        legend: { orientation: 'h', y: -0.2, font: { size: 10 } }
+    };
+
+    Plotly.newPlot(profileEl, [
+        {
+            x: sValues,
+            y: curveValues,
+            mode: 'lines',
+            name: 'Выход модели f(s)',
+            line: { color: '#75523c', width: 3 },
+            hoverinfo: 'skip'
+        },
+        {
+            x: [0, 2],
+            y: [0.5, 0.5],
+            mode: 'lines',
+            name: 'Порог класса 1 (0.5)',
+            line: { color: '#b8863b', width: 2, dash: 'dot' },
+            hoverinfo: 'skip'
+        },
+        {
+            x: profileClass0.map(p => p.s),
+            y: profileClass0.map(p => modelValue(p.s)),
+            text: profileClass0.map(p => p.label),
+            mode: 'markers+text',
+            name: 'Истинный класс 0',
+            textposition: 'bottom center',
+            textfont: { size: 10, color: '#2a1d17' },
+            marker: { size: 13, color: '#5f7a4e', line: { color: '#ffffff', width: 2 } },
+            hoverinfo: 'skip'
+        },
+        {
+            x: profileClass1.map(p => p.s),
+            y: profileClass1.map(p => modelValue(p.s)),
+            text: profileClass1.map(p => p.label),
+            mode: 'markers+text',
+            name: 'Истинный класс 1',
+            textposition: 'top center',
+            textfont: { size: 10, color: '#2a1d17' },
+            marker: { size: 13, color: '#b34a3b', line: { color: '#ffffff', width: 2 } },
+            hoverinfo: 'skip'
+        }
+    ], profileLayout, { responsive: true, displayModeBar: false });
+
+    const infoBox = document.getElementById('activation-why-info');
+    if (!infoBox) return;
+
+    const modelName = mode === 'linear'
+        ? 'Линейная модель без активации'
+        : 'Двухнейронная ReLU-сеть';
+    const formula = mode === 'linear'
+        ? '$f(x,y) = x + y - 0.25$'
+        : '$f(x,y) = \\operatorname{ReLU}(x+y) - 2\\operatorname{ReLU}(x+y-1)$';
+    const rule = mode === 'linear'
+        ? '$x + y > 0.75$'
+        : '$0.5 < x + y < 1.5$';
+    const explanation = mode === 'linear'
+        ? 'Одна прямая не может выделить полосу: при $s=2$ нужен снова класс 0, но линейная функция только растёт. Точка $(1,1)$ неизбежно попадает в класс 1.'
+        : 'Два ReLU-нейрона строят «палатку»: на отрезке $[0,1]$ выход растёт, на $[1,2]$ — падает. Порог $0.5$ вырезает полосу, и обе диагонали квадрата разделяются.';
+
+    infoBox.innerHTML = `
+        <div style="margin-bottom:0.6rem;"><b>${modelName}</b></div>
+        <div style="font-size:0.92rem; color:var(--text-secondary);">
+            ${formula}. Правило классификации: ${rule}.<br>
+            ${explanation}
+        </div>
+        <p style="margin:0.7rem 0 0; font-size:0.9rem; color:var(--text-secondary);">
+            Именно излом активации разрешает модели менять знак наклона. Один линейный слой этого не умеет,
+            поэтому без нелинейности глубина не помогает: сколько бы слоёв ни добавить, итог всё равно
+            сводится к одной аффинной функции.
+        </p>
+    `;
+    safeRenderMath(infoBox);
 }
 
 // 4.8 Каталог функций активации
@@ -12107,6 +13959,2382 @@ function runLab4Experiment(studentId) {
         `;
         safeRenderMath(conclEl);
     }
+}
+
+
+// =========================================================================
+// МОДУЛЬ 5: ИНТЕРАКТИВНЫЕ СТЕНДЫ (Градиент, Гессе, условный экстремум)
+// =========================================================================
+
+const M5_CS = [
+    [0.00, '#faf6f0'],
+    [0.18, '#eeddc8'],
+    [0.40, '#d8b28a'],
+    [0.66, '#b07d55'],
+    [1.00, '#5b3927']
+];
+const M5_DARK = '#2a1d17';
+const M5_BROWN = '#75523c';
+const M5_GREEN = '#5f7a4e';
+const M5_RED = '#b34a3b';
+const M5_GOLD = '#b8863b';
+const M5_GRAY = '#8a817a';
+
+function m5Layout3D(height, title) {
+    return {
+        title: { text: title, font: { size: 13, color: M5_DARK } },
+        height: height || 480,
+        autosize: true,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        font: { family: 'Inter, sans-serif', color: M5_DARK },
+        margin: { l: 0, r: 0, t: 45, b: 0 },
+        scene: {
+            xaxis: { title: 'x', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' },
+            yaxis: { title: 'y', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' },
+            zaxis: { title: 'f(x, y)', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' },
+            camera: { eye: { x: 1.55, y: -1.65, z: 1.15 } }
+        }
+    };
+}
+
+function m5Layout2D(height, title) {
+    return {
+        title: { text: title, font: { size: 13, color: M5_DARK } },
+        height: height || 440,
+        autosize: true,
+        paper_bgcolor: '#ffffff',
+        plot_bgcolor: '#ffffff',
+        font: { family: 'Inter, sans-serif', color: M5_DARK },
+        margin: { l: 55, r: 20, t: 45, b: 45 },
+        legend: { orientation: 'h', y: -0.18, font: { size: 11 } }
+    };
+}
+
+function m5Grid(fn, n, xmin, xmax, ymin, ymax) {
+    const x = [], y = [], z = [];
+    for (let i = 0; i < n; i++) x.push(xmin + (xmax - xmin) * i / (n - 1));
+    for (let j = 0; j < n; j++) y.push(ymin + (ymax - ymin) * j / (n - 1));
+    for (let j = 0; j < n; j++) {
+        const row = [];
+        for (let i = 0; i < n; i++) row.push(fn(x[i], y[j]));
+        z.push(row);
+    }
+    return { x, y, z };
+}
+
+function m5Eig2x2(A) {
+    const a = A[0][0], b = A[0][1], d = A[1][1];
+    const tr = a + d;
+    const det = a * d - b * b;
+    const disc = Math.max(0, tr * tr - 4 * det);
+    const l1 = (tr + Math.sqrt(disc)) / 2;
+    const l2 = (tr - Math.sqrt(disc)) / 2;
+    let theta = 0.5 * Math.atan2(2 * b, a - d);
+    const v1 = [Math.cos(theta), Math.sin(theta)];
+    const v2 = [-Math.sin(theta), Math.cos(theta)];
+    const lam1 = v1[0] * (a * v1[0] + b * v1[1]) + v1[1] * (b * v1[0] + d * v1[1]);
+    const lam2 = v2[0] * (a * v2[0] + b * v2[1]) + v2[1] * (b * v2[0] + d * v2[1]);
+    return {
+        l1: lam1, l2: lam2,
+        v1: lam1 >= lam2 ? v1 : v2,
+        v2: lam1 >= lam2 ? v2 : v1,
+        lmax: Math.max(lam1, lam2),
+        lmin: Math.min(lam1, lam2)
+    };
+}
+
+function m5Classify(lmin, lmax, eps) {
+    eps = eps || 1e-7;
+    if (lmin > eps) return { key: 'min', label: 'строгий локальный минимум' };
+    if (lmax < -eps) return { key: 'max', label: 'строгий локальный максимум' };
+    if (lmax > eps && lmin < -eps) return { key: 'saddle', label: 'седловая точка' };
+    return { key: 'degenerate', label: 'вырожденный случай (тест неинформативен)' };
+}
+
+function m5SetInfo(id, html) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = html;
+    safeRenderMath(el);
+}
+
+
+// --- 5.1 Ландшафт потерь ---
+function renderModule5Landscape() {
+    const el = document.getElementById('plot-module5-landscape');
+    if (!el || !window.Plotly) return;
+    const A = [[5, 2], [2, 2]];
+    const b = [1, -2];
+    const f = (x, y) => 0.5 * (A[0][0] * x * x + 2 * A[0][1] * x * y + A[1][1] * y * y) - (b[0] * x + b[1] * y);
+    const g = m5Grid(f, 70, -4, 4.2, -5, 3.2);
+    const traces = [
+        {
+            type: 'surface', x: g.x, y: g.y, z: g.z,
+            colorscale: M5_CS, showscale: false,
+            contours: { z: { show: true, usecolormap: true, project: { z: true } } },
+            lighting: { ambient: 0.72, diffuse: 0.75, specular: 0.15, roughness: 0.85 },
+            name: 'f(w)'
+        },
+        {
+            type: 'scatter3d', x: [1], y: [-2], z: [f(1, -2)],
+            mode: 'markers+text', text: ['w* = (1; −2)'], textposition: 'top center',
+            marker: { size: 6, color: M5_GREEN, line: { color: '#ffffff', width: 1 } },
+            textfont: { size: 11, color: M5_DARK }, name: 'минимум'
+        }
+    ];
+    const layout = m5Layout3D(490, 'Квадратичный «овраг» f(w) = ½wᵀAw − bᵀw');
+    layout.scene.camera = { eye: { x: 1.35, y: -1.5, z: 1.25 } };
+    Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+}
+
+
+// --- 5.2 Частные производные как сечения ---
+function renderPartialSurface(x0, y0) {
+    const el = document.getElementById('plot-partial-surface');
+    if (!el || !window.Plotly) return;
+    const f = (x, y) => 0.42 * x * x + 0.72 * y * y + 0.5 * Math.sin(1.5 * x) * Math.cos(1.5 * y) + 0.15;
+    const fx = (x, y) => 0.84 * x + 0.75 * Math.cos(1.5 * x) * Math.cos(1.5 * y);
+    const fy = (x, y) => 1.44 * y - 0.75 * Math.sin(1.5 * x) * Math.sin(1.5 * y);
+    const g = m5Grid(f, 60, -2.2, 2.2, -2.2, 2.2);
+    const z0 = f(x0, y0), gx = fx(x0, y0), gy = fy(x0, y0);
+
+    const xs = [], zx = [], xsT = [], zxT = [];
+    for (let x = -2.2; x <= 2.2; x += 0.08) {
+        xs.push(x); zx.push(f(x, y0));
+        xsT.push(x); zxT.push(z0 + gx * (x - x0));
+    }
+    const ys = [], zy = [], ysT = [], zyT = [];
+    for (let y = -2.2; y <= 2.2; y += 0.08) {
+        ys.push(y); zy.push(f(x0, y));
+        ysT.push(y); zyT.push(z0 + gy * (y - y0));
+    }
+
+    const traces = [
+        { type: 'surface', x: g.x, y: g.y, z: g.z, colorscale: M5_CS, showscale: false, opacity: 0.82, name: 'f(x,y)' },
+        { type: 'scatter3d', x: xs, y: xs.map(() => y0), z: zx, mode: 'lines', line: { color: M5_BROWN, width: 6 }, name: 'сечение y = y₀' },
+        { type: 'scatter3d', x: ys.map(() => x0), y: ys, z: zy, mode: 'lines', line: { color: M5_GREEN, width: 6 }, name: 'сечение x = x₀' },
+        { type: 'scatter3d', x: xsT, y: xsT.map(() => y0), z: zxT, mode: 'lines', line: { color: M5_BROWN, width: 3, dash: 'dash' }, name: 'касательная f_x' },
+        { type: 'scatter3d', x: ysT.map(() => x0), y: ysT, z: zyT, mode: 'lines', line: { color: M5_GREEN, width: 3, dash: 'dash' }, name: 'касательная f_y' },
+        { type: 'scatter3d', x: [x0], y: [y0], z: [z0], mode: 'markers', marker: { size: 6, color: M5_DARK }, name: 'точка' }
+    ];
+    const layout = m5Layout3D(510, 'Сечения поверхности и касательные вдоль осей');
+    Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+
+    m5SetInfo('partial-surface-info', `
+        <div class="callout-title">Частные производные в точке (${x0.toFixed(1)}; ${y0.toFixed(1)})</div>
+        <p style="margin:0.3rem 0;"><b>f<sub>x</sub></b> = ${gx.toFixed(3)} — наклон коричневой касательной; смещение на +1 по x даёт прирост ≈ ${gx.toFixed(3)}.</p>
+        <p style="margin:0.3rem 0;"><b>f<sub>y</sub></b> = ${gy.toFixed(3)} — наклон зелёной касательной; смещение на +1 по y даёт прирост ≈ ${gy.toFixed(3)}.</p>
+        <p style="margin:0.3rem 0 0;"><b>Градиент:</b> ∇f = (${gx.toFixed(3)}, ${gy.toFixed(3)}), его норма ‖∇f‖ = ${Math.hypot(gx, gy).toFixed(3)}.</p>
+    `);
+}
+
+
+// --- 5.3 Градиент и направление ---
+function renderGradientDirection(x0, y0, angleDeg) {
+    const el = document.getElementById('plot-gradient-direction');
+    if (!el || !window.Plotly) return;
+    const f = (x, y) => 0.5 * x * x + 0.85 * y * y + 0.3 * x * y + 0.4 * Math.sin(1.3 * x) * Math.sin(1.3 * y);
+    const fx = (x, y) => x + 0.3 * y + 0.52 * Math.cos(1.3 * x) * Math.sin(1.3 * y);
+    const fy = (x, y) => 1.7 * y + 0.3 * x + 0.52 * Math.sin(1.3 * x) * Math.cos(1.3 * y);
+    const g = m5Grid(f, 70, -2.2, 2.2, -2.2, 2.2);
+    const gx = fx(x0, y0), gy = fy(x0, y0);
+    const gnorm = Math.hypot(gx, gy) || 1e-9;
+    const rad = angleDeg * Math.PI / 180;
+    const ux = Math.cos(rad), uy = Math.sin(rad);
+    const du = gx * ux + gy * uy;
+
+    const arrowLen = Math.min(1.35, 0.35 + 0.55 * gnorm);
+    const gTip = [x0 + gx / gnorm * arrowLen, y0 + gy / gnorm * arrowLen];
+    const uTip = [x0 + ux * 0.95, y0 + uy * 0.95];
+    const negTip = [x0 - gx / gnorm * arrowLen, y0 - gy / gnorm * arrowLen];
+
+    const thetas = [], dus = [];
+    for (let t = 0; t <= 360; t += 4) {
+        const r = t * Math.PI / 180;
+        thetas.push(t);
+        dus.push(gx * Math.cos(r) + gy * Math.sin(r));
+    }
+
+    const traces = [
+        { type: 'contour', x: g.x, y: g.y, z: g.z, colorscale: M5_CS, showscale: false, hoverinfo: 'skip', contours: { coloring: 'lines' }, line: { width: 1 }, xaxis: 'x', yaxis: 'y', name: 'линии уровня' },
+        { x: thetas, y: dus, mode: 'lines', line: { color: M5_BROWN, width: 2.5 }, xaxis: 'x2', yaxis: 'y2', name: 'D_u f(θ)' },
+        { x: [angleDeg], y: [du], mode: 'markers', marker: { size: 9, color: M5_GREEN, line: { color: '#fff', width: 1 } }, xaxis: 'x2', yaxis: 'y2', name: 'текущее u' },
+        { x: [x0], y: [y0], mode: 'markers', marker: { size: 8, color: M5_DARK }, xaxis: 'x', yaxis: 'y', showlegend: false }
+    ];
+
+    const layout = m5Layout2D(505, 'Компас градиента: ∇f, направление u и производная по направлению');
+    layout.xaxis = { domain: [0, 0.56], title: 'x', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae', scaleanchor: 'y', scaleratio: 1 };
+    layout.yaxis = { domain: [0, 1], title: 'y', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+    layout.xaxis2 = { domain: [0.66, 1], title: 'угол θ, °', gridcolor: '#efe7dd', range: [0, 360] };
+    layout.yaxis2 = { domain: [0, 1], title: 'D_u f = ∇fᵀu', gridcolor: '#efe7dd' };
+    layout.annotations = [
+        {
+            x: gTip[0], y: gTip[1], ax: x0, ay: y0, xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+            showarrow: true, arrowhead: 3, arrowsize: 1.3, arrowwidth: 3.2, arrowcolor: M5_DARK, text: ''
+        },
+        {
+            x: negTip[0], y: negTip[1], ax: x0, ay: y0, xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+            showarrow: true, arrowhead: 2, arrowsize: 1.0, arrowwidth: 2, arrowcolor: M5_GRAY, text: ''
+        },
+        {
+            x: uTip[0], y: uTip[1], ax: x0, ay: y0, xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+            showarrow: true, arrowhead: 3, arrowsize: 1.2, arrowwidth: 3, arrowcolor: M5_GREEN, text: ''
+        }
+    ];
+    Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+
+    const bestDeg = Math.atan2(gy, gx) * 180 / Math.PI;
+    m5SetInfo('gradient-direction-info', `
+        <div class="callout-title">Градиент и производная по направлению</div>
+        <p style="margin:0.3rem 0;">$\\nabla f = (${gx.toFixed(2)},\\, ${gy.toFixed(2)})$, $\\|\\nabla f\\| = ${gnorm.toFixed(2)}$; направление градиента $\\approx ${bestDeg.toFixed(0)}^\\circ$.</p>
+        <p style="margin:0.3rem 0;">Выбранное направление $u = (${ux.toFixed(2)},\\, ${uy.toFixed(2)})$, угол $${angleDeg}^\\circ$: <b>$D_u f = ${du.toFixed(3)}$</b>.</p>
+        <p style="margin:0.3rem 0 0;">Максимум $D_u f$ достигается при $u \\parallel \\nabla f$ и равен $${gnorm.toFixed(2)}$; минимум равен $-${gnorm.toFixed(2)}$ при $u = -\\nabla f/\\|\\nabla f\\|$. Тёмная стрелка — $\\nabla f$, серая — $-\\nabla f$, зелёная — выбранное $u$.</p>
+    `);
+}
+
+
+// --- 5.4 Квадратичная модель Тейлора ---
+function m5TaylorField(x0, y0) {
+    const f = (x, y) => 0.33 * (x * x + y * y) + 0.6 * Math.sin(1.4 * x) * Math.cos(1.4 * y) + 0.2 * x * y;
+    const fx = (x, y) => 0.66 * x + 0.84 * Math.cos(1.4 * x) * Math.cos(1.4 * y) + 0.2 * y;
+    const fy = (x, y) => 0.66 * y - 0.84 * Math.sin(1.4 * x) * Math.sin(1.4 * y) + 0.2 * x;
+    const fxx = (x, y) => 0.66 - 1.176 * Math.sin(1.4 * x) * Math.cos(1.4 * y);
+    const fyy = (x, y) => 0.66 - 1.176 * Math.sin(1.4 * x) * Math.cos(1.4 * y);
+    const fxy = (x, y) => -1.176 * Math.cos(1.4 * x) * Math.sin(1.4 * y) + 0.2;
+    return { f, fx, fy, fxx, fyy, fxy };
+}
+
+function renderTaylorQuadratic(x0, y0) {
+    const el = document.getElementById('plot-taylor-quadratic');
+    if (!el || !window.Plotly) return;
+    const F = m5TaylorField(x0, y0);
+    const f0 = F.f(x0, y0), gx = F.fx(x0, y0), gy = F.fy(x0, y0);
+    const hxx = F.fxx(x0, y0), hyy = F.fyy(x0, y0), hxy = F.fxy(x0, y0);
+    const model = (x, y) => {
+        const dx = x - x0, dy = y - y0;
+        return f0 + gx * dx + gy * dy + 0.5 * (hxx * dx * dx + 2 * hxy * dx * dy + hyy * dy * dy);
+    };
+    const gOrig = m5Grid(F.f, 60, -2.2, 2.2, -2.2, 2.2);
+    const gMod = m5Grid(model, 60, -2.2, 2.2, -2.2, 2.2);
+    const H = [[hxx, hxy], [hxy, hyy]];
+    const eig = m5Eig2x2(H);
+    const cls = m5Classify(eig.lmin, eig.lmax);
+
+    const traces = [
+        { type: 'surface', x: gOrig.x, y: gOrig.y, z: gOrig.z, colorscale: M5_CS, showscale: false, opacity: 0.72, name: 'f(x,y)' },
+        { type: 'surface', x: gMod.x, y: gMod.y, z: gMod.z, colorscale: [[0, '#f6e2b8'], [1, '#b8863b']], showscale: false, opacity: 0.9, name: 'модель Тейлора' },
+        { type: 'scatter3d', x: [x0], y: [y0], z: [f0], mode: 'markers', marker: { size: 6, color: M5_DARK }, name: 'точка x₀' }
+    ];
+    Plotly.react(el, traces, m5Layout3D(510, 'Исходная поверхность и локальная квадратичная модель'), { responsive: true, displayModeBar: false });
+
+    m5SetInfo('taylor-quadratic-info', `
+        <div class="callout-title">Модель Тейлора в точке $x_0 = (${x0.toFixed(1)};\\, ${y0.toFixed(1)})$</div>
+        <p style="margin:0.3rem 0;">$f(x_0) = ${f0.toFixed(3)}$, $\\nabla f(x_0) = (${gx.toFixed(2)},\\, ${gy.toFixed(2)})$.</p>
+        <p style="margin:0.3rem 0;">$H(x_0) = \\begin{pmatrix} ${hxx.toFixed(2)} & ${hxy.toFixed(2)} \\\\ ${hxy.toFixed(2)} & ${hyy.toFixed(2)} \\end{pmatrix}$, собственные значения $\\lambda_1 = ${eig.l1.toFixed(2)}$, $\\lambda_2 = ${eig.l2.toFixed(2)}$.</p>
+        <p style="margin:0.3rem 0 0;">Локальный характер модели: <b>${cls.label}</b>. Вблизи $x_0$ золотистая модель почти сливается с поверхностью, вдали — расходится.</p>
+    `);
+}
+
+
+// --- 5.5 Классификация стационарных точек ---
+function renderStationaryClassify(caseKey) {
+    const el = document.getElementById('plot-stationary-classify');
+    if (!el || !window.Plotly) return;
+    const cases = {
+        min: { f: (x, y) => 0.6 * x * x + 1.1 * y * y, h: [[1.2, 0], [0, 2.2]], label: 'Минимум: H ≻ 0' },
+        max: { f: (x, y) => -0.6 * x * x - 1.1 * y * y, h: [[-1.2, 0], [0, -2.2]], label: 'Максимум: H ≺ 0' },
+        saddle: { f: (x, y) => 0.9 * x * x - 0.7 * y * y, h: [[1.8, 0], [0, -1.4]], label: 'Седло: λ разных знаков' },
+        degenerate: { f: (x, y) => 0.9 * x * x, h: [[1.8, 0], [0, 0]], label: 'Вырожденный случай: λ₂ = 0' }
+    };
+    const c = cases[caseKey] || cases.min;
+    const g = m5Grid(c.f, 60, -2.2, 2.2, -2.2, 2.2);
+    const eig = m5Eig2x2(c.h);
+
+    function axisLine(vec, color, name, dash) {
+        const L = 1.8;
+        const p = [vec[0] * L, vec[1] * L];
+        return {
+            type: 'scatter3d', x: [-p[0], p[0]], y: [-p[1], p[1]],
+            z: [0, 0], mode: 'lines', line: { color, width: 6, dash: dash || 'solid' }, name
+        };
+    }
+    const traces = [
+        { type: 'surface', x: g.x, y: g.y, z: g.z, colorscale: M5_CS, showscale: false, opacity: 0.9, name: c.label },
+        { type: 'scatter3d', x: [0], y: [0], z: [0], mode: 'markers', marker: { size: 7, color: M5_DARK }, name: 'стационарная точка' }
+    ];
+    const colors = [M5_GREEN, M5_RED, M5_GRAY];
+    [[c.h[0][0], [1, 0]], [c.h[1][1], [0, 1]]].forEach(([lam, vec], idx) => {
+        const col = Math.abs(lam) < 1e-9 ? colors[2] : (lam > 0 ? colors[0] : colors[1]);
+        const nm = Math.abs(lam) < 1e-9 ? 'нулевая кривизна' : (lam > 0 ? 'рост (λ > 0)' : 'убывание (λ < 0)');
+        traces.push(axisLine(vec, col, nm, Math.abs(lam) < 1e-9 ? 'dash' : 'solid'));
+    });
+    Plotly.react(el, traces, m5Layout3D(500, c.label), { responsive: true, displayModeBar: false });
+
+    const cls = m5Classify(eig.lmin, eig.lmax);
+    m5SetInfo('stationary-classify-info', `
+        <div class="callout-title">Спектр Гессиана и тип точки</div>
+        <p style="margin:0.3rem 0;">Собственные значения H: <b>λ₁ = ${eig.l1.toFixed(2)}</b>, <b>λ₂ = ${eig.l2.toFixed(2)}</b>.</p>
+        <p style="margin:0.3rem 0 0;">Классификация: <b>${cls.label}</b>. Зелёная ось — направление роста, красная — убывания, серая пунктирная — нулевая кривизна.</p>
+    `);
+}
+
+
+// --- 5.6 Градиентный спуск против Ньютона ---
+function renderGDRace(kappa, lrFraction) {
+    const elC = document.getElementById('plot-gd-contour');
+    const elE = document.getElementById('plot-gd-error');
+    if (!elC || !window.Plotly) return;
+    kappa = Math.max(1, kappa);
+    const A = [[1, 0], [0, kappa]];
+    const wStar = [1, 1];
+    const b = [A[0][0] * wStar[0], A[1][1] * wStar[1]];
+    const f = (x, y) => 0.5 * (x * x + kappa * y * y) - (b[0] * x + b[1] * y);
+    const w0 = [-1.4, 2.3];
+    const lmax = kappa, lmin = 1;
+    const etaMax = 2 / lmax;
+    const eta = lrFraction * etaMax;
+    const e0 = [w0[0] - wStar[0], w0[1] - wStar[1]];
+    const m1 = 1 - eta * lmin, m2 = 1 - eta * lmax;
+
+    const pts = [];
+    const errs = [];
+    const maxIter = 400;
+    for (let t = 0; t <= maxIter; t++) {
+        const ex = e0[0] * Math.pow(m1, t);
+        const ey = e0[1] * Math.pow(m2, t);
+        pts.push([wStar[0] + ex, wStar[1] + ey]);
+        errs.push(Math.max(1e-16, Math.hypot(ex, ey)));
+        if (Math.hypot(ex, ey) < 1e-12) break;
+    }
+
+    const g = m5Grid(f, 70, -2.2, 3.2, -1.8, 3.4);
+    const contour = {
+        type: 'contour', x: g.x, y: g.y, z: g.z, colorscale: M5_CS,
+        showscale: false, hoverinfo: 'skip', contours: { coloring: 'lines' }, line: { width: 1 }
+    };
+    const gdTrace = {
+        x: pts.map(p => p[0]), y: pts.map(p => p[1]), mode: 'lines+markers',
+        line: { color: M5_BROWN, width: 2 }, marker: { size: 3, color: M5_BROWN },
+        name: `градиентный спуск (${maxIter} итераций)`
+    };
+    const newtonTrace = {
+        x: [w0[0], wStar[0]], y: [w0[1], wStar[1]], mode: 'lines+markers',
+        line: { color: M5_GREEN, width: 2.5 }, marker: { size: 6, color: M5_GREEN },
+        name: 'Ньютон (1 шаг)'
+    };
+    const startTrace = { x: [w0[0]], y: [w0[1]], mode: 'markers+text', text: ['w₀'], textposition: 'top left', marker: { size: 7, color: M5_DARK }, showlegend: false };
+    const minTrace = { x: [wStar[0]], y: [wStar[1]], mode: 'markers+text', text: ['w*'], textposition: 'bottom right', marker: { size: 8, color: M5_RED }, showlegend: false };
+
+    const layoutC = m5Layout2D(430, 'Траектории на линиях уровня');
+    layoutC.xaxis = { title: 'w₁', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+    layoutC.yaxis = { title: 'w₂', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+    Plotly.react(elC, [contour, gdTrace, newtonTrace, startTrace, minTrace], layoutC, { responsive: true, displayModeBar: false });
+
+    if (elE) {
+        const idx = pts.map((_, i) => i);
+        const newtonErr = [Math.hypot(...e0), 1e-16];
+        const layoutE = m5Layout2D(430, 'Убывание ошибки ‖wₜ − w*‖ (log)');
+        layoutE.xaxis = { title: 'итерация t', gridcolor: '#efe7dd' };
+        layoutE.yaxis = { title: 'ошибка (log)', type: 'log', gridcolor: '#efe7dd' };
+        Plotly.react(elE, [
+            { x: idx, y: errs, mode: 'lines', line: { color: M5_BROWN, width: 2.5 }, name: 'градиентный спуск' },
+            { x: [0, 1], y: newtonErr, mode: 'lines+markers', line: { color: M5_GREEN, width: 2.5 }, marker: { size: 7, color: M5_GREEN }, name: 'Ньютон' }
+        ], layoutE, { responsive: true, displayModeBar: false });
+    }
+
+    const worst = Math.max(Math.abs(m1), Math.abs(m2));
+    const tHalf = worst > 0 && worst < 1 ? Math.log(1e-6) / Math.log(worst) : Infinity;
+    m5SetInfo('gd-condition-info', `
+        <div class="callout-title">Обусловленность и шаг</div>
+        <p style="margin:0.3rem 0;">$\\kappa(A)=\\lambda_{\\max}/\\lambda_{\\min}=${kappa}$; $\\eta=${lrFraction.toFixed(2)}\\cdot(2/\\lambda_{\\max})=${eta.toFixed(4)}$; граница устойчивости $\\eta &lt; ${etaMax.toFixed(4)}$.</p>
+        <p style="margin:0.3rem 0;">Множители ошибки по направлениям: $1-\\eta\\lambda_{\\min}=${m1.toFixed(4)}$, $1-\\eta\\lambda_{\\max}=${m2.toFixed(4)}$.</p>
+        <p style="margin:0.3rem 0 0;">Оценка итераций до ошибки $10^{-6}$ по худшему направлению: ${isFinite(tHalf) ? Math.ceil(tHalf) : '∞'} (при росте $\\kappa$ спуск становится непрактичным). Ньютон приходит в $w^*$ за один шаг.</p>
+    `);
+}
+
+
+// --- 5.6 Четыре метода на квадратичном примере из методички ---
+function m5GradExampleData() {
+    const Q = [[2, 1], [1, 4]];
+    const r = [-7, -7];
+    const xStar = [3, 1];
+    const f = (x, y) => 0.5 * (Q[0][0] * x * x + 2 * Q[0][1] * x * y + Q[1][1] * y * y) + r[0] * x + r[1] * y;
+    const grad = (x, y) => [Q[0][0] * x + Q[0][1] * y + r[0], Q[1][0] * x + Q[1][1] * y + r[1]];
+    const qmul = (v) => [Q[0][0] * v[0] + Q[0][1] * v[1], Q[1][0] * v[0] + Q[1][1] * v[1]];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+    const norm = (v) => Math.hypot(v[0], v[1]);
+    const tol = 0.05;
+
+    function runGD() {
+        let x = [0, 0];
+        const pts = [[0, 0]], alphas = [];
+        for (let k = 0; k < 60; k++) {
+            const g = grad(x[0], x[1]);
+            if (norm(g) < tol) break;
+            let alpha = 1, accepted = false;
+            for (let trial = 0; trial < 40; trial++) {
+                const xn = [x[0] - alpha * g[0], x[1] - alpha * g[1]];
+                if (f(xn[0], xn[1]) < f(x[0], x[1]) - 1e-12) {
+                    x = xn;
+                    accepted = true;
+                    break;
+                }
+                alpha /= 2;
+            }
+            if (!accepted) break;
+            alphas.push(alpha);
+            pts.push(x);
+        }
+        return { pts, alphas, finalGrad: grad(x[0], x[1]) };
+    }
+
+    function runSteepest() {
+        let x = [0, 0];
+        const pts = [[0, 0]], alphas = [];
+        for (let k = 0; k < 100; k++) {
+            const g = grad(x[0], x[1]);
+            if (norm(g) < tol) break;
+            const denom = dot(g, qmul(g));
+            if (denom <= 1e-14) break;
+            const alpha = dot(g, g) / denom;
+            x = [x[0] - alpha * g[0], x[1] - alpha * g[1]];
+            alphas.push(alpha);
+            pts.push(x);
+        }
+        return { pts, alphas, finalGrad: grad(x[0], x[1]) };
+    }
+
+    function runCG() {
+        let x = [0, 0];
+        let g = grad(0, 0);
+        let h = [-g[0], -g[1]];
+        const pts = [[0, 0]], alphas = [], betas = [];
+        for (let k = 0; k < 10; k++) {
+            if (norm(g) < 1e-12) break;
+            const denom = dot(h, qmul(h));
+            if (denom <= 1e-14) break;
+            const alpha = -dot(g, h) / denom;
+            x = [x[0] + alpha * h[0], x[1] + alpha * h[1]];
+            const gNew = grad(x[0], x[1]);
+            alphas.push(alpha);
+            pts.push(x);
+            if (norm(gNew) < 1e-10) {
+                g = gNew;
+                break;
+            }
+            const beta = dot(gNew, gNew) / dot(g, g);
+            h = [-gNew[0] + beta * h[0], -gNew[1] + beta * h[1]];
+            betas.push(beta);
+            g = gNew;
+        }
+        return { pts, alphas, betas, finalGrad: g };
+    }
+
+    function runNewton() {
+        const g = grad(0, 0);
+        const det = Q[0][0] * Q[1][1] - Q[0][1] * Q[1][0];
+        const invg = [
+            (Q[1][1] * g[0] - Q[0][1] * g[1]) / det,
+            (-Q[1][0] * g[0] + Q[0][0] * g[1]) / det
+        ];
+        const x = [-invg[0], -invg[1]];
+        return { pts: [[0, 0], x], alphas: [1], finalGrad: grad(x[0], x[1]) };
+    }
+
+    const methods = {
+        gd: Object.assign({ label: 'GD с дроблением шага' }, runGD()),
+        steepest: Object.assign({ label: 'Наискорейший спуск' }, runSteepest()),
+        cg: Object.assign({ label: 'Сопряжённые градиенты' }, runCG()),
+        newton: Object.assign({ label: 'Ньютон' }, runNewton())
+    };
+    Object.keys(methods).forEach(k => { methods[k].steps = methods[k].pts.length - 1; });
+    return { f, Q, r, xStar, methods };
+}
+
+function renderGradMethods(methodKey) {
+    const el = document.getElementById('plot-grad-methods');
+    if (!el || !window.Plotly) return;
+    const D = m5GradExampleData();
+    const styles = {
+        gd: { label: 'GD с дроблением шага', color: M5_BROWN, dash: 'dash', symbol: 'circle-open' },
+        steepest: { label: 'Наискорейший спуск', color: M5_GOLD, dash: 'solid', symbol: 'circle' },
+        cg: { label: 'Сопряжённые градиенты', color: M5_GREEN, dash: 'solid', symbol: 'circle' },
+        newton: { label: 'Ньютон', color: M5_DARK, dash: 'solid', symbol: 'circle' }
+    };
+    const keys = methodKey === 'all' ? ['steepest', 'gd', 'cg', 'newton'] : [methodKey];
+    const grid = m5Grid(D.f, 90, -1, 5, -1, 4);
+    const traces = [
+        {
+            type: 'contour', x: grid.x, y: grid.y, z: grid.z, colorscale: M5_CS,
+            showscale: false, hoverinfo: 'skip',
+            contours: { coloring: 'lines', start: -14, end: 12, size: 1.5 },
+            line: { width: 1 }, name: 'линии уровня f'
+        }
+    ];
+    keys.forEach(key => {
+        const m = D.methods[key], st = styles[key];
+        traces.push({
+            x: m.pts.map(p => p[0]), y: m.pts.map(p => p[1]), mode: 'lines+markers',
+            line: { color: st.color, width: 2.4, dash: st.dash },
+            marker: { size: 5, color: st.color, symbol: st.symbol },
+            name: `${st.label} (${m.steps})`
+        });
+    });
+    traces.push({
+        x: [0], y: [0], mode: 'markers+text', text: ['x⁰'], textposition: 'top left',
+        marker: { size: 8, color: M5_GRAY, line: { color: '#fff', width: 1 } },
+        name: 'старт', showlegend: false
+    });
+    traces.push({
+        x: [D.xStar[0]], y: [D.xStar[1]], mode: 'markers+text', text: ['x*'], textposition: 'bottom right',
+        marker: { size: 9, color: M5_RED, line: { color: '#fff', width: 1 } },
+        name: 'минимум', showlegend: false
+    });
+
+    const title = methodKey === 'all'
+        ? 'Четыре метода на линиях уровня'
+        : `${styles[methodKey].label}: траектория на линиях уровня`;
+    const layout = m5Layout2D(500, title);
+    layout.xaxis = { title: 'x₁', range: [-1, 5], gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+    layout.yaxis = { title: 'x₂', range: [-1, 4], gridcolor: '#efe7dd', zerolinecolor: '#cdbfae', scaleanchor: 'x', scaleratio: 1 };
+    Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+
+    const normTxt = v => v < 1e-9 ? '0' : v.toFixed(3);
+    const base = `<p style="margin:0.3rem 0;">$f(x_1,x_2)=x_1^2+x_1x_2+2x_2^2-7x_1-7x_2$, $Q=\\begin{pmatrix}2&1\\\\1&4\\end{pmatrix}$, $x^*=(3,1)$, $f_{\\min}=-14$.</p>`;
+
+    if (methodKey === 'all') {
+        const rows = ['gd', 'steepest', 'cg', 'newton'].map(k => {
+            const m = D.methods[k];
+            const gn = Math.hypot(m.finalGrad[0], m.finalGrad[1]);
+            return `<tr><td>${m.label}</td><td>${m.steps}</td><td>$${normTxt(gn)}$</td></tr>`;
+        }).join('');
+        m5SetInfo('grad-methods-info', `
+            <div class="callout-title">Сравнение четырёх методов</div>
+            ${base}
+            <table class="data-table" style="font-size:0.84rem; margin-top:0.4rem;">
+                <thead><tr><th>Метод</th><th>Шагов</th><th>$\\|\\nabla f\\|$ в конце</th></tr></thead>
+                <tbody>${rows}</tbody>
+            </table>
+            <p style="margin:0.5rem 0 0;">Старт $x_0=(0,0)$, $\\nabla f(x_0)=(-7,-7)$. CG в $\\mathbb R^2$ приходит в $x^*$ ровно за 2 шага, Ньютон — за 1; GD и наискорейший спуск сходятся асимптотически.</p>
+            <p style="margin:0.3rem 0 0;">На этом примере принятые шаги GD с дроблением совпали с точным шагом наискорейшего спуска, поэтому их траектории наложены. Разница — в пробных вычислениях функции при дроблении шага.</p>
+        `);
+        return;
+    }
+
+    const m = D.methods[methodKey];
+    let formula = '', extra = '';
+    if (methodKey === 'gd') {
+        formula = `<p style="margin:0.3rem 0;"><b>Итерация:</b> $x_{k+1}=x_k-\\alpha_k\\nabla f(x_k)$; шаг начинается с $\\alpha=1$ и делится пополам, пока $f$ не убывает.</p>`;
+        if (m.alphas.length) extra = `<p style="margin:0.3rem 0 0;">Первый принятый шаг: $\\alpha_0=${m.alphas[0].toFixed(3)}$; всего принятых шагов — ${m.alphas.length}. На этом примере они совпали с точным шагом наискорейшего спуска.</p>`;
+    } else if (methodKey === 'steepest') {
+        formula = `<p style="margin:0.3rem 0;"><b>Точный шаг вдоль антиградиента:</b> $\\alpha_k=\\dfrac{\\nabla f(x_k)^T\\nabla f(x_k)}{\\nabla f(x_k)^TQ\\,\\nabla f(x_k)}$.</p>`;
+        if (m.alphas.length) extra = `<p style="margin:0.3rem 0 0;">Первые шаги: $\\alpha_0=${m.alphas[0].toFixed(3)}$, $\\alpha_1=${(m.alphas[1] ?? m.alphas[0]).toFixed(3)}$.</p>`;
+    } else if (methodKey === 'cg') {
+        formula = `<p style="margin:0.3rem 0;"><b>Сопряжённые направления:</b> $h_0=-\\nabla f(x_0)$, $h_k=-\\nabla f(x_k)+\\beta_k h_{k-1}$, $\\beta_k=\\dfrac{\\|\\nabla f(x_k)\\|^2}{\\|\\nabla f(x_{k-1})\\|^2}$.</p>`;
+        if (m.betas.length) extra = `<p style="margin:0.3rem 0 0;">$\\beta_0=${m.betas[0].toFixed(4)}$; для квадратичной функции в $\\mathbb R^2$ метод точен за 2 шага.</p>`;
+    } else {
+        formula = `<p style="margin:0.3rem 0;"><b>Шаг Ньютона:</b> $x_1=x_0-Q^{-1}\\nabla f(x_0)$, где $Q^{-1}=\\frac{1}{7}\\begin{pmatrix}4&-1\\\\-1&2\\end{pmatrix}$.</p>`;
+    }
+    const last = m.pts[m.pts.length - 1];
+    const gn = Math.hypot(m.finalGrad[0], m.finalGrad[1]);
+    m5SetInfo('grad-methods-info', `
+        <div class="callout-title">${m.label}</div>
+        ${base}
+        ${formula}
+        <p style="margin:0.3rem 0;">Шагов: <b>${m.steps}</b>; конечная точка $(${last[0].toFixed(3)};\\, ${last[1].toFixed(3)})$, $\\|\\nabla f\\|=${normTxt(gn)}$.</p>
+        ${extra}
+    `);
+}
+
+
+// --- 5.6 Гонка оптимизаторов с бюджетом вычислений ---
+const OPTRACE_METHODS = [
+    { key: 'gd', label: 'GD', color: M5_BROWN, symbol: 'circle' },
+    { key: 'momentum', label: 'Momentum', color: M5_GOLD, symbol: 'diamond' },
+    { key: 'rmsprop', label: 'RMSprop', color: M5_GRAY, symbol: 'square' },
+    { key: 'adam', label: 'Adam', color: M5_GREEN, symbol: 'circle' },
+    { key: 'newton', label: 'Ньютон', color: M5_RED, symbol: 'star' }
+];
+
+const optRaceState = {
+    preset: 'valley',
+    budget: 80,
+    start: { x: 1.7, y: -1.3 },
+    key: '',
+    data: null,
+    reveal: 80,
+    running: false,
+    timerId: null
+};
+
+function optRaceProblem(preset) {
+    const kappa = preset === 'bowl' ? 2 : 40;
+    const th = 25 * Math.PI / 180;
+    const c = Math.cos(th), s = Math.sin(th);
+    const Q = [
+        [c * c + kappa * s * s, c * s * (1 - kappa)],
+        [c * s * (1 - kappa), s * s + kappa * c * c]
+    ];
+    const f = (x, y) => 0.5 * (Q[0][0] * x * x + 2 * Q[0][1] * x * y + Q[1][1] * y * y);
+    const grad = (x, y) => [Q[0][0] * x + Q[0][1] * y, Q[0][1] * x + Q[1][1] * y];
+    return { preset, kappa, Q, f, grad, lmax: kappa };
+}
+
+function optRaceBuildTracks(prob, start, budget) {
+    const f = prob.f;
+    const grad = prob.grad;
+    // Все шаги подобраны так, чтобы методы сходились на обоих ландшафтах.
+    // Adam и RMSprop нормируют градиент и не знают о кривизне, поэтому
+    // на гладких квадратичных задачах их обгоняют GD и Momentum с точным шагом.
+    const lrs = {
+        gd: 1.5 / prob.lmax,
+        momentum: 1.0 / prob.lmax,
+        rmsprop: 0.05,
+        adam: 0.05
+    };
+
+    const makeTrack = () => ({
+        pts: new Array(budget + 1),
+        losses: new Array(budget + 1),
+        used: budget
+    });
+    const store = (track, idx, x, y) => {
+        track.pts[idx] = { x, y };
+        track.losses[idx] = f(x, y);
+    };
+
+    const tracks = {};
+
+    {
+        const track = makeTrack();
+        let x = start.x, y = start.y;
+        store(track, 0, x, y);
+        for (let e = 1; e <= budget; e += 1) {
+            const g = grad(x, y);
+            x -= lrs.gd * g[0];
+            y -= lrs.gd * g[1];
+            store(track, e, x, y);
+        }
+        tracks.gd = track;
+    }
+
+    {
+        const track = makeTrack();
+        let x = start.x, y = start.y, vx = 0, vy = 0;
+        store(track, 0, x, y);
+        for (let e = 1; e <= budget; e += 1) {
+            const g = grad(x, y);
+            vx = 0.9 * vx + g[0];
+            vy = 0.9 * vy + g[1];
+            x -= lrs.momentum * vx;
+            y -= lrs.momentum * vy;
+            store(track, e, x, y);
+        }
+        tracks.momentum = track;
+    }
+
+    {
+        const track = makeTrack();
+        let x = start.x, y = start.y, sx = 0, sy = 0;
+        store(track, 0, x, y);
+        for (let e = 1; e <= budget; e += 1) {
+            const g = grad(x, y);
+            sx = 0.9 * sx + 0.1 * g[0] * g[0];
+            sy = 0.9 * sy + 0.1 * g[1] * g[1];
+            x -= lrs.rmsprop * g[0] / (Math.sqrt(sx) + 1e-8);
+            y -= lrs.rmsprop * g[1] / (Math.sqrt(sy) + 1e-8);
+            store(track, e, x, y);
+        }
+        tracks.rmsprop = track;
+    }
+
+    {
+        const track = makeTrack();
+        let x = start.x, y = start.y, mx = 0, my = 0, vx = 0, vy = 0;
+        const b1 = 0.9, b2 = 0.999;
+        store(track, 0, x, y);
+        for (let e = 1; e <= budget; e += 1) {
+            const g = grad(x, y);
+            mx = b1 * mx + (1 - b1) * g[0];
+            my = b1 * my + (1 - b1) * g[1];
+            vx = b2 * vx + (1 - b2) * g[0] * g[0];
+            vy = b2 * vy + (1 - b2) * g[1] * g[1];
+            const mhx = mx / (1 - Math.pow(b1, e));
+            const mhy = my / (1 - Math.pow(b1, e));
+            const vhx = vx / (1 - Math.pow(b2, e));
+            const vhy = vy / (1 - Math.pow(b2, e));
+            x -= lrs.adam * mhx / (Math.sqrt(vhx) + 1e-8);
+            y -= lrs.adam * mhy / (Math.sqrt(vhy) + 1e-8);
+            store(track, e, x, y);
+        }
+        tracks.adam = track;
+    }
+
+    {
+        const track = makeTrack();
+        const x0 = start.x, y0 = start.y;
+        store(track, 0, x0, y0);
+        const g = grad(x0, y0);
+        const Q = prob.Q;
+        const det = Q[0][0] * Q[1][1] - Q[0][1] * Q[1][0];
+        const nx = x0 - (Q[1][1] * g[0] - Q[0][1] * g[1]) / det;
+        const ny = y0 - (-Q[1][0] * g[0] + Q[0][0] * g[1]) / det;
+        track.used = Math.min(2, budget);
+        for (let e = 1; e <= budget; e += 1) {
+            store(track, e, e < 2 ? x0 : nx, e < 2 ? y0 : ny);
+        }
+        tracks.newton = track;
+    }
+
+    return { lrs, tracks };
+}
+
+function optRaceEnsureData() {
+    const key = `${optRaceState.preset}|${optRaceState.budget}|${optRaceState.start.x.toFixed(2)}|${optRaceState.start.y.toFixed(2)}`;
+    if (optRaceState.data && optRaceState.key === key) return;
+    const prob = optRaceProblem(optRaceState.preset);
+    const built = optRaceBuildTracks(prob, optRaceState.start, optRaceState.budget);
+    optRaceState.key = key;
+    optRaceState.data = { prob, lrs: built.lrs, tracks: built.tracks };
+    optRaceState.reveal = Math.min(optRaceState.reveal, optRaceState.budget);
+}
+
+function optRaceLossLabel(v) {
+    if (!Number.isFinite(v)) return '∞';
+    if (v === 0) return '0';
+    if (Math.abs(v) < 1e-3) return v.toExponential(1);
+    return v.toFixed(4);
+}
+
+function optRacePanels() {
+    const d = optRaceState.data;
+    if (!d) return;
+    const reveal = Math.min(optRaceState.reveal, optRaceState.budget);
+    const entries = OPTRACE_METHODS.map(m => {
+        const track = d.tracks[m.key];
+        return { m, loss: track.losses[reveal], used: track.used };
+    }).sort((a, b) => a.loss - b.loss);
+    const placeColors = ['#b8863b', '#8a817a', '#a9744a', '#bdb2a6', '#bdb2a6'];
+
+    const podium = document.getElementById('optrace-podium');
+    if (podium) {
+        const cards = entries.map((entry, idx) => `
+            <div style="border:1px solid var(--border-color); border-left:4px solid ${placeColors[idx] || '#bdb2a6'}; border-radius:8px; padding:0.55rem 0.6rem; background:#ffffff; min-width:0;">
+                <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em;">${idx + 1} место · израсходовано ${Math.min(reveal, entry.used)}</div>
+                <div style="font-weight:700; color:${entry.m.color}; margin-top:0.15rem;">${entry.m.label}</div>
+                <div style="font-family:monospace; font-size:0.86rem;">f = ${optRaceLossLabel(entry.loss)}</div>
+            </div>
+        `).join('');
+        podium.innerHTML = `
+            <div class="callout-title">${reveal >= optRaceState.budget ? 'Подиум по итоговой потере' : 'Текущее расположение по потере'}</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:0.5rem;">${cards}</div>
+        `;
+    }
+
+    const info = document.getElementById('optrace-info');
+    if (info) {
+        info.innerHTML = `
+            <div class="callout-title">Почему Adam не всегда выигрывает</div>
+            <p style="margin:0.35rem 0;">Бюджет: <b>${optRaceState.budget}</b> обращений. Ньютон тратит <b>2</b> на шаг (градиент + Гессиан), остальные — по <b>1</b>. Шаги: GD η = ${d.lrs.gd.toFixed(4)}, Momentum η = ${d.lrs.momentum.toFixed(4)}, RMSprop η = ${d.lrs.rmsprop.toFixed(3)}, Adam η = ${d.lrs.adam.toFixed(3)}.</p>
+            <p style="margin:0.35rem 0;">На гладкой детерминированной квадратичной задаче градиентный спуск с удачно подобранным шагом использует точную кривизну ландшафта и обгоняет Adam: адаптивный шаг нормирует градиент и теряет информацию о его масштабе, а его эффективный размер шага не затухает без расписания.</p>
+            <p style="margin:0.35rem 0 0;">Adam силён там, где градиенты шумные, разреженные или сильно различаются по координатам, а размерность велика. Ньютон выигрывает по числу обращений на гладкой задаче, но в больших сетях Гессиан недоступен, поэтому адаптивные методы остаются рабочим компромиссом.</p>
+        `;
+    }
+}
+
+function renderOptRace() {
+    const elL = document.getElementById('plot-optrace-landscape');
+    const elE = document.getElementById('plot-optrace-loss');
+    if (!elL || !elE || !window.Plotly) return;
+    optRaceEnsureData();
+    const d = optRaceState.data;
+    const reveal = Math.min(optRaceState.reveal, optRaceState.budget);
+
+    const grid = m5Grid(d.prob.f, 80, -3.2, 3.2, -3.2, 3.2);
+    const traces = [
+        {
+            type: 'contour', x: grid.x, y: grid.y, z: grid.z, colorscale: M5_CS,
+            showscale: false, hoverinfo: 'skip', contours: { coloring: 'lines' }, line: { width: 1 }
+        }
+    ];
+    OPTRACE_METHODS.forEach(m => {
+        const track = d.tracks[m.key];
+        const pts = track.pts.slice(0, reveal + 1);
+        const last = pts[pts.length - 1];
+        traces.push({
+            x: pts.map(p => p.x), y: pts.map(p => p.y), mode: 'lines+markers',
+            line: { color: m.color, width: 2.2 }, marker: { size: 3, color: m.color },
+            name: m.label
+        });
+        traces.push({
+            x: [last.x], y: [last.y], mode: 'markers', showlegend: false, hoverinfo: 'skip',
+            marker: { size: 13, color: m.color, symbol: m.symbol, line: { color: '#ffffff', width: 2 } }
+        });
+    });
+    traces.push({
+        x: [optRaceState.start.x], y: [optRaceState.start.y], mode: 'markers+text',
+        text: ['старт'], textposition: 'top center', showlegend: false,
+        marker: { size: 8, color: M5_DARK, line: { color: '#ffffff', width: 1 } }
+    });
+
+    const layoutL = m5Layout2D(440, `Траектории: бюджет ${optRaceState.budget} обращений`);
+    layoutL.xaxis = { title: 'x₁', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae', range: [-3.2, 3.2] };
+    layoutL.yaxis = { title: 'x₂', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae', range: [-3.2, 3.2], scaleanchor: 'x', scaleratio: 1 };
+    Plotly.react(elL, traces, layoutL, { responsive: true, displayModeBar: false });
+
+    const lossTraces = OPTRACE_METHODS.map(m => {
+        const track = d.tracks[m.key];
+        return {
+            x: Array.from({ length: reveal + 1 }, (_, i) => i),
+            y: track.losses.slice(0, reveal + 1).map(v => Math.max(v, 1e-14)),
+            mode: 'lines+markers',
+            line: { color: m.color, width: 2.4 }, marker: { size: 3, color: m.color },
+            name: m.label
+        };
+    });
+    const layoutE = m5Layout2D(440, 'Потеря от числа обращений (log)');
+    layoutE.xaxis = { title: 'обращения к производной', gridcolor: '#efe7dd', range: [0, optRaceState.budget] };
+    // Диапазон по y ограничен сверху и снизу: Ньютон уходит в 1e-29 и без этого
+    // сжимал бы все кривые первого порядка в одну линию у верхней границы.
+    layoutE.yaxis = {
+        title: 'f(w) (log)', type: 'log', gridcolor: '#efe7dd',
+        exponentformat: 'power', range: [-4.5, 2]
+    };
+    Plotly.react(elE, lossTraces, layoutE, { responsive: true, displayModeBar: false });
+
+    optRacePanels();
+}
+
+function stopOptRace() {
+    if (optRaceState.timerId) clearInterval(optRaceState.timerId);
+    optRaceState.timerId = null;
+    optRaceState.running = false;
+    const btn = document.getElementById('btn-optrace-play');
+    if (btn) btn.textContent = 'Запустить гонку';
+}
+
+function optRacePlay() {
+    if (optRaceState.running) {
+        stopOptRace();
+        return;
+    }
+    if (optRaceState.reveal >= optRaceState.budget) optRaceState.reveal = 0;
+    optRaceEnsureData();
+    optRaceState.running = true;
+    const btn = document.getElementById('btn-optrace-play');
+    if (btn) btn.textContent = 'Пауза';
+    optRaceState.timerId = setInterval(() => {
+        optRaceState.reveal += 1;
+        if (optRaceState.reveal >= optRaceState.budget) {
+            optRaceState.reveal = optRaceState.budget;
+            stopOptRace();
+        }
+        renderOptRace();
+    }, 120);
+}
+
+function optRaceStep() {
+    stopOptRace();
+    optRaceState.reveal = Math.min(optRaceState.budget, optRaceState.reveal + 1);
+    renderOptRace();
+}
+
+function optRaceReset() {
+    stopOptRace();
+    optRaceState.reveal = 0;
+    renderOptRace();
+}
+
+function optRaceConfigChanged() {
+    stopOptRace();
+    optRaceState.preset = document.getElementById('select-optrace-func')?.value || 'valley';
+    optRaceState.budget = parseInt(document.getElementById('slider-optrace-budget')?.value || '80', 10);
+    optRaceState.start = {
+        x: parseFloat(document.getElementById('slider-optrace-x0')?.value || '1.7'),
+        y: parseFloat(document.getElementById('slider-optrace-y0')?.value || '-1.3')
+    };
+    optRaceState.key = '';
+    optRaceState.reveal = optRaceState.budget;
+    const lb = document.getElementById('val-optrace-budget'); if (lb) lb.textContent = String(optRaceState.budget);
+    const lx = document.getElementById('val-optrace-x0'); if (lx) lx.textContent = optRaceState.start.x.toFixed(1);
+    const ly = document.getElementById('val-optrace-y0'); if (ly) ly.textContent = optRaceState.start.y.toFixed(1);
+    renderOptRace();
+}
+
+// --- 5.7 Множители Лагранжа на окружности ---
+function renderLagrangeCircle(angleDeg) {
+    const el = document.getElementById('plot-lagrange-circle');
+    if (!el || !window.Plotly) return;
+    const rad = angleDeg * Math.PI / 180;
+    const p = Math.cos(rad), q = Math.sin(rad);
+    const f = (x, y) => p * x + q * y;
+    const g = m5Grid(f, 60, -1.7, 1.7, -1.7, 1.7);
+
+    const cx = [], cy = [];
+    for (let t = 0; t <= 360; t += 3) {
+        const r = t * Math.PI / 180;
+        cx.push(Math.cos(r)); cy.push(Math.sin(r));
+    }
+    const pmax = [p, q], pmin = [-p, -q];
+    const maxVal = f(pmax[0], pmax[1]);
+    const minVal = f(pmin[0], pmin[1]);
+
+    const traces = [
+        { type: 'contour', x: g.x, y: g.y, z: g.z, colorscale: M5_CS, showscale: false, hoverinfo: 'skip', contours: { coloring: 'lines' }, line: { width: 1 }, name: 'линии уровня f' },
+        { x: cx, y: cy, mode: 'lines', line: { color: M5_DARK, width: 3 }, name: 'ограничение x² + y² = 1' },
+        { x: [pmax[0]], y: [pmax[1]], mode: 'markers+text', text: ['max'], textposition: 'top center', marker: { size: 9, color: M5_GREEN, line: { color: '#fff', width: 1 } }, name: `максимум ${maxVal.toFixed(2)}` },
+        { x: [pmin[0]], y: [pmin[1]], mode: 'markers+text', text: ['min'], textposition: 'bottom center', marker: { size: 9, color: M5_RED, line: { color: '#fff', width: 1 } }, name: `минимум ${minVal.toFixed(2)}` }
+    ];
+    const layout = m5Layout2D(500, 'Касание линии уровня и окружности: ∇f ∥ ∇g');
+    layout.xaxis = { title: 'x', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae', scaleanchor: 'y', scaleratio: 1 };
+    layout.yaxis = { title: 'y', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+    layout.annotations = [
+        {
+            x: pmax[0] + p * 0.45, y: pmax[1] + q * 0.45, ax: pmax[0], ay: pmax[1],
+            xref: 'x', yref: 'y', axref: 'x', ayref: 'y', showarrow: true,
+            arrowhead: 3, arrowsize: 1.3, arrowwidth: 3, arrowcolor: M5_BROWN, text: ''
+        },
+        {
+            x: pmax[0] + p * 0.85, y: pmax[1] + q * 0.85, ax: pmax[0], ay: pmax[1],
+            xref: 'x', yref: 'y', axref: 'x', ayref: 'y', showarrow: true,
+            arrowhead: 2, arrowsize: 1.1, arrowwidth: 2.4, arrowcolor: M5_GREEN, text: ''
+        }
+    ];
+    Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+
+    const fmt = v => (v < 0 ? '-' : '') + Math.abs(v).toFixed(3);
+    const fExpr = `${fmt(p)}\\,x ${q < 0 ? '-' : '+'} ${Math.abs(q).toFixed(3)}\\,y`;
+    m5SetInfo('lagrange-circle-info', `
+        <div class="callout-title">Решение задачи Лагранжа</div>
+        <p style="margin:0.3rem 0;">$f(x,y) = ${fExpr}$, $\\nabla f = (${fmt(p)},\\, ${fmt(q)})$.</p>
+        <p style="margin:0.3rem 0;">Максимум в точке $(${pmax[0].toFixed(3)};\\, ${pmax[1].toFixed(3)})$: $f = ${maxVal.toFixed(3)}$, $\\lambda = \\tfrac{1}{2}$.</p>
+        <p style="margin:0.3rem 0;">Минимум в точке $(${pmin[0].toFixed(3)};\\, ${pmin[1].toFixed(3)})$: $f = ${minVal.toFixed(3)}$, $\\lambda = -\\tfrac{1}{2}$.</p>
+        <p style="margin:0.3rem 0 0;">В обеих точках $\\nabla f \\parallel \\nabla g = 2(x,y)$; коричневая стрелка — $\\nabla f$, зелёная — $\\nabla g$.</p>
+    `);
+}
+
+
+// --- 5.7 Дополнительные примеры условного экстремума ---
+function m5UnitCircleTrace(name) {
+    const cx = [], cy = [];
+    for (let t = 0; t <= 360; t += 3) {
+        const r = t * Math.PI / 180;
+        cx.push(Math.cos(r)); cy.push(Math.sin(r));
+    }
+    return { x: cx, y: cy, mode: 'lines', line: { color: M5_DARK, width: 3 }, name: name || 'x² + y² = 1' };
+}
+
+function renderLagrangeProduct() {
+    const el = document.getElementById('plot-lagrange-product');
+    if (!el || !window.Plotly) return;
+    const f = (x, y) => x * y;
+    const g = m5Grid(f, 70, -1.7, 1.7, -1.7, 1.7);
+    const s = Math.SQRT1_2;
+    const maxPts = [[s, s], [-s, -s]];
+    const minPts = [[s, -s], [-s, s]];
+
+    const traces = [
+        { type: 'contour', x: g.x, y: g.y, z: g.z, colorscale: M5_CS, showscale: false, hoverinfo: 'skip', contours: { coloring: 'lines' }, line: { width: 1 }, name: 'линии уровня xy' },
+        m5UnitCircleTrace(),
+        { x: maxPts.map(p => p[0]), y: maxPts.map(p => p[1]), mode: 'markers+text', text: ['max', 'max'], textposition: 'top center', marker: { size: 9, color: M5_GREEN, line: { color: '#fff', width: 1 } }, name: 'максимум 1/2' },
+        { x: minPts.map(p => p[0]), y: minPts.map(p => p[1]), mode: 'markers+text', text: ['min', 'min'], textposition: 'bottom center', marker: { size: 9, color: M5_RED, line: { color: '#fff', width: 1 } }, name: 'минимум −1/2' }
+    ];
+    const layout = m5Layout2D(430, 'f(x,y) = xy на окружности');
+    layout.xaxis = { title: 'x', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae', scaleanchor: 'y', scaleratio: 1 };
+    layout.yaxis = { title: 'y', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+    Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+
+    m5SetInfo('lagrange-product-info', `
+        <div class="callout-title">Произведение на окружности</div>
+        <p style="margin:0.3rem 0;">$f(x,y) = xy$, $g(x,y) = x^2 + y^2 - 1$; $\\nabla f = (y,\\, x)$, $\\nabla g = 2(x,\\, y)$.</p>
+        <p style="margin:0.3rem 0;">Условие $\\nabla f = \\lambda\\nabla g$ даёт $y = 2\\lambda x$, $x = 2\\lambda y$, откуда $x^2 = y^2$, то есть $y = \\pm x$.</p>
+        <p style="margin:0.3rem 0;">Максимум $f = \\tfrac{1}{2}$ в точках $\\left(\\pm\\tfrac{1}{\\sqrt2},\\, \\pm\\tfrac{1}{\\sqrt2}\\right)$ с одинаковыми знаками, $\\lambda = \\tfrac{1}{2}$; минимум $f = -\\tfrac{1}{2}$ — при разных знаках, $\\lambda = -\\tfrac{1}{2}$.</p>
+        <p style="margin:0.3rem 0 0;">Линии уровня — гиперболы $xy = c$; в точках экстремума они касаются окружности.</p>
+    `);
+}
+
+function renderLagrangeQuadratic() {
+    const el = document.getElementById('plot-lagrange-quadratic');
+    if (!el || !window.Plotly) return;
+    const f = (x, y) => x * x + 2 * y * y;
+    const g = m5Grid(f, 70, -1.7, 1.7, -1.7, 1.7);
+    const maxPts = [[0, 1], [0, -1]];
+    const minPts = [[1, 0], [-1, 0]];
+
+    const traces = [
+        { type: 'contour', x: g.x, y: g.y, z: g.z, colorscale: M5_CS, showscale: false, hoverinfo: 'skip', contours: { coloring: 'lines' }, line: { width: 1 }, name: 'линии уровня x² + 2y²' },
+        m5UnitCircleTrace(),
+        { x: maxPts.map(p => p[0]), y: maxPts.map(p => p[1]), mode: 'markers+text', text: ['max', 'max'], textposition: 'top center', marker: { size: 9, color: M5_GREEN, line: { color: '#fff', width: 1 } }, name: 'максимум 2' },
+        { x: minPts.map(p => p[0]), y: minPts.map(p => p[1]), mode: 'markers+text', text: ['min', 'min'], textposition: 'bottom center', marker: { size: 9, color: M5_RED, line: { color: '#fff', width: 1 } }, name: 'минимум 1' }
+    ];
+    const layout = m5Layout2D(430, 'f(x,y) = x² + 2y² на окружности');
+    layout.xaxis = { title: 'x', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae', scaleanchor: 'y', scaleratio: 1 };
+    layout.yaxis = { title: 'y', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+    Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+
+    m5SetInfo('lagrange-quadratic-info', `
+        <div class="callout-title">Квадратичная цель на окружности</div>
+        <p style="margin:0.3rem 0;">$f(x,y) = x^2 + 2y^2$, $g(x,y) = x^2 + y^2 - 1$; $\\nabla f = (2x,\\, 4y)$, $\\nabla g = 2(x,\\, y)$.</p>
+        <p style="margin:0.3rem 0;">Условие $\\nabla f = \\lambda\\nabla g$: $2x = 2\\lambda x$, $4y = 2\\lambda y$, то есть $x(1-\\lambda) = 0$ и $y(2-\\lambda) = 0$.</p>
+        <p style="margin:0.3rem 0;">При $y = 0$, $x = \\pm1$: $\\lambda = 1$, $f = 1$ — минимум; при $x = 0$, $y = \\pm1$: $\\lambda = 2$, $f = 2$ — максимум.</p>
+        <p style="margin:0.3rem 0 0;">Линии уровня — эллипсы $x^2 + 2y^2 = c$; в точках экстремума они касаются окружности, а $\\nabla f \\parallel \\nabla g$.</p>
+    `);
+}
+
+
+// --- 5.7 KKT-конструктор: цель и ограничение ---
+const kktState = {
+    type: 'line-ineq',
+    angleDeg: 35,
+    offset: 1.0,
+    radius: 2.0,
+    target: { x: 2.3, y: 1.5 },
+    drag: null
+};
+
+function kktClamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+function kktIsLineType() {
+    return kktState.type === 'line-ineq' || kktState.type === 'line-eq';
+}
+
+function kktIsIneqType() {
+    return kktState.type === 'line-ineq' || kktState.type === 'circle-ineq';
+}
+
+function kktNormal() {
+    const a = kktState.angleDeg * Math.PI / 180;
+    return { x: Math.cos(a), y: Math.sin(a) };
+}
+
+function kktTypeLabel() {
+    return {
+        'line-ineq': 'прямая, неравенство n·x ≤ d',
+        'line-eq': 'прямая, равенство n·x = d',
+        'circle-ineq': 'окружность, неравенство x² + y² ≤ R²',
+        'circle-eq': 'окружность, равенство x² + y² = R²'
+    }[kktState.type] || '';
+}
+
+function kktSolve() {
+    const t = kktState.target;
+    const isLine = kktIsLineType();
+    const isIneq = kktIsIneqType();
+    const n = kktNormal();
+    let opt, lambda, gval, gg, tangent, handle;
+    let active = true;
+
+    if (isLine) {
+        gval = n.x * t.x + n.y * t.y - kktState.offset;
+        if (isIneq && gval <= 0) {
+            active = false;
+            opt = { x: t.x, y: t.y };
+            lambda = 0;
+        } else {
+            opt = { x: t.x - gval * n.x, y: t.y - gval * n.y };
+            lambda = 2 * gval;
+        }
+        gg = { x: n.x, y: n.y };
+        tangent = { x: -n.y, y: n.x };
+        handle = { x: kktState.offset * n.x, y: kktState.offset * n.y };
+    } else {
+        const R = kktState.radius;
+        const r = Math.hypot(t.x, t.y);
+        gval = r * r - R * R;
+        if (isIneq && gval <= 0) {
+            active = false;
+            opt = { x: t.x, y: t.y };
+            lambda = 0;
+        } else {
+            const k = r > 1e-9 ? R / r : 0;
+            opt = r > 1e-9 ? { x: t.x * k, y: t.y * k } : { x: R, y: 0 };
+            const hx = 2 * opt.x, hy = 2 * opt.y;
+            const fx = 2 * (opt.x - t.x), fy = 2 * (opt.y - t.y);
+            const den = hx * hx + hy * hy;
+            lambda = den > 1e-12 ? -(fx * hx + fy * hy) / den : 0;
+        }
+        gg = { x: 2 * opt.x, y: 2 * opt.y };
+        const gn = Math.hypot(gg.x, gg.y) || 1;
+        tangent = { x: -gg.y / gn, y: gg.x / gn };
+        handle = { x: R * Math.SQRT1_2, y: R * Math.SQRT1_2 };
+    }
+
+    const gf = { x: 2 * (opt.x - t.x), y: 2 * (opt.y - t.y) };
+    const gdott = gf.x * tangent.x + gf.y * tangent.y;
+    const proj = { x: gf.x - gdott * tangent.x, y: gf.y - gdott * tangent.y };
+    return { isLine, isIneq, active, opt, lambda, gval, gg, gf, tangent, proj, handle };
+}
+
+function m5Fmt(v, d) {
+    const dd = d === undefined ? 3 : d;
+    if (!Number.isFinite(v)) return '—';
+    if (Math.abs(v) < 5e-4) return '0';
+    return v.toFixed(dd);
+}
+
+function plotlyEventToData(gd, evt) {
+    const fl = gd._fullLayout;
+    if (!fl || !fl.xaxis || !fl.yaxis || !fl._size) return null;
+    const rect = gd.getBoundingClientRect();
+    const px = evt.clientX - rect.left - fl._size.l;
+    const py = evt.clientY - rect.top - fl._size.t;
+    return { x: fl.xaxis.p2l(px), y: fl.yaxis.p2l(py), px, py };
+}
+
+function kktClipHalfPlane(poly, nx, ny, d) {
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+        const A = poly[i], B = poly[(i + 1) % poly.length];
+        const fa = nx * A[0] + ny * A[1] - d;
+        const fb = nx * B[0] + ny * B[1] - d;
+        const ina = fa <= 1e-12, inb = fb <= 1e-12;
+        if (ina) out.push(A);
+        if (ina !== inb) {
+            const t = fa / (fa - fb);
+            out.push([A[0] + t * (B[0] - A[0]), A[1] + t * (B[1] - A[1])]);
+        }
+    }
+    return out;
+}
+
+function kktLineSegment(nx, ny, d, Lx, Ly) {
+    const px = d * nx, py = d * ny;
+    const tx = -ny, ty = nx;
+    let smin = -Infinity, smax = Infinity;
+    if (Math.abs(tx) > 1e-9) {
+        const s1 = (-Lx - px) / tx, s2 = (Lx - px) / tx;
+        smin = Math.max(smin, Math.min(s1, s2));
+        smax = Math.min(smax, Math.max(s1, s2));
+    }
+    if (Math.abs(ty) > 1e-9) {
+        const s1 = (-Ly - py) / ty, s2 = (Ly - py) / ty;
+        smin = Math.max(smin, Math.min(s1, s2));
+        smax = Math.min(smax, Math.max(s1, s2));
+    }
+    if (!Number.isFinite(smin) || !Number.isFinite(smax) || smin > smax) {
+        smin = -Lx; smax = Lx;
+    }
+    return {
+        x: [px + smin * tx, px + smax * tx],
+        y: [py + smin * ty, py + smax * ty]
+    };
+}
+
+function kktGeometry() {
+    const el = document.getElementById('plot-kkt');
+    const base = 4;
+    let aspect = 1;
+    if (el && el._fullLayout && el._fullLayout._size && el._fullLayout._size.h > 0) {
+        aspect = el._fullLayout._size.w / el._fullLayout._size.h;
+    } else if (el) {
+        const w = Math.max(80, el.clientWidth - 75);
+        const h = 540 - 155;
+        aspect = h > 0 ? Math.max(0.5, w / h) : 1;
+    }
+    return { Lx: Math.max(base, base * aspect + 0.3), Ly: base };
+}
+
+function kktCircleTrace(R, color, width, name, fill) {
+    const cx = [], cy = [];
+    for (let a = 0; a <= 360; a += 3) {
+        const r = a * Math.PI / 180;
+        cx.push(R * Math.cos(r));
+        cy.push(R * Math.sin(r));
+    }
+    const tr = { x: cx, y: cy, mode: 'lines', line: { color: color || M5_DARK, width: width === undefined ? 3 : width }, name: name || 'ограничение' };
+    if (fill) {
+        tr.fill = 'toself';
+        tr.fillcolor = fill;
+        tr.hoverinfo = 'skip';
+        tr.line = { color: 'rgba(95,122,78,0)', width: 0 };
+    }
+    return tr;
+}
+
+function kktSyncControls() {
+    const isLine = kktIsLineType();
+    const angleGroup = document.getElementById('kkt-angle-group');
+    const offsetGroup = document.getElementById('kkt-offset-group');
+    const radiusGroup = document.getElementById('kkt-radius-group');
+    if (angleGroup) angleGroup.style.display = isLine ? '' : 'none';
+    if (offsetGroup) offsetGroup.style.display = isLine ? '' : 'none';
+    if (radiusGroup) radiusGroup.style.display = isLine ? 'none' : '';
+    const la = document.getElementById('val-kkt-angle'); if (la) la.textContent = kktState.angleDeg + '°';
+    const lo = document.getElementById('val-kkt-offset'); if (lo) lo.textContent = kktState.offset.toFixed(1);
+    const lr = document.getElementById('val-kkt-radius'); if (lr) lr.textContent = kktState.radius.toFixed(1);
+    const sa = document.getElementById('slider-kkt-angle'); if (sa) sa.value = String(kktState.angleDeg);
+    const so = document.getElementById('slider-kkt-offset'); if (so) so.value = kktState.offset.toFixed(1);
+    const sr = document.getElementById('slider-kkt-radius'); if (sr) sr.value = kktState.radius.toFixed(1);
+}
+
+let kktRaf = null;
+function kktScheduleRender() {
+    if (kktRaf) return;
+    kktRaf = requestAnimationFrame(() => {
+        kktRaf = null;
+        renderKKT();
+    });
+}
+
+function renderKKT() {
+    const el = document.getElementById('plot-kkt');
+    if (!el || !window.Plotly) return;
+    const res = kktSolve();
+    const t = kktState.target;
+    const { Lx, Ly } = kktGeometry();
+    const f = (x, y) => (x - t.x) * (x - t.x) + (y - t.y) * (y - t.y);
+    const grid = m5Grid(f, 90, -Lx, Lx, -Ly, Ly);
+    const traces = [];
+
+    if (res.isIneq) {
+        if (res.isLine) {
+            const n = kktNormal();
+            const poly = kktClipHalfPlane([[-Lx, -Ly], [Lx, -Ly], [Lx, Ly], [-Lx, Ly]], n.x, n.y, kktState.offset);
+            if (poly.length >= 3) {
+                traces.push({
+                    x: poly.map(p => p[0]), y: poly.map(p => p[1]), mode: 'lines',
+                    fill: 'toself', fillcolor: 'rgba(95,122,78,0.14)',
+                    line: { color: 'rgba(95,122,78,0)', width: 0 },
+                    hoverinfo: 'skip', showlegend: false
+                });
+            }
+        } else {
+            traces.push(kktCircleTrace(kktState.radius, 'rgba(95,122,78,0)', 0, 'допустимая область', 'rgba(95,122,78,0.14)'));
+        }
+    }
+
+    traces.push({
+        type: 'contour', x: grid.x, y: grid.y, z: grid.z, colorscale: M5_CS,
+        showscale: false, hoverinfo: 'skip', contours: { coloring: 'lines' },
+        line: { width: 1 }, name: 'линии уровня f'
+    });
+
+    if (res.isLine) {
+        const n = kktNormal();
+        const seg = kktLineSegment(n.x, n.y, kktState.offset, Lx, Ly);
+        traces.push({ x: seg.x, y: seg.y, mode: 'lines', line: { color: M5_DARK, width: 3 }, name: 'ограничение' });
+    } else {
+        traces.push(kktCircleTrace(kktState.radius, M5_DARK, 3, 'ограничение'));
+    }
+
+    const tl = 2.3;
+    traces.push({
+        x: [res.opt.x - res.tangent.x * tl, res.opt.x + res.tangent.x * tl],
+        y: [res.opt.y - res.tangent.y * tl, res.opt.y + res.tangent.y * tl],
+        mode: 'lines', line: { color: M5_GRAY, width: 1.4, dash: 'dot' },
+        name: 'касательная', hoverinfo: 'skip'
+    });
+
+    if (res.active) {
+        traces.push({
+            x: [t.x, res.opt.x], y: [t.y, res.opt.y], mode: 'lines',
+            line: { color: 'rgba(117,82,60,0.55)', width: 1.5, dash: 'dash' },
+            hoverinfo: 'skip', showlegend: false
+        });
+    }
+
+    traces.push({
+        x: [t.x], y: [t.y], mode: 'markers+text', text: ['c'], textposition: 'top right',
+        marker: { size: 14, color: M5_GREEN, line: { color: '#ffffff', width: 2 } },
+        name: 'цель (центр f)'
+    });
+    traces.push({
+        x: [res.opt.x], y: [res.opt.y], mode: 'markers+text', text: ['x*'], textposition: 'bottom right',
+        marker: { size: 16, symbol: 'star', color: M5_RED, line: { color: '#ffffff', width: 1.5 } },
+        name: 'оптимум x*'
+    });
+    traces.push({
+        x: [res.handle.x], y: [res.handle.y], mode: 'markers',
+        marker: { size: 14, symbol: 'diamond', color: M5_GOLD, line: { color: '#ffffff', width: 2 } },
+        name: 'маркер ограничения (тяни)'
+    });
+
+    const annotations = [];
+    const pushArrow = (gx, gy, color, label) => {
+        const mag = Math.hypot(gx, gy);
+        if (mag < 1e-6) return;
+        const len = 0.95;
+        annotations.push({
+            x: res.opt.x + gx / mag * len, y: res.opt.y + gy / mag * len,
+            ax: res.opt.x, ay: res.opt.y, xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+            showarrow: true, arrowhead: 3, arrowsize: 1.2, arrowwidth: 3,
+            arrowcolor: color, text: label, font: { color: color, size: 11 }
+        });
+    };
+    if (res.active) {
+        pushArrow(res.gf.x, res.gf.y, M5_BROWN, '∇f');
+        if (Math.abs(res.lambda) > 1e-6) {
+            const sgn = res.lambda >= 0 ? 1 : -1;
+            pushArrow(res.gg.x * sgn, res.gg.y * sgn, M5_GREEN, 'λ∇g');
+        }
+    }
+
+    const layout = m5Layout2D(540, `KKT-конструктор: ${kktTypeLabel()}`);
+    layout.xaxis = { title: 'x', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae', range: [-Lx, Lx], scaleanchor: 'y', scaleratio: 1 };
+    layout.yaxis = { title: 'y', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae', range: [-Ly, Ly] };
+    layout.dragmode = false;
+    layout.annotations = annotations;
+    Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+
+    // Первый рендер оценивает пропорции контейнера приблизительно.
+    // После него Plotly знает точный размер области: перерисовываем один раз,
+    // чтобы сетка и полуплоскость покрывали весь видимый диапазон.
+    if (!el._kktSized) {
+        el._kktSized = true;
+        requestAnimationFrame(() => renderKKT());
+    }
+
+    const gOpt = res.isLine
+        ? kktNormal().x * res.opt.x + kktNormal().y * res.opt.y - kktState.offset
+        : res.opt.x * res.opt.x + res.opt.y * res.opt.y - kktState.radius * kktState.radius;
+    const fOpt = (res.opt.x - t.x) * (res.opt.x - t.x) + (res.opt.y - t.y) * (res.opt.y - t.y);
+    const resid = { x: res.gf.x + res.lambda * res.gg.x, y: res.gf.y + res.lambda * res.gg.y };
+    const residNorm = Math.hypot(resid.x, resid.y);
+    const projNorm = Math.hypot(res.proj.x, res.proj.y);
+    const gExprText = res.isLine
+        ? `g(x,y) = n_x x + n_y y - d`
+        : `g(x,y) = x^2 + y^2 - R^2`;
+    const signText = res.isIneq ? '\\le 0' : '= 0';
+
+    let statusHtml;
+    if (!res.active) {
+        statusHtml = `Цель внутри допустимой области: $g(c) = ${m5Fmt(res.gval)} \\le 0$. Ограничение <b>неактивно</b>, поэтому $\\lambda = 0$, а оптимум совпадает с целью.`;
+    } else if (res.isIneq) {
+        statusHtml = `Цель вне допустимой области: $g(c) = ${m5Fmt(res.gval)} &gt; 0$. Ограничение <b>активно</b>, оптимум лежит на границе, $\\lambda = ${m5Fmt(res.lambda)} &gt; 0$.`;
+    } else {
+        statusHtml = `Ограничение-равенство активно всегда: оптимум — проекция цели на границу, $\\lambda = ${m5Fmt(res.lambda)}$ (знак не ограничен).`;
+    }
+
+    m5SetInfo('kkt-info', `
+        <div class="callout-title">${kktTypeLabel()}</div>
+        <p style="margin:0.3rem 0;"><b>Цель:</b> $f(x,y) = (x-${m5Fmt(t.x, 2)})^2 + (y-${m5Fmt(t.y, 2)})^2$, $\\nabla f = 2(x-c_x,\\, y-c_y)$.</p>
+        <p style="margin:0.3rem 0;"><b>Ограничение:</b> $${gExprText} ${signText}$.</p>
+        <p style="margin:0.3rem 0;">${statusHtml}</p>
+        <p style="margin:0.3rem 0;"><b>Оптимум:</b> $x^* = (${m5Fmt(res.opt.x)},\\, ${m5Fmt(res.opt.y)})$, $f(x^*) = ${m5Fmt(fOpt)}$, $g(x^*) = ${m5Fmt(gOpt)}$.</p>
+        <p style="margin:0.3rem 0;"><b>Стационарность:</b> $\\nabla f + \\lambda\\nabla g = (${m5Fmt(resid.x)},\\, ${m5Fmt(resid.y)})$, $\\|\\cdot\\| = ${m5Fmt(residNorm)}$.</p>
+        <p style="margin:0.3rem 0;"><b>Проекция на касательную:</b> $\\|P_T\\nabla f\\| = ${m5Fmt(projNorm)} \\approx 0$ — вдоль границы двигаться уже некуда.</p>
+        <p style="margin:0.3rem 0 0;"><b>Дополняющая нежёсткость:</b> $\\lambda\\, g(x^*) = ${m5Fmt(res.lambda * gOpt)} \\approx 0$; ${res.isIneq ? 'для неравенства требуется $\\lambda \\ge 0$' : 'для равенства знак $\\lambda$ не ограничен'}.</p>
+    `);
+}
+
+function kktPick(evt) {
+    const gd = document.getElementById('plot-kkt');
+    if (!gd || !gd._fullLayout) return null;
+    const p = plotlyEventToData(gd, evt);
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return null;
+    const fl = gd._fullLayout;
+    const res = kktSolve();
+    const tx = fl.xaxis.l2p(kktState.target.x), ty = fl.yaxis.l2p(kktState.target.y);
+    const hx = fl.xaxis.l2p(res.handle.x), hy = fl.yaxis.l2p(res.handle.y);
+    const dT = Math.hypot(p.px - tx, p.py - ty);
+    const dH = Math.hypot(p.px - hx, p.py - hy);
+    const R = 18;
+    if (dT <= R && dT <= dH) return 'target';
+    if (dH <= R) return 'constraint';
+    return null;
+}
+
+
+// --- 5.8 SVM: максимальный зазор ---
+const M5_SVM_POINTS = [
+    { x: 2.0, y: 3.0, c: 1 }, { x: 3.0, y: 2.4, c: 1 }, { x: 2.6, y: 1.4, c: 1 },
+    { x: 3.6, y: 3.2, c: 1 }, { x: 1.8, y: 2.0, c: 1 },
+    { x: -2.0, y: -1.5, c: -1 }, { x: -2.6, y: -2.6, c: -1 }, { x: -1.4, y: -2.2, c: -1 },
+    { x: -3.2, y: -1.6, c: -1 }, { x: -1.8, y: -3.0, c: -1 }
+];
+
+function m5SvmEval(angleDeg) {
+    const rad = angleDeg * Math.PI / 180;
+    const wx = Math.cos(rad), wy = Math.sin(rad);
+    let best = null;
+    for (const sign of [1, -1]) {
+        const ux = sign * wx, uy = sign * wy;
+        const pos = [], neg = [];
+        M5_SVM_POINTS.forEach(pt => {
+            const s = ux * pt.x + uy * pt.y;
+            (pt.c > 0 ? pos : neg).push({ s, pt });
+        });
+        const minPos = Math.min(...pos.map(o => o.s));
+        const maxNeg = Math.max(...neg.map(o => o.s));
+        if (minPos > maxNeg) {
+            const half = (minPos - maxNeg) / 2;
+            if (!best || half > best.half) {
+                best = { wx: ux, wy: uy, a: maxNeg, b: minPos, t: (minPos + maxNeg) / 2, half, pos, neg, sign };
+            }
+        }
+    }
+    return best || { wx, wy, a: NaN, b: NaN, t: NaN, half: 0, pos: [], neg: [], sign: 1, invalid: true };
+}
+
+function m5SvmLine(wx, wy, c) {
+    const L = 5;
+    const pts = [];
+    if (Math.abs(wy) > 1e-9) {
+        for (const x of [-L, L]) {
+            const y = (c - wx * x) / wy;
+            if (Math.abs(y) <= L + 1e-9) pts.push([x, y]);
+        }
+    }
+    if (Math.abs(wx) > 1e-9) {
+        for (const y of [-L, L]) {
+            const x = (c - wy * y) / wx;
+            if (Math.abs(x) <= L + 1e-9) pts.push([x, y]);
+        }
+    }
+    if (pts.length >= 2) {
+        const first = pts[0], last = pts[pts.length - 1];
+        return { x: [first[0], last[0]], y: [first[1], last[1]] };
+    }
+    if (Math.abs(wy) > Math.abs(wx)) {
+        const y = c / (wy || 1e-9);
+        return { x: [-L, L], y: [y, y] };
+    }
+    const x = c / (wx || 1e-9);
+    return { x: [x, x], y: [-L, L] };
+}
+
+function renderSVMMargin(angleDeg) {
+    const el = document.getElementById('plot-svm-margin');
+    if (!el || !window.Plotly) return;
+    const res = m5SvmEval(angleDeg);
+    const posPts = M5_SVM_POINTS.filter(p => p.c > 0);
+    const negPts = M5_SVM_POINTS.filter(p => p.c < 0);
+
+    const traces = [
+        { x: posPts.map(p => p.x), y: posPts.map(p => p.y), mode: 'markers', type: 'scatter', name: 'класс +1', marker: { size: 11, color: M5_GREEN, line: { color: '#fff', width: 1 } } },
+        { x: negPts.map(p => p.x), y: negPts.map(p => p.y), mode: 'markers', type: 'scatter', name: 'класс −1', marker: { size: 11, color: M5_RED, line: { color: '#fff', width: 1 } } }
+    ];
+
+    if (!res.invalid) {
+        const boundary = m5SvmLine(res.wx, res.wy, res.t);
+        const high = m5SvmLine(res.wx, res.wy, res.b);
+        const low = m5SvmLine(res.wx, res.wy, res.a);
+        traces.push({ x: high.x, y: high.y, mode: 'lines', line: { color: M5_GREEN, width: 1.6, dash: 'dash' }, name: 'граница зазора +1' });
+        traces.push({ x: low.x, y: low.y, mode: 'lines', line: { color: M5_RED, width: 1.6, dash: 'dash' }, name: 'граница зазора −1' });
+        traces.push({ x: boundary.x, y: boundary.y, mode: 'lines', line: { color: M5_DARK, width: 3 }, name: 'разделяющая прямая' });
+
+        const sv = [...res.pos, ...res.neg].filter(o => Math.abs(o.s - res.a) < 1e-6 || Math.abs(o.s - res.b) < 1e-6).map(o => o.pt);
+        traces.push({ x: sv.map(p => p.x), y: sv.map(p => p.y), mode: 'markers', name: 'опорные векторы', marker: { size: 16, color: 'rgba(0,0,0,0)', line: { color: M5_GOLD, width: 2.4 } } });
+    }
+
+    const layout = m5Layout2D(500, `Максимальный зазор при θ = ${angleDeg}°`);
+    layout.xaxis = { title: 'x₁', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae', range: [-5, 5], scaleanchor: 'y', scaleratio: 1 };
+    layout.yaxis = { title: 'x₂', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae', range: [-5, 5] };
+    Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+
+    if (res.invalid) {
+        m5SetInfo('svm-margin-info', `
+            <div class="callout-title">Классы не разделяются этим направлением</div>
+            <p style="margin:0.3rem 0 0;">При $\\theta = ${angleDeg}^\\circ$ проекции классов перекрываются. Вращайте нормаль, пока зазор не станет положительным, или нажмите «Найти оптимальный угол».</p>
+        `);
+    } else {
+        m5SetInfo('svm-margin-info', `
+            <div class="callout-title">Параметры разделяющей гиперплоскости</div>
+            <p style="margin:0.3rem 0;">$w = (${res.wx.toFixed(3)},\\, ${res.wy.toFixed(3)})$, $\\|w\\| = 1$. Порог $b = ${(-res.t).toFixed(3)}$.</p>
+            <p style="margin:0.3rem 0;">Геометрический зазор: $2/\\|w\\| = ${(2 * res.half).toFixed(3)}$ (полузазор $${res.half.toFixed(3)}$).</p>
+            <p style="margin:0.3rem 0 0;">Опорные векторы — точки на границах зазора (золотые кольца). Их множители $\\alpha_i &gt; 0$; у остальных объектов $\\alpha_i = 0$.</p>
+        `);
+    }
+}
+
+function m5FindOptimalSvmAngle() {
+    let bestAngle = 0, bestHalf = -Infinity;
+    for (let a = 0; a < 180; a += 0.5) {
+        const r = m5SvmEval(a);
+        if (!r.invalid && r.half > bestHalf) { bestHalf = r.half; bestAngle = a; }
+    }
+    return Math.round(bestAngle);
+}
+
+
+// --- 5.8 SVM-песочница: клики, перетаскивание и RBF ---
+const svmSandboxState = {
+    points: [],
+    nextId: 1,
+    selectedClass: 1,
+    kernel: 'rbf',
+    logC: 0,
+    logGamma: 0,
+    warmAlpha: new Map(),
+    warmB: 0,
+    model: null,
+    dragId: null,
+    pending: null
+};
+
+function svmRng(seed) {
+    let s = seed >>> 0;
+    return function () {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+    };
+}
+
+function svmGauss(rng) {
+    const u = Math.max(1e-9, rng());
+    const v = rng();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+function svmAddPoint(x, y, c) {
+    if (svmSandboxState.points.length >= 150) return;
+    svmSandboxState.points.push({
+        id: svmSandboxState.nextId++,
+        x: kktClamp(x, -3.6, 3.6),
+        y: kktClamp(y, -3.6, 3.6),
+        c: c > 0 ? 1 : -1
+    });
+}
+
+function svmLoadPreset(name) {
+    const st = svmSandboxState;
+    st.points = [];
+    st.nextId = 1;
+    st.dragId = null;
+    st.pending = null;
+    st.warmAlpha = new Map();
+    st.warmB = 0;
+    st.model = null;
+    if (name === 'clear') return;
+
+    if (name === 'linear') {
+        const rng = svmRng(20240601);
+        for (let i = 0; i < 28; i++) svmAddPoint(1.5 + 0.7 * svmGauss(rng), 1.2 + 0.7 * svmGauss(rng), 1);
+        for (let i = 0; i < 28; i++) svmAddPoint(-1.5 + 0.7 * svmGauss(rng), -1.2 + 0.7 * svmGauss(rng), -1);
+    } else if (name === 'rings') {
+        const rng = svmRng(777001);
+        for (let i = 0; i < 24; i++) {
+            const a = rng() * 2 * Math.PI;
+            const r = 0.85 * Math.sqrt(rng());
+            svmAddPoint(r * Math.cos(a), r * Math.sin(a), 1);
+        }
+        for (let i = 0; i < 34; i++) {
+            const a = rng() * 2 * Math.PI;
+            const r = 2.0 + 0.3 * svmGauss(rng);
+            svmAddPoint(r * Math.cos(a), r * Math.sin(a), -1);
+        }
+    } else if (name === 'xor') {
+        const rng = svmRng(424242);
+        const centers = [[1.6, 1.6, 1], [-1.6, -1.6, 1], [1.6, -1.6, -1], [-1.6, 1.6, -1]];
+        centers.forEach(cfg => {
+            for (let i = 0; i < 16; i++) {
+                svmAddPoint(cfg[0] + 0.5 * svmGauss(rng), cfg[1] + 0.5 * svmGauss(rng), cfg[2]);
+            }
+        });
+    }
+}
+
+function svmKernelValue(a, b, kernel, gamma) {
+    if (kernel === 'linear') return a.x * b.x + a.y * b.y;
+    const dx = a.x - b.x, dy = a.y - b.y;
+    return Math.exp(-gamma * (dx * dx + dy * dy));
+}
+
+function svmTrain(points, kernel, gamma, C, warmAlpha, warmB, maxPasses) {
+    const n = points.length;
+    const y = points.map(p => p.c);
+    const K = new Array(n);
+    for (let i = 0; i < n; i++) {
+        K[i] = new Float64Array(n);
+        for (let j = 0; j < n; j++) K[i][j] = svmKernelValue(points[i], points[j], kernel, gamma);
+    }
+    const alpha = new Float64Array(n);
+    if (warmAlpha) {
+        for (let i = 0; i < n; i++) {
+            const a = warmAlpha.get(points[i].id);
+            if (a !== undefined) alpha[i] = Math.min(C, Math.max(0, a));
+        }
+    }
+    let b = Number.isFinite(warmB) ? warmB : 0;
+    const tol = 1e-4;
+    const passesMax = maxPasses || 12;
+    let passes = 0, changed = 0;
+
+    const decision = (idx) => {
+        let s = b;
+        for (let k = 0; k < n; k++) if (alpha[k] !== 0) s += alpha[k] * y[k] * K[k][idx];
+        return s;
+    };
+
+    do {
+        changed = 0;
+        for (let i = 0; i < n; i++) {
+            const Ei = decision(i) - y[i];
+            const violates = (y[i] * Ei < -tol && alpha[i] < C) || (y[i] * Ei > tol && alpha[i] > 0);
+            if (!violates) continue;
+
+            let j = -1, best = -1;
+            const tries = Math.min(n - 1, 14);
+            for (let t = 0; t < tries; t++) {
+                const k = Math.floor(Math.random() * n);
+                if (k === i) continue;
+                const Ek = decision(k) - y[k];
+                const diff = Math.abs(Ei - Ek);
+                if (diff > best) { best = diff; j = k; }
+            }
+            if (j < 0) continue;
+
+            const Ej = decision(j) - y[j];
+            const aiOld = alpha[i], ajOld = alpha[j];
+            let L, H;
+            if (y[i] !== y[j]) {
+                L = Math.max(0, ajOld - aiOld);
+                H = Math.min(C, C + ajOld - aiOld);
+            } else {
+                L = Math.max(0, aiOld + ajOld - C);
+                H = Math.min(C, aiOld + ajOld);
+            }
+            if (L >= H) continue;
+
+            const eta = 2 * K[i][j] - K[i][i] - K[j][j];
+            if (eta >= -1e-12) continue;
+            let aj = ajOld - y[j] * (Ei - Ej) / eta;
+            if (aj > H) aj = H;
+            if (aj < L) aj = L;
+            if (Math.abs(aj - ajOld) < 1e-7) continue;
+            const ai = aiOld + y[i] * y[j] * (ajOld - aj);
+
+            alpha[i] = ai;
+            alpha[j] = aj;
+            const b1 = b - Ei - y[i] * (ai - aiOld) * K[i][i] - y[j] * (aj - ajOld) * K[i][j];
+            const b2 = b - Ej - y[i] * (ai - aiOld) * K[i][j] - y[j] * (aj - ajOld) * K[j][j];
+            if (ai > 1e-8 && ai < C - 1e-8) b = b1;
+            else if (aj > 1e-8 && aj < C - 1e-8) b = b2;
+            else b = 0.5 * (b1 + b2);
+            changed++;
+        }
+        passes++;
+    } while (passes < passesMax && changed > 0);
+
+    return { alpha: alpha, b: b, K: K, passes: passes };
+}
+
+function svmPowText(logv) {
+    const v = Math.pow(10, logv);
+    if (v >= 0.01 && v < 1000) return v.toFixed(2);
+    return v.toExponential(1);
+}
+
+function svmSyncControls() {
+    const st = svmSandboxState;
+    const sc = document.getElementById('slider-svm-C');
+    if (sc) sc.value = String(st.logC);
+    const sg = document.getElementById('slider-svm-gamma');
+    if (sg) {
+        sg.value = String(st.logGamma);
+        sg.disabled = st.kernel === 'linear';
+    }
+    const lc = document.getElementById('val-svm-C');
+    if (lc) lc.textContent = svmPowText(st.logC);
+    const lg = document.getElementById('val-svm-gamma');
+    if (lg) lg.textContent = svmPowText(st.logGamma);
+    const sel = document.getElementById('select-svm-kernel');
+    if (sel) sel.value = st.kernel;
+    const bp = document.getElementById('btn-svm-class-pos');
+    const bn = document.getElementById('btn-svm-class-neg');
+    if (bp) bp.className = 'btn ' + (st.selectedClass > 0 ? 'btn-primary' : 'btn-secondary');
+    if (bn) bn.className = 'btn ' + (st.selectedClass < 0 ? 'btn-primary' : 'btn-secondary');
+}
+
+let svmRaf = null;
+function svmScheduleRender() {
+    if (svmRaf) return;
+    svmRaf = requestAnimationFrame(() => {
+        svmRaf = null;
+        renderSVMSandbox();
+    });
+}
+
+function svmPickPoint(evt) {
+    const gd = document.getElementById('plot-svm-sandbox');
+    if (!gd || !gd._fullLayout) return null;
+    const p = plotlyEventToData(gd, evt);
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return null;
+    const fl = gd._fullLayout;
+    let best = null, bestD = 14;
+    svmSandboxState.points.forEach(pt => {
+        const dx = fl.xaxis.l2p(pt.x) - p.px;
+        const dy = fl.yaxis.l2p(pt.y) - p.py;
+        const d = Math.hypot(dx, dy);
+        if (d < bestD) { bestD = d; best = pt; }
+    });
+    return { point: best, data: p };
+}
+
+function renderSVMSandbox() {
+    const el = document.getElementById('plot-svm-sandbox');
+    if (!el || !window.Plotly) return;
+    const st = svmSandboxState;
+    const C = Math.pow(10, st.logC);
+    const gamma = Math.pow(10, st.logGamma);
+    const kernel = st.kernel;
+    const points = st.points;
+    const posPts = points.filter(p => p.c > 0);
+    const negPts = points.filter(p => p.c < 0);
+    const traces = [];
+    let model = null;
+    const hasBoth = points.length >= 2 && posPts.length > 0 && negPts.length > 0;
+
+    if (hasBoth) {
+        const warm = st.warmAlpha.size ? st.warmAlpha : null;
+        const maxPasses = st.dragId != null ? 6 : 18;
+        model = svmTrain(points, kernel, gamma, C, warm, st.warmB, maxPasses);
+        st.model = model;
+        const warmMap = new Map();
+        points.forEach((p, i) => {
+            if (model.alpha[i] > 1e-9) warmMap.set(p.id, model.alpha[i]);
+        });
+        st.warmAlpha = warmMap;
+        st.warmB = model.b;
+
+        const N = 72, R = 4;
+        const xs = [], ys = [], z = [];
+        for (let i = 0; i < N; i++) xs.push(-R + 2 * R * i / (N - 1));
+        for (let j = 0; j < N; j++) ys.push(-R + 2 * R * j / (N - 1));
+        const svIdx = [], svCoeff = [];
+        for (let i = 0; i < points.length; i++) {
+            if (model.alpha[i] > 1e-7) {
+                svIdx.push(i);
+                svCoeff.push(model.alpha[i] * points[i].c);
+            }
+        }
+        let zabs = 1e-6;
+        for (let j = 0; j < N; j++) {
+            const row = new Array(N);
+            const yy = ys[j];
+            for (let i = 0; i < N; i++) {
+                const xx = xs[i];
+                let s = model.b;
+                for (let t = 0; t < svIdx.length; t++) {
+                    const p = points[svIdx[t]];
+                    const dx = xx - p.x, dy = yy - p.y;
+                    const kv = kernel === 'linear' ? (xx * p.x + yy * p.y) : Math.exp(-gamma * (dx * dx + dy * dy));
+                    s += svCoeff[t] * kv;
+                }
+                row[i] = s;
+                if (Math.abs(s) > zabs) zabs = Math.abs(s);
+            }
+            z.push(row);
+        }
+        zabs = Math.min(zabs, 6) || 1;
+
+        traces.push({
+            type: 'contour', x: xs, y: ys, z: z,
+            colorscale: [[0, '#e3b0a6'], [0.5, '#ffffff'], [1, '#b3c8a3']],
+            showscale: false, hoverinfo: 'skip', contours: { coloring: 'fill' },
+            line: { width: 0 }, opacity: 0.62, zmin: -zabs, zmax: zabs, name: 'области классов'
+        });
+
+        const addBoundary = (val, color, width, dash, name) => {
+            traces.push({
+                type: 'contour', x: xs, y: ys, z: z, showscale: false, hoverinfo: 'skip',
+                contours: { type: 'constraint', operation: '=', value: val, coloring: 'none' },
+                line: { color: color, width: width, dash: dash || 'solid' }, name: name
+            });
+        };
+        addBoundary(1, M5_GREEN, 1.3, 'dash', 'зазор +1');
+        addBoundary(-1, M5_RED, 1.3, 'dash', 'зазор −1');
+        addBoundary(0, M5_DARK, 2.6, 'solid', 'разделяющая граница');
+    }
+
+    traces.push({
+        x: posPts.map(p => p.x), y: posPts.map(p => p.y), mode: 'markers', type: 'scatter',
+        name: 'класс +1', marker: { size: 9, color: M5_GREEN, line: { color: '#ffffff', width: 1 } }
+    });
+    traces.push({
+        x: negPts.map(p => p.x), y: negPts.map(p => p.y), mode: 'markers', type: 'scatter',
+        name: 'класс −1', marker: { size: 9, color: M5_RED, line: { color: '#ffffff', width: 1 } }
+    });
+
+    if (model) {
+        const svPts = points.filter((p, i) => model.alpha[i] > 1e-7);
+        traces.push({
+            x: svPts.map(p => p.x), y: svPts.map(p => p.y), mode: 'markers',
+            name: 'опорные векторы', marker: { size: 16, color: 'rgba(0,0,0,0)', line: { color: M5_GOLD, width: 2 } }
+        });
+    }
+
+    const Ctext = svmPowText(st.logC);
+    const gammaText = svmPowText(st.logGamma);
+    const kernelLabel = kernel === 'rbf' ? 'RBF' : 'линейное';
+    const layout = m5Layout2D(560, `SVM-песочница: ${kernelLabel} ядро, C = ${Ctext}${kernel === 'rbf' ? ', γ = ' + gammaText : ''}`);
+    layout.xaxis = { title: 'x₁', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae', range: [-4, 4], scaleanchor: 'y', scaleratio: 1 };
+    layout.yaxis = { title: 'x₂', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae', range: [-4, 4] };
+    layout.dragmode = false;
+    Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+
+    if (!hasBoth) {
+        m5SetInfo('svm-sandbox-info', `
+            <div class="callout-title">Нужны оба класса</div>
+            <p style="margin:0.3rem 0;">Добавьте хотя бы по одной точке класса +1 и −1, чтобы обучить SVM. Клик по пустому полю добавляет точку выбранного класса, перетаскивание двигает существующую, правый клик удаляет.</p>
+            <p style="margin:0.3rem 0 0;">Точек сейчас: <b>${points.length}</b>.</p>
+        `);
+        return;
+    }
+
+    const alpha = model.alpha;
+    const y = points.map(p => p.c);
+    let correct = 0;
+    for (let i = 0; i < points.length; i++) {
+        let s = model.b;
+        for (let j = 0; j < points.length; j++) if (alpha[j] !== 0) s += alpha[j] * y[j] * model.K[j][i];
+        const pred = s >= 0 ? 1 : -1;
+        if (pred === y[i]) correct++;
+    }
+    let w2 = 0;
+    for (let i = 0; i < points.length; i++) {
+        for (let j = 0; j < points.length; j++) {
+            w2 += alpha[i] * alpha[j] * y[i] * y[j] * model.K[i][j];
+        }
+    }
+    const margin = w2 > 1e-12 ? 2 / Math.sqrt(w2) : Infinity;
+    const svCount = points.filter((p, i) => alpha[i] > 1e-7).length;
+    const acc = 100 * correct / points.length;
+
+    const cHint = C < 0.5
+        ? 'Малая $C$ разрешает нарушения зазора: граница глаже и шире, но часть точек может оказаться по «неправильную» сторону.'
+        : (C > 5
+            ? 'Большая $C$ почти запрещает нарушения: граница сильнее подстраивается под каждую точку и легче переобучается.'
+            : 'Умеренная $C$ балансирует ширину зазора и штраф за нарушения.');
+    const gHint = kernel === 'rbf'
+        ? (gamma < 0.3
+            ? 'Малая $\\gamma$ делает ядро широким: граница почти линейная и гладкая.'
+            : (gamma > 3
+                ? 'Большая $\\gamma$ делает ядро узким: граница обвивает отдельные точки и переобучается.'
+                : 'Умеренная $\\gamma$ даёт гибкую, но не слишком изрезанную границу.'))
+        : 'Линейное ядро строит только прямую; ползунок $\\gamma$ для него не действует.';
+
+    m5SetInfo('svm-sandbox-info', `
+        <div class="callout-title">Что происходит</div>
+        <p style="margin:0.3rem 0;">Точек: <b>${points.length}</b> (+1: ${posPts.length}, −1: ${negPts.length}); опорных векторов: <b>${svCount}</b>. Точность на обучающей выборке: <b>${acc.toFixed(1)}%</b>.</p>
+        <p style="margin:0.3rem 0;">Ядро: <b>${kernelLabel}</b>, $C = ${Ctext}$${kernel === 'rbf' ? `, $\\gamma = ${gammaText}$` : ''}. Оценка ширины зазора: $2/\\|w\\| \\approx ${Number.isFinite(margin) ? margin.toFixed(2) : '∞'}$.</p>
+        <p style="margin:0.3rem 0;">${cHint}</p>
+        <p style="margin:0.3rem 0;">${gHint}</p>
+        <p style="margin:0.3rem 0 0;">Клик — добавить точку, перетаскивание — сдвинуть, правый клик — удалить. Золотые кольца — опорные векторы: именно они задают границу.</p>
+    `);
+}
+
+
+// --- 5.9 Гессиан ландшафта потерь ---
+function m5LossField(x0, y0) {
+    const f = (x, y) => 0.35 * (x * x + y * y) + 0.8 * Math.sin(1.5 * x) * Math.cos(1.5 * y) + 0.15 * x * y;
+    const fx = (x, y) => 0.7 * x + 1.2 * Math.cos(1.5 * x) * Math.cos(1.5 * y) + 0.15 * y;
+    const fy = (x, y) => 0.7 * y - 1.2 * Math.sin(1.5 * x) * Math.sin(1.5 * y) + 0.15 * x;
+    const fxx = (x, y) => 0.7 - 1.8 * Math.sin(1.5 * x) * Math.cos(1.5 * y);
+    const fyy = (x, y) => 0.7 - 1.8 * Math.sin(1.5 * x) * Math.cos(1.5 * y);
+    const fxy = (x, y) => -1.8 * Math.cos(1.5 * x) * Math.sin(1.5 * y) + 0.15;
+    return { f, fx, fy, fxx, fyy, fxy };
+}
+
+function renderLossQuadratic(x0, y0) {
+    const el = document.getElementById('plot-loss-quadratic');
+    if (!el || !window.Plotly) return;
+    const F = m5LossField(x0, y0);
+    const f0 = F.f(x0, y0), gx = F.fx(x0, y0), gy = F.fy(x0, y0);
+    const hxx = F.fxx(x0, y0), hyy = F.fyy(x0, y0), hxy = F.fxy(x0, y0);
+    const model = (x, y) => {
+        const dx = x - x0, dy = y - y0;
+        return f0 + gx * dx + gy * dy + 0.5 * (hxx * dx * dx + 2 * hxy * dx * dy + hyy * dy * dy);
+    };
+    const gOrig = m5Grid(F.f, 62, -2.4, 2.4, -2.4, 2.4);
+    const gMod = m5Grid(model, 62, -2.4, 2.4, -2.4, 2.4);
+    const eig = m5Eig2x2([[hxx, hxy], [hxy, hyy]]);
+    const cls = m5Classify(eig.lmin, eig.lmax);
+
+    const traces = [
+        { type: 'surface', x: gOrig.x, y: gOrig.y, z: gOrig.z, colorscale: M5_CS, showscale: false, opacity: 0.78, name: 'ландшафт потерь' },
+        { type: 'surface', x: gMod.x, y: gMod.y, z: gMod.z, colorscale: [[0, '#f6e2b8'], [1, '#b8863b']], showscale: false, opacity: 0.9, name: 'локальная модель' },
+        { type: 'scatter3d', x: [x0], y: [y0], z: [f0], mode: 'markers', marker: { size: 6, color: M5_DARK }, name: 'текущая точка w_t' }
+    ];
+    Plotly.react(el, traces, m5Layout3D(510, 'Невыпуклый ландшафт потерь и его квадратичная модель'), { responsive: true, displayModeBar: false });
+
+    m5SetInfo('loss-quadratic-info', `
+        <div class="callout-title">Спектр локального Гессиана</div>
+        <p style="margin:0.3rem 0;">Точка $w_t = (${x0.toFixed(1)};\\, ${y0.toFixed(1)})$: $\\nabla L = (${gx.toFixed(2)},\\, ${gy.toFixed(2)})$, $\\|\\nabla L\\| = ${Math.hypot(gx, gy).toFixed(2)}$.</p>
+        <p style="margin:0.3rem 0;">Собственные значения Гессиана: $\\lambda_1 = ${eig.l1.toFixed(2)}$, $\\lambda_2 = ${eig.l2.toFixed(2)}$ → <b>${cls.label}</b>.</p>
+        <p style="margin:0.3rem 0 0;">${eig.lmin < 0 ? 'Отрицательное собственное значение означает, что вдоль соответствующего направления функция ещё убывает: типичная критическая точка — седло, а не ловушка.' : 'В этой области модель локально выпукла, но в других точках ландшафта могут появляться отрицательные направления.'}</p>
+    `);
+}
+
+
+// --- Семинар 5: калькулятор вариантов ---
+function renderSeminar5Contour(v) {
+    const el = document.getElementById('plot-seminar5-contour');
+    if (!el || !window.Plotly) return;
+    const A = v.A, b = v.b;
+    const f = (x, y) => 0.5 * (A[0][0] * x * x + 2 * A[0][1] * x * y + A[1][1] * y * y) - (b[0] * x + b[1] * y);
+    const ws = v.ws;
+    const L = 3.2;
+    const xmin = ws[0] - L, xmax = ws[0] + L, ymin = ws[1] - L, ymax = ws[1] + L;
+    const g = m5Grid(f, 80, xmin, xmax, ymin, ymax);
+    const eig = m5Eig2x2(A);
+
+    const traces = [
+        { type: 'contour', x: g.x, y: g.y, z: g.z, colorscale: M5_CS, showscale: false, hoverinfo: 'skip', contours: { coloring: 'lines' }, line: { width: 1 }, name: 'f(w)' },
+        { x: [ws[0]], y: [ws[1]], mode: 'markers+text', text: ['w*'], textposition: 'top right', marker: { size: 9, color: v.cls === 'min' ? M5_GREEN : (v.cls === 'max' ? M5_RED : M5_GOLD), line: { color: '#fff', width: 1 } }, name: 'стационарная точка' }
+    ];
+    [[eig.v1, eig.l1], [eig.v2, eig.l2]].forEach(([vec, lam]) => {
+        const col = Math.abs(lam) < 1e-7 ? M5_GRAY : (lam > 0 ? M5_GREEN : M5_RED);
+        traces.push({
+            x: [ws[0] - vec[0] * 2, ws[0] + vec[0] * 2],
+            y: [ws[1] - vec[1] * 2, ws[1] + vec[1] * 2],
+            mode: 'lines', line: { color: col, width: 2, dash: Math.abs(lam) < 1e-7 ? 'dash' : 'solid' },
+            name: `λ = ${lam.toFixed(2)}`
+        });
+    });
+    const layout = m5Layout2D(450, `Вариант ${v.id}: линии уровня и главные оси`);
+    layout.xaxis = { title: 'w₁', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+    layout.yaxis = { title: 'w₂', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+    Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+}
+
+function loadSeminar5Variant(variantId) {
+    const v = (typeof getSeminar5Variant === 'function') ? getSeminar5Variant(variantId) : null;
+    if (!v) return;
+    const A = v.A, b = v.b;
+    const eig = m5Eig2x2(A);
+    const cls = m5Classify(eig.lmin, eig.lmax, 1e-7);
+    const letter = { min: 'минимум', max: 'максимум', saddle: 'седло', degenerate: 'вырожденная точка' }[v.cls] || cls.label;
+
+    const t1 = document.getElementById('sem5-t1-content');
+    if (t1) {
+        t1.innerHTML = `
+            <p style="margin:0.3rem 0;"><b>Матрица A:</b> $\\begin{pmatrix}${A[0][0]} & ${A[0][1]} \\\\ ${A[1][0]} & ${A[1][1]}\\end{pmatrix}$, <b>b</b> = (${b[0]}, ${b[1]}).</p>
+            <p style="margin:0.3rem 0;"><b>Градиент:</b> $\\nabla f(w) = Aw - b$.</p>
+            <p style="margin:0.3rem 0;"><b>Стационарная точка:</b> $w^{*} = (${v.ws[0]}, ${v.ws[1]})$.</p>
+            <p style="margin:0.3rem 0;"><b>Собственные значения A:</b> $\\lambda_1 = ${eig.l1.toFixed(2)}$, $\\lambda_2 = ${eig.l2.toFixed(2)}$.</p>
+            <p style="margin:0.3rem 0 0;"><b>Тип:</b> ${letter}${v.cls === 'degenerate' ? ' (матрица вырождена, стационарные точки образуют прямую)' : ''}.</p>
+        `;
+        safeRenderMath(t1);
+    }
+
+    const t2 = document.getElementById('sem5-t2-content');
+    const rad = Math.hypot(v.p, v.q);
+    const pmax = rad > 0 ? [v.p / rad, v.q / rad] : [0, 0];
+    const pmin = [-pmax[0], -pmax[1]];
+    if (t2) {
+        t2.innerHTML = `
+            <p style="margin:0.3rem 0;"><b>Цель:</b> $f(x,y) = ${v.p}x ${v.q >= 0 ? '+' : '−'} ${Math.abs(v.q)}y$ на $x^2 + y^2 = 1$.</p>
+            <p style="margin:0.3rem 0;"><b>Экстремальные значения:</b> $\\pm\\sqrt{p^2+q^2} = \\pm${rad.toFixed(3)}$.</p>
+            <p style="margin:0.3rem 0;"><b>Максимум:</b> (${pmax[0].toFixed(3)}; ${pmax[1].toFixed(3)}), $\\lambda = 1/2$.</p>
+            <p style="margin:0.3rem 0 0;"><b>Минимум:</b> (${pmin[0].toFixed(3)}; ${pmin[1].toFixed(3)}), $\\lambda = -1/2$.</p>
+        `;
+        safeRenderMath(t2);
+    }
+
+    const etaMax = eig.lmax > 0 ? 2 / eig.lmax : Infinity;
+    const eta = etaMax / 2;
+    const mult = Math.abs(1 - eta * Math.max(eig.lmin, 1e-9));
+    const iters = mult > 0 && mult < 1 ? Math.ceil(Math.log(0.1) / Math.log(mult)) : Infinity;
+    const t3 = document.getElementById('sem5-t3-content');
+    if (t3) {
+        t3.innerHTML = `
+            <div class="callout-title">Оценка градиентного спуска для варианта ${v.id}</div>
+            <p style="margin:0.3rem 0;">Максимально допустимый шаг: $\\eta_{\\max} = 2/\\lambda_{\\max} = ${isFinite(etaMax) ? etaMax.toFixed(4) : '∞'}$.</p>
+            <p style="margin:0.3rem 0;">При $\\eta = \\eta_{\\max}/2 = ${isFinite(eta) ? eta.toFixed(4) : '∞'}$ множитель вдоль пологого направления равен $${mult.toFixed(4)}$.</p>
+            <p style="margin:0.3rem 0 0;">Для уменьшения ошибки в 10 раз по этому направлению нужно примерно $${isFinite(iters) ? iters : '∞'}$ итераций.</p>
+        `;
+        safeRenderMath(t3);
+    }
+
+    renderSeminar5Contour(v);
+}
+
+
+// --- Лабораторная 5: симулятор ---
+function m5BuildLabProblem(p) {
+    const kappa = Math.max(1.0001, p.kappa);
+    const ang = p.angleDeg * Math.PI / 180;
+    const c = Math.cos(ang), s = Math.sin(ang);
+    const Q = [[c, -s], [s, c]];
+    const D = [[1, 0], [0, kappa]];
+    const A = [
+        [Q[0][0] * D[0][0] * Q[0][0] + Q[0][1] * D[1][1] * Q[0][1], Q[0][0] * D[0][0] * Q[1][0] + Q[0][1] * D[1][1] * Q[1][1]],
+        [Q[1][0] * D[0][0] * Q[0][0] + Q[1][1] * D[1][1] * Q[0][1], Q[1][0] * D[0][0] * Q[1][0] + Q[1][1] * D[1][1] * Q[1][1]]
+    ];
+    const wStar = [1, 1];
+    const b = [
+        A[0][0] * wStar[0] + A[0][1] * wStar[1],
+        A[1][0] * wStar[0] + A[1][1] * wStar[1]
+    ];
+    // Начальное смещение в базисе собственных векторов
+    const d0 = [1.7, -1.25];
+    const w0 = [
+        wStar[0] + Q[0][0] * d0[0] + Q[0][1] * d0[1],
+        wStar[1] + Q[1][0] * d0[0] + Q[1][1] * d0[1]
+    ];
+    return { kappa, A, b, wStar, w0, Q, d0 };
+}
+
+function renderLab5ContourAndError(prob, p, gdPts, gdErr, newtonErr) {
+    const elC = document.getElementById('plot-lab5-contour');
+    const elE = document.getElementById('plot-lab5-error');
+    if (!elC || !window.Plotly) return;
+    const A = prob.A, b = prob.b, wStar = prob.wStar;
+    const f = (x, y) => 0.5 * (A[0][0] * x * x + 2 * A[0][1] * x * y + A[1][1] * y * y) - (b[0] * x + b[1] * y);
+    const span = Math.max(Math.abs(prob.w0[0] - wStar[0]), Math.abs(prob.w0[1] - wStar[1])) + 1.2;
+    const g = m5Grid(f, 75, wStar[0] - span, wStar[0] + span, wStar[1] - span, wStar[1] + span);
+
+    const step = Math.max(1, Math.floor(gdPts.length / 120));
+    const gdShow = gdPts.filter((_, i) => i % step === 0 || i === gdPts.length - 1);
+
+    const traces = [
+        { type: 'contour', x: g.x, y: g.y, z: g.z, colorscale: M5_CS, showscale: false, hoverinfo: 'skip', contours: { coloring: 'lines' }, line: { width: 1 }, name: 'f(w)' },
+        { x: gdShow.map(pt => pt[0]), y: gdShow.map(pt => pt[1]), mode: 'lines', line: { color: M5_BROWN, width: 2 }, name: 'градиентный спуск' },
+        { x: [prob.w0[0], wStar[0]], y: [prob.w0[1], wStar[1]], mode: 'lines+markers', line: { color: M5_GREEN, width: 2.5 }, marker: { size: 6, color: M5_GREEN }, name: 'Ньютон (1 шаг)' },
+        { x: [wStar[0]], y: [wStar[1]], mode: 'markers+text', text: ['w*'], textposition: 'bottom right', marker: { size: 9, color: M5_RED }, showlegend: false }
+    ];
+    const layoutC = m5Layout2D(440, `Траектории при κ = ${prob.kappa.toFixed(0)}`);
+    layoutC.xaxis = { title: 'w₁', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+    layoutC.yaxis = { title: 'w₂', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+    Plotly.react(elC, traces, layoutC, { responsive: true, displayModeBar: false });
+
+    if (elE) {
+        const idx = gdErr.map((_, i) => i);
+        const layoutE = m5Layout2D(440, 'Ошибка ‖wₜ − w*‖ (log)');
+        layoutE.xaxis = { title: 'итерация t', gridcolor: '#efe7dd' };
+        layoutE.yaxis = { title: 'ошибка (log)', type: 'log', gridcolor: '#efe7dd' };
+        Plotly.react(elE, [
+            { x: idx, y: gdErr, mode: 'lines', line: { color: M5_BROWN, width: 2.5 }, name: `градиентный спуск (${gdErr.length - 1} итер.)` },
+            { x: [0, 1], y: newtonErr, mode: 'lines+markers', line: { color: M5_GREEN, width: 2.5 }, marker: { size: 7, color: M5_GREEN }, name: 'Ньютон' }
+        ], layoutE, { responsive: true, displayModeBar: false });
+    }
+}
+
+function loadLab5Variant(studentId) {
+    const p = (typeof getLab5VariantParams === 'function') ? getLab5VariantParams(studentId) : { student_id: 1, kappa: 10, lrRatio: 0.9, angleDeg: 20, question: '' };
+    const prob = m5BuildLabProblem(p);
+    const hdr = document.getElementById('lab5-variant-header');
+    if (hdr) {
+        hdr.innerHTML = `
+            <div class="callout-title">Вариант ${p.student_id}: κ(A) = ${p.kappa}, шаг = ${p.lrRatio.toFixed(2)}·ηmax, ориентация ${p.angleDeg}°</div>
+            <p style="margin:0.3rem 0 0;"><b>Исследовательский вопрос:</b> <i>${p.question}</i></p>
+        `;
+        safeRenderMath(hdr);
+    }
+    return { p, prob };
+}
+
+function runLab5Experiment(studentId) {
+    const { p, prob } = loadLab5Variant(studentId);
+    const A = prob.A, b = prob.b, wStar = prob.wStar, Q = prob.Q, d0 = prob.d0;
+    const lmax = prob.kappa, lmin = 1;
+    const etaMax = 2 / lmax;
+    const eta = p.lrRatio * etaMax;
+    const m1 = 1 - eta * lmin, m2 = 1 - eta * lmax;
+
+    const gdPts = [];
+    const gdErr = [];
+    const maxIter = 600;
+    for (let t = 0; t <= maxIter; t++) {
+        const ex = d0[0] * Math.pow(m1, t);
+        const ey = d0[1] * Math.pow(m2, t);
+        const dx = Q[0][0] * ex + Q[0][1] * ey;
+        const dy = Q[1][0] * ex + Q[1][1] * ey;
+        gdPts.push([wStar[0] + dx, wStar[1] + dy]);
+        gdErr.push(Math.max(1e-16, Math.hypot(dx, dy)));
+        if (Math.hypot(dx, dy) < 1e-12) break;
+    }
+    const newtonErr = [gdErr[0], 1e-16];
+    renderLab5ContourAndError(prob, p, gdPts, gdErr, newtonErr);
+
+    const worst = Math.max(Math.abs(m1), Math.abs(m2));
+    const tPred = worst > 0 && worst < 1 ? Math.ceil(Math.log(1e-6) / Math.log(worst)) : Infinity;
+    let tActual = gdErr.findIndex(e => e < 1e-6);
+    if (tActual < 0) tActual = gdErr.length - 1;
+    const ratioErr = gdErr[gdErr.length - 1] / gdErr[0];
+
+    const concl = document.getElementById('lab5-conclusion-box');
+    if (concl) {
+        concl.innerHTML = `
+            <div class="callout-title">Заключение по варианту №${p.student_id}</div>
+            <p style="margin:0.3rem 0;"><b>Вопрос:</b> <i>${p.question}</i></p>
+            <p style="margin:0.3rem 0;">При κ = ${p.kappa} и η = ${eta.toFixed(5)} ошибка за ${gdErr.length - 1} итераций уменьшилась в ${(1 / Math.max(1e-16, ratioErr)).toExponential(2)} раз. Оценка числа итераций до 10⁻⁶ по худшему направлению: ≈ ${isFinite(tPred) ? tPred : '∞'}; фактически порог достигнут на итерации ${tActual}.</p>
+            <p style="margin:0.3rem 0 0;">${prob.kappa >= 200 ? 'При большом κ градиентный спуск делает тысячи мелких шагов вдоль пологого направления — именно поэтому на практике используют предобуславливание, Adam или метод Ньютона.' : 'При умеренном κ спуск сходится за разумное число итераций, а Ньютон на квадратичной функции решает задачу за один шаг.'}</p>
+        `;
+        safeRenderMath(concl);
+    }
+}
+
+
+// --- Инициализация контролов Модуля 5 ---
+function initModule5Controls() {
+    const bind = (id, event, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(event, fn);
+    };
+
+    // 5.2
+    const pRange = () => {
+        const x = parseFloat(document.getElementById('slider-partial-x')?.value || 0.8);
+        const y = parseFloat(document.getElementById('slider-partial-y')?.value || -0.6);
+        const lx = document.getElementById('val-partial-x'); if (lx) lx.textContent = x.toFixed(1);
+        const ly = document.getElementById('val-partial-y'); if (ly) ly.textContent = y.toFixed(1);
+        renderPartialSurface(x, y);
+    };
+    bind('slider-partial-x', 'input', pRange);
+    bind('slider-partial-y', 'input', pRange);
+
+    // 5.3
+    const gRange = () => {
+        const x = parseFloat(document.getElementById('slider-graddir-x')?.value || 0.9);
+        const y = parseFloat(document.getElementById('slider-graddir-y')?.value || 0.7);
+        const a = parseFloat(document.getElementById('slider-graddir-angle')?.value || 45);
+        const lx = document.getElementById('val-graddir-x'); if (lx) lx.textContent = x.toFixed(1);
+        const ly = document.getElementById('val-graddir-y'); if (ly) ly.textContent = y.toFixed(1);
+        const la = document.getElementById('val-graddir-angle'); if (la) la.textContent = a + '°';
+        renderGradientDirection(x, y, a);
+    };
+    bind('slider-graddir-x', 'input', gRange);
+    bind('slider-graddir-y', 'input', gRange);
+    bind('slider-graddir-angle', 'input', gRange);
+
+    // 5.4
+    const tRange = () => {
+        const x = parseFloat(document.getElementById('slider-taylor-x')?.value || 0.7);
+        const y = parseFloat(document.getElementById('slider-taylor-y')?.value || -0.5);
+        const lx = document.getElementById('val-taylor-x'); if (lx) lx.textContent = x.toFixed(1);
+        const ly = document.getElementById('val-taylor-y'); if (ly) ly.textContent = y.toFixed(1);
+        renderTaylorQuadratic(x, y);
+    };
+    bind('slider-taylor-x', 'input', tRange);
+    bind('slider-taylor-y', 'input', tRange);
+
+    // 5.5
+    bind('select-stationary-case', 'change', (e) => renderStationaryClassify(e.target.value));
+
+    // 5.6
+    const gdRange = () => {
+        const k = parseInt(document.getElementById('slider-gd-kappa')?.value || 50);
+        const lr = parseFloat(document.getElementById('slider-gd-lr')?.value || 0.9);
+        const lk = document.getElementById('val-gd-kappa'); if (lk) lk.textContent = k;
+        const ll = document.getElementById('val-gd-lr'); if (ll) ll.textContent = lr.toFixed(2);
+        renderGDRace(k, lr);
+    };
+    bind('slider-gd-kappa', 'input', gdRange);
+    bind('slider-gd-lr', 'input', gdRange);
+    bind('select-grad-method', 'change', (e) => renderGradMethods(e.target.value));
+
+    // 5.6 гонка оптимизаторов
+    bind('select-optrace-func', 'change', optRaceConfigChanged);
+    bind('slider-optrace-budget', 'input', optRaceConfigChanged);
+    bind('slider-optrace-x0', 'input', optRaceConfigChanged);
+    bind('slider-optrace-y0', 'input', optRaceConfigChanged);
+    bind('btn-optrace-play', 'click', optRacePlay);
+    bind('btn-optrace-step', 'click', optRaceStep);
+    bind('btn-optrace-reset', 'click', optRaceReset);
+
+    // 5.7
+    bind('slider-lagrange-angle', 'input', (e) => {
+        const a = parseFloat(e.target.value);
+        const la = document.getElementById('val-lagrange-angle'); if (la) la.textContent = a + '°';
+        renderLagrangeCircle(a);
+    });
+
+    // 5.7 KKT-конструктор
+    bind('select-kkt-type', 'change', (e) => {
+        kktState.type = e.target.value;
+        kktSyncControls();
+        renderKKT();
+    });
+    bind('slider-kkt-angle', 'input', (e) => {
+        kktState.angleDeg = parseFloat(e.target.value);
+        const la = document.getElementById('val-kkt-angle'); if (la) la.textContent = kktState.angleDeg + '°';
+        renderKKT();
+    });
+    bind('slider-kkt-offset', 'input', (e) => {
+        kktState.offset = parseFloat(e.target.value);
+        const lo = document.getElementById('val-kkt-offset'); if (lo) lo.textContent = kktState.offset.toFixed(1);
+        renderKKT();
+    });
+    bind('slider-kkt-radius', 'input', (e) => {
+        kktState.radius = parseFloat(e.target.value);
+        const lr = document.getElementById('val-kkt-radius'); if (lr) lr.textContent = kktState.radius.toFixed(1);
+        renderKKT();
+    });
+    bind('btn-kkt-reset', 'click', () => {
+        kktState.target = { x: 2.3, y: 1.5 };
+        kktState.angleDeg = 35;
+        kktState.offset = 1.0;
+        kktState.radius = 2.0;
+        kktSyncControls();
+        renderKKT();
+    });
+
+    const kktEl = document.getElementById('plot-kkt');
+    if (kktEl) {
+        kktEl.addEventListener('pointerdown', (evt) => {
+            if (evt.button !== 0) return;
+            const hit = kktPick(evt);
+            if (!hit) return;
+            kktState.drag = hit;
+            if (kktEl.setPointerCapture) {
+                try { kktEl.setPointerCapture(evt.pointerId); } catch (err) { /* ignore */ }
+            }
+            evt.preventDefault();
+        });
+        kktEl.addEventListener('pointermove', (evt) => {
+            if (!kktState.drag) return;
+            const p = plotlyEventToData(kktEl, evt);
+            if (!p) return;
+            if (kktState.drag === 'target') {
+                kktState.target.x = kktClamp(p.x, -3.4, 3.4);
+                kktState.target.y = kktClamp(p.y, -3.4, 3.4);
+            } else if (kktIsLineType()) {
+                const n = kktNormal();
+                kktState.offset = kktClamp(n.x * p.x + n.y * p.y, -3.6, 3.6);
+                const so = document.getElementById('slider-kkt-offset'); if (so) so.value = kktState.offset.toFixed(1);
+                const lo = document.getElementById('val-kkt-offset'); if (lo) lo.textContent = kktState.offset.toFixed(1);
+            } else {
+                kktState.radius = kktClamp(Math.hypot(p.x, p.y), 0.8, 3.6);
+                const sr = document.getElementById('slider-kkt-radius'); if (sr) sr.value = kktState.radius.toFixed(1);
+                const lr = document.getElementById('val-kkt-radius'); if (lr) lr.textContent = kktState.radius.toFixed(1);
+            }
+            kktScheduleRender();
+            evt.preventDefault();
+        });
+        const kktEndDrag = (evt) => {
+            if (!kktState.drag) return;
+            kktState.drag = null;
+            if (kktEl.releasePointerCapture) {
+                try { kktEl.releasePointerCapture(evt.pointerId); } catch (err) { /* ignore */ }
+            }
+        };
+        kktEl.addEventListener('pointerup', kktEndDrag);
+        kktEl.addEventListener('pointercancel', kktEndDrag);
+    }
+
+    // 5.8
+    bind('slider-svm-angle', 'input', (e) => {
+        const a = parseInt(e.target.value, 10);
+        const la = document.getElementById('val-svm-angle'); if (la) la.textContent = a + '°';
+        renderSVMMargin(a);
+    });
+    bind('btn-svm-optimal', 'click', () => {
+        const a = m5FindOptimalSvmAngle();
+        const slider = document.getElementById('slider-svm-angle');
+        if (slider) slider.value = String(a);
+        const la = document.getElementById('val-svm-angle'); if (la) la.textContent = a + '°';
+        renderSVMMargin(a);
+    });
+
+    // 5.8 SVM-песочница
+    svmLoadPreset('linear');
+    svmSyncControls();
+    bind('btn-svm-class-pos', 'click', () => {
+        svmSandboxState.selectedClass = 1;
+        svmSyncControls();
+    });
+    bind('btn-svm-class-neg', 'click', () => {
+        svmSandboxState.selectedClass = -1;
+        svmSyncControls();
+    });
+    bind('select-svm-kernel', 'change', (e) => {
+        svmSandboxState.kernel = e.target.value;
+        svmSyncControls();
+        renderSVMSandbox();
+    });
+    bind('slider-svm-C', 'input', (e) => {
+        svmSandboxState.logC = parseFloat(e.target.value);
+        const lc = document.getElementById('val-svm-C'); if (lc) lc.textContent = svmPowText(svmSandboxState.logC);
+        svmScheduleRender();
+    });
+    bind('slider-svm-gamma', 'input', (e) => {
+        svmSandboxState.logGamma = parseFloat(e.target.value);
+        const lg = document.getElementById('val-svm-gamma'); if (lg) lg.textContent = svmPowText(svmSandboxState.logGamma);
+        svmScheduleRender();
+    });
+    bind('btn-svm-preset-linear', 'click', () => { svmLoadPreset('linear'); renderSVMSandbox(); });
+    bind('btn-svm-preset-rings', 'click', () => { svmLoadPreset('rings'); renderSVMSandbox(); });
+    bind('btn-svm-preset-xor', 'click', () => { svmLoadPreset('xor'); renderSVMSandbox(); });
+    bind('btn-svm-clear', 'click', () => { svmLoadPreset('clear'); renderSVMSandbox(); });
+
+    const svmEl = document.getElementById('plot-svm-sandbox');
+    if (svmEl) {
+        svmEl.addEventListener('pointerdown', (evt) => {
+            if (evt.button !== 0) return;
+            const hit = svmPickPoint(evt);
+            if (hit && hit.point) {
+                svmSandboxState.dragId = hit.point.id;
+                svmSandboxState.pending = null;
+                if (svmEl.setPointerCapture) {
+                    try { svmEl.setPointerCapture(evt.pointerId); } catch (err) { /* ignore */ }
+                }
+            } else if (hit) {
+                svmSandboxState.pending = {
+                    x: hit.data.x, y: hit.data.y,
+                    clientX: evt.clientX, clientY: evt.clientY
+                };
+            }
+            evt.preventDefault();
+        });
+        svmEl.addEventListener('pointermove', (evt) => {
+            if (svmSandboxState.dragId != null) {
+                const p = plotlyEventToData(svmEl, evt);
+                if (!p) return;
+                const pt = svmSandboxState.points.find(q => q.id === svmSandboxState.dragId);
+                if (!pt) return;
+                pt.x = kktClamp(p.x, -3.6, 3.6);
+                pt.y = kktClamp(p.y, -3.6, 3.6);
+                svmScheduleRender();
+                evt.preventDefault();
+            } else if (svmSandboxState.pending) {
+                const dx = evt.clientX - svmSandboxState.pending.clientX;
+                const dy = evt.clientY - svmSandboxState.pending.clientY;
+                if (Math.hypot(dx, dy) > 4) svmSandboxState.pending = null;
+            }
+        });
+        const svmEndDrag = (evt) => {
+            if (svmSandboxState.dragId != null) {
+                svmSandboxState.dragId = null;
+                if (svmEl.releasePointerCapture) {
+                    try { svmEl.releasePointerCapture(evt.pointerId); } catch (err) { /* ignore */ }
+                }
+                renderSVMSandbox();
+            } else if (svmSandboxState.pending) {
+                const pend = svmSandboxState.pending;
+                svmSandboxState.pending = null;
+                svmAddPoint(pend.x, pend.y, svmSandboxState.selectedClass);
+                renderSVMSandbox();
+            }
+        };
+        svmEl.addEventListener('pointerup', svmEndDrag);
+        svmEl.addEventListener('pointercancel', () => { svmSandboxState.pending = null; svmSandboxState.dragId = null; });
+        svmEl.addEventListener('contextmenu', (evt) => {
+            const hit = svmPickPoint(evt);
+            if (hit && hit.point) {
+                evt.preventDefault();
+                svmSandboxState.points = svmSandboxState.points.filter(p => p.id !== hit.point.id);
+                svmSandboxState.warmAlpha = new Map();
+                svmSandboxState.warmB = 0;
+                renderSVMSandbox();
+            }
+        });
+    }
+
+    // 5.9
+    const lRange = () => {
+        const x = parseFloat(document.getElementById('slider-lossh-x')?.value || -0.4);
+        const y = parseFloat(document.getElementById('slider-lossh-y')?.value || 0.6);
+        const lx = document.getElementById('val-lossh-x'); if (lx) lx.textContent = x.toFixed(1);
+        const ly = document.getElementById('val-lossh-y'); if (ly) ly.textContent = y.toFixed(1);
+        renderLossQuadratic(x, y);
+    };
+    bind('slider-lossh-x', 'input', lRange);
+    bind('slider-lossh-y', 'input', lRange);
+
+    // Семинар 5
+    bind('select-seminar5-variant', 'change', (e) => loadSeminar5Variant(parseInt(e.target.value, 10)));
+    // Лабораторная 5
+    bind('lab5-student-id', 'change', (e) => runLab5Experiment(parseInt(e.target.value, 10)));
+    bind('btn-run-lab5', 'click', () => {
+        const sid = parseInt(document.getElementById('lab5-student-id')?.value || 1);
+        runLab5Experiment(sid);
+    });
+
+    // Плагины Plotly рендерятся лениво в triggerRenderForSection при открытии
+    // соответствующего раздела: это не создаёт лишних WebGL-контекстов заранее.
 }
 
 // =========================================================================
@@ -12643,799 +16871,2121 @@ window.TTSController = TTSController;
 
 
 // =========================================================================
-// [3.5] ДИНАМИЧЕСКИЙ КОНВЕРТЕР УЧЕБНЫХ МАТЕРИАЛОВ (DOCX PROCESSOR)
+// МОДУЛЬ 6: МАТРИЧНОЕ ДИФФЕРЕНЦИРОВАНИЕ И АВТОДИФФЕРЕНЦИРОВАНИЕ
 // =========================================================================
 
-const DocxProcessor = {
-    selectedFile: null,
+function m6SetInfo(id, html) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = html;
+    safeRenderMath(el);
+}
 
-    init() {
-        this.modal = document.getElementById('modal-doc-importer');
-        this.btnOpen = document.getElementById('btn-open-doc-importer');
-        this.btnClose = document.getElementById('btn-close-doc-importer');
-        this.btnCancel = document.getElementById('btn-cancel-docx-import');
-        this.btnProcess = document.getElementById('btn-process-docx');
-        this.btnClear = document.getElementById('btn-clear-custom-modules');
-        this.dropzone = document.getElementById('docx-dropzone');
-        this.fileInput = document.getElementById('docx-file-input');
-        this.fileNameEl = document.getElementById('docx-file-name');
-        this.modNumInput = document.getElementById('import-mod-num');
-        this.modTitleInput = document.getElementById('import-mod-title');
-        this.progressContainer = document.getElementById('docx-import-progress');
-        this.progressBar = document.getElementById('docx-progress-bar');
-        this.statusText = document.getElementById('docx-status-text');
-        this.feedbackBox = document.getElementById('docx-feedback-box');
+// --- 6.1 Стоимость градиента ---
+function renderM6Cost(k) {
+    const el = document.getElementById('plot-m6-cost');
+    if (!el || !window.Plotly) return;
+    const n = Math.pow(10, k);
+    const labels = ['Численные разности', 'Прямой режим', 'Обратный режим'];
+    const values = [2 * n, n, 1];
+    const colors = [M5_GRAY, M5_GOLD, M5_GREEN];
+    const layout = m5Layout2D(420, 'Число вычислений функции на один полный градиент');
+    layout.xaxis = { title: 'стратегия', gridcolor: '#efe7dd' };
+    layout.yaxis = { title: 'проходов (log)', type: 'log', gridcolor: '#efe7dd' };
+    layout.showlegend = false;
+    Plotly.react(el, [{
+        x: labels, y: values, type: 'bar',
+        marker: { color: colors, line: { color: '#ffffff', width: 1 } },
+        text: values.map(v => v >= 1e6 ? (v / 1e6).toFixed(0) + ' млн' : String(v)),
+        textposition: 'outside'
+    }], layout, { responsive: true, displayModeBar: false });
 
-        if (!this.modal || !this.btnOpen) {
-            console.warn('[DocxProcessor] Элементы интерфейса конвертера не найдены в DOM');
-            return;
+    m6SetInfo('m6-cost-info', `
+        <div class="callout-title">Почему обратный режим даёт выигрыш</div>
+        <p style="margin:0.3rem 0;">При $n=10^{${k}}=${n.toLocaleString('ru-RU')}$ параметров численные разности требуют
+        $2n=${(2 * n).toLocaleString('ru-RU')}$ вычислений функции, прямой режим — $n=${n.toLocaleString('ru-RU')}$,
+        а обратный — <b>одно</b> вычисление (один прямой и один обратный проход).</p>
+        <p style="margin:0.3rem 0 0;">Выигрыш обратного режима относительно численных разностей — в $${(2 * n).toLocaleString('ru-RU')}$ раз.
+        При этом результат точный: это не приближение конечной разностью, а применение цепного правила к каждому узлу графа.</p>
+    `);
+}
+
+// --- 6.2 Контролёр форм ---
+function renderM6Shape(m, n, transpose) {
+    const el = document.getElementById('plot-m6-shape');
+    if (!el || !window.Plotly) return;
+    const g = [];
+    const txt = [];
+    for (let i = 0; i < m; i++) {
+        const row = [], trow = [];
+        for (let j = 0; j < n; j++) {
+            const v = Math.sin(1.1 * (i + 1) + 0.6 * (j + 1)) + 0.3 * Math.cos(0.8 * (i + 1) * (j + 1));
+            row.push(v);
+            trow.push(v.toFixed(2));
         }
-
-        // Открытие модального окна
-        this.btnOpen.addEventListener('click', () => this.openModal());
-
-        // Закрытие модального окна
-        const closeModal = () => this.closeModal();
-        this.btnClose?.addEventListener('click', closeModal);
-        this.btnCancel?.addEventListener('click', closeModal);
-
-        const backdrop = this.modal.querySelector('.doc-modal-backdrop');
-        backdrop?.addEventListener('click', closeModal);
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && this.modal.style.display !== 'none') {
-                this.closeModal();
-            }
-        });
-
-        // Drag & Drop и выбор файла
-        if (this.dropzone && this.fileInput) {
-            this.dropzone.addEventListener('click', (e) => {
-                if (e.target.closest('input')) return;
-                this.fileInput.click();
-            });
-
-            this.fileInput.addEventListener('change', (e) => {
-                if (e.target.files && e.target.files[0]) {
-                    this.selectFile(e.target.files[0]);
-                }
-            });
-
-            ['dragenter', 'dragover'].forEach(eventName => {
-                this.dropzone.addEventListener(eventName, (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    this.dropzone.classList.add('dragover');
-                });
-            });
-
-            ['dragleave', 'drop'].forEach(eventName => {
-                this.dropzone.addEventListener(eventName, (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    this.dropzone.classList.remove('dragover');
-                });
-            });
-
-            this.dropzone.addEventListener('drop', (e) => {
-                const dt = e.dataTransfer;
-                if (dt && dt.files && dt.files[0]) {
-                    this.selectFile(dt.files[0]);
-                }
-            });
-        }
-
-        // Кнопка запуска обработки
-        this.btnProcess?.addEventListener('click', () => this.processSelectedFile());
-
-        // Кнопка сброса импортированных модулей
-        this.btnClear?.addEventListener('click', () => this.clearCustomModules());
-
-        // Восстановление ранее сохранённых модулей из localStorage
-        this.restoreFromStorage();
-    },
-
-    openModal() {
-        this.selectedFile = null;
-        if (this.fileInput) this.fileInput.value = '';
-        if (this.fileNameEl) {
-            this.fileNameEl.style.display = 'none';
-            this.fileNameEl.textContent = '';
-        }
-        if (this.btnProcess) this.btnProcess.disabled = true;
-        if (this.progressContainer) this.progressContainer.style.display = 'none';
-        if (this.progressBar) this.progressBar.style.width = '0%';
-        if (this.feedbackBox) {
-            this.feedbackBox.style.display = 'none';
-            this.feedbackBox.innerHTML = '';
-        }
-
-        // Автоопределение номера следующего модуля
-        let nextMod = 5;
-        document.querySelectorAll('.btn-module-tab').forEach(t => {
-            const num = parseInt(t.getAttribute('data-module'), 10);
-            if (!isNaN(num) && num >= nextMod) nextMod = num + 1;
-        });
-        if (this.modNumInput) this.modNumInput.value = nextMod;
-        if (this.modTitleInput) this.modTitleInput.value = '';
-
-        this.modal.style.display = 'flex';
-    },
-
-    closeModal() {
-        if (this.modal) this.modal.style.display = 'none';
-    },
-
-    selectFile(file) {
-        if (!file.name.toLowerCase().endsWith('.docx')) {
-            this.showFeedback('error', 'Пожалуйста, выберите файл в формате Word (.docx)');
-            if (this.btnProcess) this.btnProcess.disabled = true;
-            return;
-        }
-
-        this.selectedFile = file;
-        if (this.fileNameEl) {
-            this.fileNameEl.style.display = 'inline-block';
-            this.fileNameEl.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} КБ)`;
-        }
-        if (this.btnProcess) this.btnProcess.disabled = false;
-        if (this.feedbackBox) this.feedbackBox.style.display = 'none';
-
-        // Автозаполнение номера и названия модуля из имени файла
-        const matchNum = file.name.match(/(?:лек|модуль|lecture|module|lec)[_-\s]?(\d+)/i) || file.name.match(/(\d+)/);
-        if (matchNum && this.modNumInput) {
-            this.modNumInput.value = matchNum[1];
-        }
-
-        let cleanName = file.name.replace(/\.docx$/i, '').replace(/[_-]/g, ' ').trim();
-        cleanName = cleanName.replace(/^(?:Лекция|Модуль|Lecture|Module|лек|lec)\s*\d+[\s.:-]*/i, '').trim();
-        if (cleanName && cleanName.length > 2 && this.modTitleInput && !this.modTitleInput.value) {
-            this.modTitleInput.value = cleanName;
-        }
-    },
-
-    updateProgress(percent, statusMsg) {
-        if (this.progressContainer) this.progressContainer.style.display = 'block';
-        if (this.progressBar) this.progressBar.style.width = `${percent}%`;
-        if (this.statusText) this.statusText.textContent = statusMsg;
-    },
-
-    showFeedback(type, message) {
-        if (!this.feedbackBox) return;
-        this.feedbackBox.style.display = 'block';
-        const isErr = type === 'error';
-        this.feedbackBox.innerHTML = `
-            <div style="background:${isErr ? '#fdf2f2' : '#f0fdf4'}; border:1px solid ${isErr ? '#fca5a5' : '#86efac'}; color:${isErr ? '#991b1b' : '#166534'}; padding:0.8rem 1rem; border-radius:8px; font-size:0.9rem; line-height:1.5;">
-                ${isErr ? '[Ошибка] ' : '[Успешно] '} ${message}
-            </div>
-        `;
-    },
-
-    ommlToLatex(node) {
-        if (!node) return '';
-        const tag = node.localName || node.nodeName.split(':').pop();
-
-        if (tag === 't') {
-            let txt = node.textContent || '';
-            txt = txt.replace(/→/g, '\\to ')
-                     .replace(/←/g, '\\gets ')
-                     .replace(/↔/g, '\\leftrightarrow ')
-                     .replace(/⇒/g, '\\implies ')
-                     .replace(/⇔/g, '\\iff ')
-                     .replace(/≤/g, '\\le ')
-                     .replace(/≥/g, '\\ge ')
-                     .replace(/≠/g, '\\neq ')
-                     .replace(/≈/g, '\\approx ')
-                     .replace(/±/g, '\\pm ')
-                     .replace(/∓/g, '\\mp ')
-                     .replace(/×/g, '\\times ')
-                     .replace(/·/g, '\\cdot ')
-                     .replace(/∈/g, '\\in ')
-                     .replace(/∉/g, '\\notin ')
-                     .replace(/⊂/g, '\\subset ')
-                     .replace(/⊆/g, '\\subseteq ')
-                     .replace(/∪/g, '\\cup ')
-                     .replace(/∩/g, '\\cap ')
-                     .replace(/∀/g, '\\forall ')
-                     .replace(/∃/g, '\\exists ')
-                     .replace(/∞/g, '\\infty ')
-                     .replace(/∇/g, '\\nabla ');
-            return txt;
-        }
-
-        if (tag === 'r') {
-            const textNodes = Array.from(node.childNodes).filter(c => !c.nodeName.endsWith('Pr'));
-            return textNodes.map(c => this.ommlToLatex(c)).join('');
-        }
-
-        if (tag === 'f') { // Дробь \frac{num}{den}
-            const num = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'num');
-            const den = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'den');
-            return `\\frac{${this.ommlToLatex(num)}}{${this.ommlToLatex(den)}}`;
-        }
-
-        if (tag === 'sSup') { // Верхний индекс
-            const e = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'e');
-            const sup = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'sup');
-            return `{${this.ommlToLatex(e)}}^{${this.ommlToLatex(sup)}}`;
-        }
-
-        if (tag === 'sSub') { // Нижний индекс
-            const e = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'e');
-            const sub = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'sub');
-            return `{${this.ommlToLatex(e)}}_{${this.ommlToLatex(sub)}}`;
-        }
-
-        if (tag === 'sSubSup') { // Одновременно нижний и верхний индекс
-            const e = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'e');
-            const sub = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'sub');
-            const sup = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'sup');
-            return `{${this.ommlToLatex(e)}}_{${this.ommlToLatex(sub)}}^{${this.ommlToLatex(sup)}}`;
-        }
-
-        if (tag === 'rad') { // Корень \sqrt или \sqrt[n]
-            const e = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'e');
-            const deg = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'deg');
-            const degHide = node.querySelector && (node.querySelector('degHide') || node.getElementsByTagNameNS('*', 'degHide')[0]);
-            if (deg && (!degHide || degHide.getAttribute('m:val') !== '1')) {
-                const degText = this.ommlToLatex(deg).trim();
-                if (degText) return `\\sqrt[${degText}]{${this.ommlToLatex(e)}}`;
-            }
-            return `\\sqrt{${this.ommlToLatex(e)}}`;
-        }
-
-        if (tag === 'd') { // Скобки и разделители
-            let beg = '(', end = ')';
-            const dPr = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'dPr');
-            if (dPr) {
-                const begEl = Array.from(dPr.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'begChr');
-                const endEl = Array.from(dPr.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'endChr');
-                if (begEl) beg = begEl.getAttribute('m:val') || begEl.getAttribute('val') || beg;
-                if (endEl) end = endEl.getAttribute('m:val') || endEl.getAttribute('val') || end;
-            }
-            const eList = Array.from(node.childNodes).filter(c => (c.localName || c.nodeName.split(':').pop()) === 'e');
-            const inner = eList.map(e => this.ommlToLatex(e)).join('');
-            if (beg === '|' && end === '|') return `|${inner}|`;
-            if (beg === '‖' && end === '‖') return `\\|${inner}\\|`;
-            if (beg === '[' && end === ']') return `[${inner}]`;
-            if (beg === '{' && end === '}') return `\\{${inner}\\}`;
-            return `(${inner})`;
-        }
-
-        if (tag === 'limLow') { // Пределы \lim_{x \to a}
-            const e = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'e');
-            const lim = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'lim');
-            return `\\lim_{${this.ommlToLatex(lim)}} ${this.ommlToLatex(e)}`;
-        }
-
-        if (tag === 'limUpp') { // Верхние пределы \limsup
-            const e = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'e');
-            const lim = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'lim');
-            return `\\limsup_{${this.ommlToLatex(lim)}} ${this.ommlToLatex(e)}`;
-        }
-
-        if (tag === 'nary') { // Суммы, интегралы, произведения
-            let op = '\\sum';
-            const naryPr = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'naryPr');
-            if (naryPr) {
-                const chrEl = Array.from(naryPr.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'chr');
-                const cVal = chrEl ? (chrEl.getAttribute('m:val') || chrEl.getAttribute('val') || '') : '';
-                if (cVal === '∫') op = '\\int';
-                else if (cVal === '∬') op = '\\iint';
-                else if (cVal === '∭') op = '\\iiint';
-                else if (cVal === '∮') op = '\\oint';
-                else if (cVal === '∏') op = '\\prod';
-                else if (cVal === '⋃') op = '\\bigcup';
-                else if (cVal === '⋂') op = '\\bigcap';
-                else if (cVal) op = cVal;
-            }
-            const sub = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'sub');
-            const sup = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'sup');
-            const e = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'e');
-
-            let res = op;
-            if (sub) {
-                const subTxt = this.ommlToLatex(sub).trim();
-                if (subTxt) res += `_{${subTxt}}`;
-            }
-            if (sup) {
-                const supTxt = this.ommlToLatex(sup).trim();
-                if (supTxt) res += `^{${supTxt}}`;
-            }
-            res += ` ${this.ommlToLatex(e)}`;
-            return res;
-        }
-
-        if (tag === 'acc') { // Диакритика (черта, крышка, вектор, точка)
-            let accCmd = '\\bar';
-            const accPr = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'accPr');
-            if (accPr) {
-                const chrEl = Array.from(accPr.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'chr');
-                const cVal = chrEl ? (chrEl.getAttribute('m:val') || chrEl.getAttribute('val') || '') : '';
-                if (cVal === '^' || cVal === '̂') accCmd = '\\hat';
-                else if (cVal === '→' || cVal === '⃗') accCmd = '\\vec';
-                else if (cVal === '.' || cVal === '̇') accCmd = '\\dot';
-                else if (cVal === '..' || cVal === '̈') accCmd = '\\ddot';
-                else if (cVal === '~' || cVal === '̃') accCmd = '\\tilde';
-            }
-            const e = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'e');
-            return `${accCmd}{${this.ommlToLatex(e)}}`;
-        }
-
-        if (tag === 'bar') {
-            const e = Array.from(node.childNodes).find(c => (c.localName || c.nodeName.split(':').pop()) === 'e');
-            return `\\overline{${this.ommlToLatex(e)}}`;
-        }
-
-        if (tag === 'm') { // Матрица
-            const rows = Array.from(node.childNodes).filter(c => (c.localName || c.nodeName.split(':').pop()) === 'mr');
-            const rowsLatex = rows.map(r => {
-                const cells = Array.from(r.childNodes).filter(c => (c.localName || c.nodeName.split(':').pop()) === 'e');
-                return cells.map(cell => this.ommlToLatex(cell).trim()).join(' & ');
-            }).join(' \\\\ ');
-            return `\\begin{pmatrix} ${rowsLatex} \\end{pmatrix}`;
-        }
-
-        const nonPrChildren = Array.from(node.childNodes).filter(c => !c.nodeName.endsWith('Pr'));
-        return nonPrChildren.map(c => this.ommlToLatex(c)).join('');
-    },
-
-    async preprocessDocxWithJSZip(arrayBuffer) {
-        if (!window.JSZip) {
-            console.warn('[DocxProcessor] JSZip не найден на странице, пропуск извлечения формул OMML');
-            return arrayBuffer;
-        }
-
-        try {
-            const zip = await window.JSZip.loadAsync(arrayBuffer);
-            const docFile = zip.file('word/document.xml');
-            if (!docFile) return arrayBuffer;
-
-            const xmlStr = await docFile.async('string');
-            const parser = new DOMParser();
-            const xmlDoc = parser.parseFromString(xmlStr, 'application/xml');
-
-            if (xmlDoc.querySelector('parsererror')) {
-                console.warn('[DocxProcessor] Ошибка XML в document.xml');
-                return arrayBuffer;
-            }
-
-            // Выносные блочные формулы (oMathPara) -> $$...$$
-            const oMathParas = Array.from(xmlDoc.getElementsByTagNameNS('*', 'oMathPara'));
-            for (const para of oMathParas) {
-                const oMaths = Array.from(para.getElementsByTagNameNS('*', 'oMath'));
-                const latexInner = oMaths.map(om => this.ommlToLatex(om)).join(' ').trim();
-                if (latexInner) {
-                    const wRun = xmlDoc.createElementNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main', 'w:r');
-                    const wText = xmlDoc.createElementNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main', 'w:t');
-                    wText.setAttribute('xml:space', 'preserve');
-                    wText.textContent = ` $$${latexInner}$$ `;
-                    wRun.appendChild(wText);
-                    para.parentNode.replaceChild(wRun, para);
-                }
-            }
-
-            // Внутристрочные формулы (oMath) -> $...$ или обычный текст для одиночных букв
-            const oMaths = Array.from(xmlDoc.getElementsByTagNameNS('*', 'oMath'));
-            for (const om of oMaths) {
-                const latex = this.ommlToLatex(om).trim();
-                if (latex) {
-                    const wRun = xmlDoc.createElementNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main', 'w:r');
-                    const wText = xmlDoc.createElementNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main', 'w:t');
-                    wText.setAttribute('xml:space', 'preserve');
-
-                    // Отдельные одиночные переменные (f, x, y, a, b, c, t, h и т.д.) оставляем обычным текстом
-                    if (/^[a-zA-Z]$/.test(latex)) {
-                        wText.textContent = latex;
-                    } else {
-                        wText.textContent = `$${latex}$`;
-                    }
-                    wRun.appendChild(wText);
-                    om.parentNode.replaceChild(wRun, om);
-                }
-            }
-
-            const serializer = new XMLSerializer();
-            const newXmlStr = serializer.serializeToString(xmlDoc);
-            zip.file('word/document.xml', newXmlStr);
-
-            return await zip.generateAsync({ type: 'arraybuffer' });
-        } catch (err) {
-            console.warn('[DocxProcessor] Предобработка JSZip завершилась с ошибкой:', err);
-            return arrayBuffer;
-        }
-    },
-
-    async processSelectedFile() {
-        if (!this.selectedFile) return;
-
-        try {
-            if (this.btnProcess) this.btnProcess.disabled = true;
-            this.updateProgress(15, 'Чтение файла документа (.docx)...');
-
-            const rawBuffer = await this.selectedFile.arrayBuffer();
-
-            this.updateProgress(35, 'Распаковка и трансляция формул (JSZip + OMML)...');
-            const processedBuffer = await this.preprocessDocxWithJSZip(rawBuffer);
-
-            this.updateProgress(60, 'Преобразование структуры в HTML (Mammoth.js)...');
-            if (!window.mammoth) {
-                throw new Error('Библиотека Mammoth.js не найдена на странице.');
-            }
-            const mammothRes = await window.mammoth.convertToHtml({ arrayBuffer: processedBuffer });
-            const htmlStr = mammothRes.value || '';
-
-            this.updateProgress(80, 'Выделение разделов, определений и теорем...');
-            const modNum = parseInt(this.modNumInput?.value || 5, 10);
-            const userTitle = this.modTitleInput?.value?.trim() || '';
-
-            const parsedModule = this.parseSections(htmlStr, modNum, userTitle);
-
-            this.updateProgress(95, 'Интеграция аудио-плееров TTS и KaTeX формул...');
-            this.renderModule(parsedModule);
-
-            this.saveModuleToStorage(parsedModule);
-
-            this.updateProgress(100, 'Готово! Модуль успешно сформирован.');
-            this.showFeedback('success', `Модуль ${modNum} «${parsedModule.modTitle}» успешно импортирован (${parsedModule.sections.length} разделов).`);
-
-            setTimeout(() => {
-                this.closeModal();
-                switchModule(modNum);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }, 800);
-
-        } catch (error) {
-            console.error('[DocxProcessor] Ошибка импорта лекции:', error);
-            this.showFeedback('error', `Ошибка при обработке файла: ${error.message}`);
-            if (this.btnProcess) this.btnProcess.disabled = false;
-        }
-    },
-
-    parseSections(htmlStr, modNum, userTitle) {
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = htmlStr;
-
-        let detectedModTitle = userTitle || '';
-        let detectedLecTitle = '';
-
-        const elements = Array.from(tempDiv.children);
-        const sections = [];
-        let currentSec = null;
-
-        for (let el of elements) {
-            const text = el.textContent.trim();
-            if (!text) continue;
-
-            const modMatch = text.match(/^(?:Модуль|Module)\s*\d+[\s.:-]+(.+)$/i);
-            if (modMatch && !detectedModTitle) {
-                detectedModTitle = modMatch[1].trim();
-                continue;
-            }
-
-            const lecMatch = text.match(/^(?:Лекция|Lecture)\s*\d+[\s.:-]+(.+)$/i);
-            if (lecMatch && !detectedLecTitle) {
-                detectedLecTitle = lecMatch[1].trim();
-                if (!detectedModTitle) detectedModTitle = detectedLecTitle;
-                continue;
-            }
-
-            const isHeadingTag = /^(H1|H2|H3|H4)$/i.test(el.tagName);
-            const numMatch = text.match(/^(\d+\.\d+)\.?\s*(.+)$/);
-
-            if (numMatch || (isHeadingTag && text.length < 130)) {
-                const secNum = numMatch ? numMatch[1] : `${modNum}.${sections.length + 1}`;
-                const fullTitle = numMatch ? numMatch[2].trim() : text;
-
-                let title = fullTitle;
-                let subtitle = '';
-                const splitMatch = fullTitle.match(/^([^:–—]+)[:–—]\s*(.+)$/);
-                if (splitMatch) {
-                    title = splitMatch[1].trim();
-                    subtitle = splitMatch[2].trim();
-                }
-
-                currentSec = {
-                    num: secNum,
-                    title: `${secNum} ${title}`,
-                    subtitle: subtitle || 'Теоретический материал и математические выкладки',
-                    elements: []
-                };
-                sections.push(currentSec);
-                continue;
-            }
-
-            if (currentSec) {
-                currentSec.elements.push(el);
-            } else {
-                if (!sections.length) {
-                    currentSec = {
-                        num: `${modNum}.0`,
-                        title: `Обзор модуля ${modNum}`,
-                        subtitle: detectedModTitle || 'Введение в тему лекции',
-                        elements: []
-                    };
-                    sections.push(currentSec);
-                }
-                currentSec.elements.push(el);
-            }
-        }
-
-        if (!detectedModTitle) {
-            detectedModTitle = `Модуль ${modNum}`;
-        }
-
-        // Преобразование элементов в callout-блоки PRIKLAD
-        sections.forEach(sec => {
-            let bodyHtml = '';
-            sec.elements.forEach(el => {
-                const txt = el.textContent.trim();
-                const inner = el.innerHTML;
-
-                // Проверка: выносная формула ($$...$$)
-                const isDisplayFormula = /^\s*\$\$[\s\S]+\$\$\s*$/.test(txt) || (txt.startsWith('$$') && txt.endsWith('$$'));
-
-                if (/^Определение(\s*\(|\.|\s*:)/i.test(txt)) {
-                    let calloutName = '';
-                    let cleanInner = inner;
-                    const namedMatch = inner.match(/^Определение\s*\(([^)]+)\)[.:\s]*/i);
-                    if (namedMatch) {
-                        calloutName = namedMatch[1].trim();
-                        cleanInner = inner.replace(/^Определение\s*\([^)]+\)[.:\s]*/i, '');
-                    } else {
-                        cleanInner = inner.replace(/^Определение[.:\s]*/i, '');
-                    }
-
-                    bodyHtml += `
-                        <div class="callout callout-definition">
-                            <div class="callout-title">
-                                <span class="callout-badge">Определение</span>
-                                ${calloutName ? `<span class="callout-name">${calloutName}</span>` : ''}
-                            </div>
-                            <p>${cleanInner}</p>
-                        </div>`;
-                } else if (/^Теорема(\s*\(|\.|\s*:)/i.test(txt)) {
-                    let calloutName = '';
-                    let cleanInner = inner;
-                    const namedMatch = inner.match(/^Теорема\s*\(([^)]+)\)[.:\s]*/i);
-                    if (namedMatch) {
-                        calloutName = namedMatch[1].trim();
-                        cleanInner = inner.replace(/^Теорема\s*\([^)]+\)[.:\s]*/i, '');
-                    } else {
-                        cleanInner = inner.replace(/^Теорема[.:\s]*/i, '');
-                    }
-
-                    bodyHtml += `
-                        <div class="callout callout-theorem">
-                            <div class="callout-title">
-                                <span class="callout-badge">Теорема</span>
-                                ${calloutName ? `<span class="callout-name">${calloutName}</span>` : ''}
-                            </div>
-                            <p>${cleanInner}</p>
-                        </div>`;
-                } else if (/^Пример(\s*\(|\.|\s*:|\s+\d+)/i.test(txt)) {
-                    let calloutName = '';
-                    let cleanInner = inner;
-                    const namedMatch = inner.match(/^Пример\s*(?:\(([^)]+)\)|(\d+))[.:\s]*/i);
-                    if (namedMatch) {
-                        calloutName = namedMatch[1] ? namedMatch[1].trim() : `Пример ${namedMatch[2]}`;
-                        cleanInner = inner.replace(/^Пример\s*(?:\([^)]+\)|\d+)[.:\s]*/i, '');
-                    } else {
-                        cleanInner = inner.replace(/^Пример[.:\s]*/i, '');
-                    }
-
-                    bodyHtml += `
-                        <div class="callout callout-example">
-                            <div class="callout-title">
-                                <span class="callout-badge">Пример</span>
-                                ${calloutName ? `<span class="callout-name">${calloutName}</span>` : ''}
-                            </div>
-                            <p>${cleanInner}</p>
-                        </div>`;
-                } else if (/^(Замечание|Внимание|Важно|Ловушка|Прикладной аспект)(\s*\(|\.|\s*:)/i.test(txt)) {
-                    let cleanInner = inner.replace(/^(?:Замечание|Внимание|Важно|Ловушка|Прикладной аспект)[.:\s]*/i, '');
-                    bodyHtml += `
-                        <div class="callout callout-trap">
-                            <div class="callout-title">
-                                <span class="callout-badge">Важно</span>
-                            </div>
-                            <p>${cleanInner}</p>
-                        </div>`;
-                } else if (/^(Доказательство)(\s*\(|\.|\s*:)/i.test(txt)) {
-                    let cleanInner = inner.replace(/^(?:Доказательство)[.:\s]*/i, '');
-                    bodyHtml += `
-                        <div class="callout callout-proof">
-                            <div class="callout-title">
-                                <span class="callout-badge">Доказательство</span>
-                            </div>
-                            <p>${cleanInner}</p>
-                        </div>`;
-                } else if (isDisplayFormula) {
-                    bodyHtml += `
-                        <div class="formula-card">
-                            <div class="formula-card-header">
-                                <span class="formula-badge">
-                                    <span>Формула</span>
-                                </span>
-                            </div>
-                            <div class="formula-card-body">
-                                ${inner}
-                            </div>
-                        </div>`;
-                } else if (el.tagName === 'P') {
-                    bodyHtml += `
-                        <div class="lecture-para-card">
-                            <p>${inner}</p>
-                        </div>`;
-                } else {
-                    bodyHtml += `
-                        <div class="lecture-para-card">
-                            ${el.outerHTML}
-                        </div>`;
-                }
-            });
-            sec.bodyHtml = bodyHtml;
-            delete sec.elements;
-        });
-
-        return {
-            modNum,
-            modTitle: detectedModTitle,
-            sections
-        };
-    },
-
-    renderModule(modData) {
-        const { modNum, modTitle, sections } = modData;
-
-        // 1. Добавление таба в переключатель модулей
-        const switcher = document.querySelector('.module-switcher');
-        let tab = document.querySelector(`.btn-module-tab[data-module="${modNum}"]`);
-        if (!tab && switcher) {
-            tab = document.createElement('button');
-            tab.className = 'btn-module-tab';
-            tab.setAttribute('data-module', String(modNum));
-            tab.textContent = `Модуль ${modNum}`;
-            switcher.appendChild(tab);
-        }
-        if (tab) {
-            tab.setAttribute('data-title', `Раздел ${modNum}: ${modTitle}`);
-        }
-
-        // 2. Создание группы навигации в боковом меню
-        const sidebar = document.querySelector('.sidebar');
-        let navGroup = document.getElementById(`nav-group-mod${modNum}`);
-        if (!navGroup && sidebar) {
-            navGroup = document.createElement('div');
-            navGroup.id = `nav-group-mod${modNum}`;
-            navGroup.className = 'module-nav-group';
-            navGroup.style.display = 'none';
-
-            const existingGroups = sidebar.querySelectorAll('.module-nav-group');
-            if (existingGroups.length) {
-                existingGroups[existingGroups.length - 1].after(navGroup);
-            } else {
-                sidebar.appendChild(navGroup);
-            }
-        }
-
-        if (navGroup) {
-            let navHtml = `
-                <div class="nav-group-title">Лекция ${modNum}: ${modTitle}</div>
-            `;
-            sections.forEach((s, idx) => {
-                const targetId = `sec-custom-${modNum}-${idx}`;
-                navHtml += `<a class="nav-item${idx === 0 ? ' active' : ''}" data-target="${targetId}">${s.title}</a>\n`;
-            });
-            navGroup.innerHTML = navHtml;
-        }
-
-        // 3. Создание разделов с контентом в основном блоке
-        const mainWrapper = document.querySelector('.main-wrapper');
-        if (mainWrapper) {
-            mainWrapper.querySelectorAll(`section[id^="sec-custom-${modNum}-"]`).forEach(s => s.remove());
-
-            sections.forEach((s, idx) => {
-                const targetId = `sec-custom-${modNum}-${idx}`;
-                const secEl = document.createElement('section');
-                secEl.id = targetId;
-                secEl.className = 'content-section';
-
-                secEl.innerHTML = `
-                    <h1 class="section-title">${s.title}</h1>
-                    <p class="section-subtitle">${s.subtitle}</p>
-
-                    <!-- Панель озвучивания раздела (TTS) -->
-                    <div class="tts-player" data-section="${targetId}">
-                        <button class="btn-tts btn-tts-play" title="Прослушать раздел вслух">
-                            <span class="tts-icon">▶</span>
-                            <span class="tts-text">Прослушать раздел</span>
-                        </button>
-                        <button class="btn-tts btn-tts-stop" title="Остановить озвучивание" style="display:none;">
-                            <span class="tts-icon">⏹</span>
-                            <span class="tts-text">Стоп</span>
-                        </button>
-                        <div class="tts-meta" style="display:none;">
-                            <label class="tts-voice-label" title="Выбор диктора">
-                                <span>Голос:</span>
-                                <select class="tts-voice-select">
-                                    <option value="">Загрузка голосов...</option>
-                                </select>
-                            </label>
-                            <label class="tts-speed-label" title="Скорость чтения">
-                                <span>Скорость:</span>
-                                <select class="tts-speed-select">
-                                    <option value="0.85">0.85x</option>
-                                    <option value="1.0" selected>1.0x</option>
-                                    <option value="1.2">1.2x</option>
-                                    <option value="1.4">1.4x</option>
-                                </select>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="custom-lecture-content" style="margin-top:1.4rem; line-height:1.75; font-size:1.02rem;">
-                        ${s.bodyHtml}
-                    </div>
-                `;
-
-                mainWrapper.appendChild(secEl);
-                safeRenderMath(secEl);
-            });
-        }
-
-        if (window.TTSController) {
-            window.TTSController.init();
-        }
-    },
-
-    saveModuleToStorage(modData) {
-        try {
-            let list = this.getStoredModules();
-            list = list.filter(m => m.modNum !== modData.modNum);
-            list.push(modData);
-            localStorage.setItem('priklad_custom_modules', JSON.stringify(list));
-        } catch (e) {
-            console.warn('[DocxProcessor] Не удалось сохранить модуль в localStorage:', e);
-        }
-    },
-
-    getStoredModules() {
-        try {
-            const raw = localStorage.getItem('priklad_custom_modules');
-            return raw ? JSON.parse(raw) : [];
-        } catch (e) {
-            return [];
-        }
-    },
-
-    restoreFromStorage() {
-        const list = this.getStoredModules();
-        if (list && list.length) {
-            list.forEach(m => this.renderModule(m));
-        }
-    },
-
-    clearCustomModules() {
-        if (!confirm('Вы действительно хотите удалить все импортированные модули?')) {
-            return;
-        }
-
-        try {
-            const list = this.getStoredModules();
-            list.forEach(m => {
-                document.querySelector(`.btn-module-tab[data-module="${m.modNum}"]`)?.remove();
-                document.getElementById(`nav-group-mod${m.modNum}`)?.remove();
-                document.querySelectorAll(`section[id^="sec-custom-${m.modNum}-"]`).forEach(s => s.remove());
-            });
-            localStorage.removeItem('priklad_custom_modules');
-            switchModule(1);
-            this.showFeedback('success', 'Все импортированные модули успешно сброшены.');
-            setTimeout(() => this.closeModal(), 1200);
-        } catch (e) {
-            console.error('[DocxProcessor] Ошибка сброса модулей:', e);
-        }
+        g.push(row); txt.push(trow);
     }
+    let z = g, text = txt;
+    if (transpose) {
+        z = g[0].map((_, j) => g.map(row => row[j]));
+        text = txt[0].map((_, j) => txt.map(row => row[j]));
+    }
+    const rows = z.length, cols = z[0].length;
+    const layout = m5Layout2D(420, transpose ? 'Транспонированная «производная»: форма неверна' : 'Производная по матрице: форма совпадает с W');
+    layout.xaxis = { title: 'столбцы', gridcolor: '#efe7dd', tickmode: 'linear' };
+    layout.yaxis = { title: 'строки', gridcolor: '#efe7dd', autorange: 'reversed' };
+    layout.margin = { l: 55, r: 20, t: 45, b: 45 };
+    Plotly.react(el, [{
+        type: 'heatmap', z: z, text: text, texttemplate: '%{text}',
+        colorscale: M5_CS, showscale: false, hoverinfo: 'skip',
+        textfont: { size: 11, color: M5_DARK }
+    }], layout, { responsive: true, displayModeBar: false });
+
+    if (transpose) {
+        m6SetInfo('m6-shape-info', `
+            <div class="callout-title" style="color:${M5_RED};">Форма нарушена</div>
+            <p style="margin:0.3rem 0;">$W\\in\\mathbb{R}^{${m}\\times${n}}$, а «производная» имеет форму
+            $${rows}\\times${cols}$ — это $W^{T}$, а не $\\partial f/\\partial W$.</p>
+            <p style="margin:0.3rem 0 0;">При подстановке в цепное правило множители не согласуются по размерности,
+            и либо возникнет ошибка, либо broadcast молча растянет тензор. Правильный результат должен иметь
+            форму $${m}\\times${n}$.</p>
+        `);
+    } else {
+        m6SetInfo('m6-shape-info', `
+            <div class="callout-title" style="color:${M5_GREEN};">Форма корректна</div>
+            <p style="margin:0.3rem 0;">$W\\in\\mathbb{R}^{${m}\\times${n}}$, и
+            $\\partial f/\\partial W\\in\\mathbb{R}^{${m}\\times${n}}$ — та же форма, что у $W$.</p>
+            <p style="margin:0.3rem 0 0;">Именно это правило позволяет собирать цепное правило без «ручной» сверки
+            каждого элемента: форма производной всегда подсказывает, можно ли умножать её на соседний якобиан.</p>
+        `);
+    }
+}
+
+// --- 6.3 Три формы в 3D ---
+function m6FormData(kind) {
+    if (kind === 'linear') {
+        return {
+            f: (x, y) => 2 * x - 3 * y,
+            grad: () => [2, -3],
+            title: 'Линейная форма f(x,y)=2x−3y',
+            expr: '$f(x,y)=2x-3y$',
+            gradExpr: '$\\nabla f=(2,\\,-3)$'
+        };
+    }
+    if (kind === 'norm') {
+        return {
+            f: (x, y) => {
+                const r1 = 2 * x - y - 1, r2 = x + y - 2;
+                return r1 * r1 + r2 * r2;
+            },
+            grad: (x, y) => {
+                const r1 = 2 * x - y - 1, r2 = x + y - 2;
+                return [4 * r1 + 2 * r2, -2 * r1 + 2 * r2];
+            },
+            title: 'Норма невязки: A=[2 −1; 1 1], b=(1,2)',
+            expr: '$f(x,y)=\\|Ax-b\\|_2^2$',
+            gradExpr: '$\\nabla f=2A^{T}(Ax-b)$'
+        };
+    }
+    return {
+        f: (x, y) => x * x + 2 * y * y + x * y,
+        grad: (x, y) => [2 * x + y, x + 4 * y],
+        title: 'Квадратичная форма f(x,y)=x²+2y²+xy',
+        expr: '$f(x,y)=x^2+2y^2+xy$',
+        gradExpr: '$\\nabla f=(2x+y,\\,x+4y)$'
+    };
+}
+
+function renderM6Forms(kind, x0, y0) {
+    const el = document.getElementById('plot-m6-forms');
+    if (!el || !window.Plotly) return;
+    const D = m6FormData(kind);
+    const g = m5Grid(D.f, 65, -2.2, 2.2, -2.2, 2.2);
+    const z0 = D.f(x0, y0);
+    const gr = D.grad(x0, y0);
+    const gn = Math.hypot(gr[0], gr[1]) || 1e-9;
+    const scale = 0.85 / gn;
+    const traceArrow = {
+        type: 'scatter3d',
+        x: [x0, x0 + gr[0] * scale],
+        y: [y0, y0 + gr[1] * scale],
+        z: [z0 + 0.02, z0 + 0.02],
+        mode: 'lines', line: { color: M5_GREEN, width: 7 },
+        name: 'направление ∇f'
+    };
+    const traces = [
+        {
+            type: 'surface', x: g.x, y: g.y, z: g.z, colorscale: M5_CS, showscale: false,
+            contours: { z: { show: true, usecolormap: true, project: { z: true } } },
+            lighting: { ambient: 0.72, diffuse: 0.75, specular: 0.12, roughness: 0.9 },
+            name: 'f(x,y)'
+        },
+        traceArrow,
+        {
+            type: 'scatter3d', x: [x0], y: [y0], z: [z0 + 0.02],
+            mode: 'markers', marker: { size: 6, color: M5_DARK, line: { color: '#fff', width: 1 } },
+            name: 'точка'
+        }
+    ];
+    const layout = m5Layout3D(520, D.title);
+    layout.scene.zaxis.title = 'f(x,y)';
+    layout.scene.camera = { eye: { x: 1.45, y: -1.55, z: 1.2 } };
+    Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+
+    m6SetInfo('m6-forms-info', `
+        <div class="callout-title">${kind === 'linear' ? 'Плоская поверхность' : kind === 'quadratic' ? 'Квадратичная чаша' : 'Чаша нормы невязки'}</div>
+        <p style="margin:0.3rem 0;">${D.expr}; ${D.gradExpr}.</p>
+        <p style="margin:0.3rem 0;">В точке $(${x0.toFixed(2)};\\,${y0.toFixed(2)})$:
+        $f=${z0.toFixed(3)}$, $\\nabla f=(${gr[0].toFixed(2)};\\,${gr[1].toFixed(2)})$, $\\|\\nabla f\\|=${gn.toFixed(3)}$.</p>
+        <p style="margin:0.3rem 0 0;">${kind === 'linear'
+            ? 'Градиент постоянен: поверхность плоская, и линии уровня — параллельные прямые.'
+            : kind === 'quadratic'
+                ? 'Гессиан $H=\\begin{pmatrix}2&1\\\\1&4\\end{pmatrix}\\succ0$, поэтому поверхность — выпуклая чаша с единственным минимумом.'
+                : 'Минимум достигается в решении нормального уравнения $A^{T}Ax=A^{T}b$; градиент обращается в нуль именно там.'}</p>
+    `);
+}
+
+// --- 6.4 Линейный слой ---
+function renderM6LinearLayer(lr, steps) {
+    const el = document.getElementById('plot-m6-linear-layer');
+    if (!el || !window.Plotly) return;
+    const X = [[1, 0], [0, 1], [1, 1], [2, 1]];
+    const Y = [[0.5, 1], [1, 0.5], [1, 2], [2, 2.5]];
+    const fixedW12 = 0.2, fixedW21 = -0.3;
+    const lossAt = (w11, w22) => {
+        let s = 0;
+        for (let i = 0; i < X.length; i++) {
+            const p1 = X[i][0] * w11 + X[i][1] * fixedW12;
+            const p2 = X[i][0] * fixedW21 + X[i][1] * w22;
+            s += Math.pow(p1 - Y[i][0], 2) + Math.pow(p2 - Y[i][1], 2);
+        }
+        return s;
+    };
+    const gradAt = (w11, w22) => {
+        let g11 = 0, g22 = 0;
+        for (let i = 0; i < X.length; i++) {
+            const p1 = X[i][0] * w11 + X[i][1] * fixedW12;
+            const p2 = X[i][0] * fixedW21 + X[i][1] * w22;
+            g11 += 2 * (p1 - Y[i][0]) * X[i][0];
+            g22 += 2 * (p2 - Y[i][1]) * X[i][1];
+        }
+        return [g11, g22];
+    };
+    let w11 = 0.4, w22 = 0.6;
+    const pts = [[w11, w22]];
+    for (let k = 0; k < steps; k++) {
+        const gr = gradAt(w11, w22);
+        w11 -= lr * gr[0];
+        w22 -= lr * gr[1];
+        if (Math.abs(w11) > 5 || Math.abs(w22) > 5) break;
+        pts.push([w11, w22]);
+    }
+    const pad = 1.4;
+    const minX = Math.min(...pts.map(p => p[0])) - pad;
+    const maxX = Math.max(...pts.map(p => p[0])) + pad;
+    const minY = Math.min(...pts.map(p => p[1])) - pad;
+    const maxY = Math.max(...pts.map(p => p[1])) + pad;
+    const g = m5Grid(lossAt, 80, Math.min(minX, -2), Math.max(maxX, 2), Math.min(minY, -2), Math.max(maxY, 2));
+    const curGrad = gradAt(w11, w22);
+    const traces = [
+        {
+            type: 'contour', x: g.x, y: g.y, z: g.z, colorscale: M5_CS,
+            showscale: false, hoverinfo: 'skip', contours: { coloring: 'lines' },
+            line: { width: 1 }, name: 'L(W)'
+        },
+        {
+            x: pts.map(p => p[0]), y: pts.map(p => p[1]), mode: 'lines+markers',
+            line: { color: M5_GREEN, width: 2.5 },
+            marker: { size: 5, color: M5_GREEN },
+            name: `траектория (${pts.length - 1} шагов)`
+        },
+        {
+            x: [0.4], y: [0.6], mode: 'markers+text', text: ['старт'], textposition: 'top left',
+            marker: { size: 8, color: M5_GRAY, line: { color: '#fff', width: 1 } }, showlegend: false
+        },
+        {
+            x: [w11], y: [w22], mode: 'markers+text', text: ['W'], textposition: 'bottom right',
+            marker: { size: 9, color: M5_RED, line: { color: '#fff', width: 1 } }, showlegend: false
+        }
+    ];
+    const layout = m5Layout2D(500, `Линии уровня L(W) и траектория GD, η=${lr.toFixed(2)}`);
+    layout.xaxis = { title: 'w₁₁', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+    layout.yaxis = { title: 'w₂₂', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+    Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+
+    const grTxt = `(${curGrad[0].toFixed(3)};\\,${curGrad[1].toFixed(3)})`;
+    m6SetInfo('m6-linear-layer-info', `
+        <div class="callout-title">Градиент линейного слоя</div>
+        <p style="margin:0.3rem 0;">$L(W)=\\|XW-Y\\|_F^2$, $X\\in\\mathbb{R}^{4\\times2}$, $W,Y\\in\\mathbb{R}^{4\\times2}$.
+        По формуле 6.4: $\\partial L/\\partial W=2X^{T}(XW-Y)$.</p>
+        <p style="margin:0.3rem 0;">В текущей точке $w_{11}=${w11.toFixed(3)}$, $w_{22}=${w22.toFixed(3)}$:
+        диагональные компоненты градиента $${grTxt}$, $L=${lossAt(w11, w22).toFixed(4)}$.</p>
+        <p style="margin:0.3rem 0 0;">Шаг $\\eta=${lr.toFixed(2)}$: $W\\leftarrow W-\\eta\\,\\partial L/\\partial W$.
+        ${Math.abs(w11) > 5 || Math.abs(w22) > 5 ? '<b style="color:' + M5_RED + ';">Траектория расходится: шаг слишком велик.</b>' : 'При малом шаге траектория плавно идёт к минимуму.'}</p>
+    `);
+}
+
+// --- 6.5 Композиция линейных отображений ---
+function renderM6Chain(thetaDeg) {
+    const el = document.getElementById('plot-m6-chain');
+    if (!el || !window.Plotly) return;
+    const th = thetaDeg * Math.PI / 180;
+    const c = Math.cos(th), s = Math.sin(th);
+    const A = [[1, 0.5], [0, 1]];
+    const B = [[c, -0.5 * s], [s, 0.5 * c]];
+    const apply = (M, p) => [M[0][0] * p[0] + M[0][1] * p[1], M[1][0] * p[0] + M[1][1] * p[1]];
+    const comp = (M, N) => [
+        [M[0][0] * N[0][0] + M[0][1] * N[1][0], M[0][0] * N[0][1] + M[0][1] * N[1][1]],
+        [M[1][0] * N[0][0] + M[1][1] * N[1][0], M[1][0] * N[0][1] + M[1][1] * N[1][1]]
+    ];
+    const sq = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]];
+    const aSq = sq.map(p => apply(A, p));
+    const BA = comp(B, A);
+    const bSq = sq.map(p => apply(BA, p));
+    const traces = [
+        { x: sq.map(p => p[0]), y: sq.map(p => p[1]), mode: 'lines', line: { color: M5_GRAY, width: 2, dash: 'dash' }, name: 'единичный квадрат' },
+        { x: aSq.map(p => p[0]), y: aSq.map(p => p[1]), mode: 'lines', line: { color: M5_BROWN, width: 2.5 }, name: 'A · квадрат' },
+        { x: bSq.map(p => p[0]), y: bSq.map(p => p[1]), mode: 'lines', line: { color: M5_GREEN, width: 3 }, name: 'B(A · квадрат)' }
+    ];
+    const layout = m5Layout2D(500, 'Композиция: сначала A, затем B(θ)');
+    layout.xaxis = { title: 'x₁', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae', scaleanchor: 'y', scaleratio: 1 };
+    layout.yaxis = { title: 'x₂', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+    Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+
+    const det = BA[0][0] * BA[1][1] - BA[0][1] * BA[1][0];
+    m6SetInfo('m6-chain-info', `
+        <div class="callout-title">Якобиан композиции</div>
+        <p style="margin:0.3rem 0;">$A=\\begin{pmatrix}1&0.5\\\\0&1\\end{pmatrix}$,
+        $B(\\theta)=\\begin{pmatrix}\\cos\\theta&-0.5\\sin\\theta\\\\\\sin\\theta&0.5\\cos\\theta\\end{pmatrix}$.</p>
+        <p style="margin:0.3rem 0;">$J=BA=\\begin{pmatrix}${BA[0][0].toFixed(3)}&${BA[0][1].toFixed(3)}\\\\${BA[1][0].toFixed(3)}&${BA[1][1].toFixed(3)}\\end{pmatrix}$,
+        $\\det J=${det.toFixed(3)}$.</p>
+        <p style="margin:0.3rem 0 0;">Определитель показывает, во сколько раз итоговое отображение меняет площадь.
+        При $\\det J=0$ квадрат схлопывается в отрезок — отображение перестаёт быть обратимым.</p>
+    `);
+}
+
+// --- 6.6 Вычислительный граф ---
+function renderM6Graph(w, x, b, y) {
+    const elG = document.getElementById('plot-m6-graph');
+    const elB = document.getElementById('plot-m6-graph-grad');
+    if (!elG || !window.Plotly) return;
+    const sig = z => 1 / (1 + Math.exp(-z));
+    const u1 = w * x;
+    const u2 = u1 + b;
+    const a = sig(u2);
+    const u4 = a - y;
+    const L = u4 * u4;
+    const dLdu4 = 2 * u4;
+    const dLda = dLdu4;
+    const dLdu2 = dLda * a * (1 - a);
+    const dLdu1 = dLdu2;
+    const dw = dLdu1 * x;
+    const dx = dLdu1 * w;
+    const db = dLdu2;
+    const dy = -dLda;
+
+    const nodes = [
+        { id: 'w', x: 0, y: 2.0, val: w, col: M5_BROWN, label: 'w' },
+        { id: 'x', x: 0, y: 0.5, val: x, col: M5_BROWN, label: 'x' },
+        { id: 'b', x: 2.1, y: 2.0, val: b, col: M5_BROWN, label: 'b' },
+        { id: 'y', x: 4.4, y: 0.5, val: y, col: M5_BROWN, label: 'y' },
+        { id: 'u1', x: 1.2, y: 1.25, val: u1, col: M5_GOLD, label: 'u₁ = wx' },
+        { id: 'u2', x: 2.4, y: 1.25, val: u2, col: M5_GOLD, label: 'u₂ = u₁+b' },
+        { id: 'a', x: 3.5, y: 1.25, val: a, col: M5_GOLD, label: 'a = σ(u₂)' },
+        { id: 'u4', x: 4.6, y: 1.25, val: u4, col: M5_GOLD, label: 'u₄ = a−y' },
+        { id: 'L', x: 5.8, y: 1.25, val: L, col: M5_GREEN, label: 'L = u₄²' }
+    ];
+    const byId = {};
+    nodes.forEach(n => byId[n.id] = n);
+    const edges = [['w', 'u1'], ['x', 'u1'], ['u1', 'u2'], ['b', 'u2'], ['u2', 'a'], ['a', 'u4'], ['y', 'u4'], ['u4', 'L']];
+    const ex = [], ey = [];
+    edges.forEach(([s, t]) => { ex.push(byId[s].x, byId[t].x, null); ey.push(byId[s].y, byId[t].y, null); });
+    const annotations = edges.map(([s, t]) => ({
+        x: byId[t].x, y: byId[t].y, ax: byId[s].x, ay: byId[s].y,
+        xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+        showarrow: true, arrowhead: 3, arrowsize: 0.9, arrowwidth: 1.4, arrowcolor: '#b9a897', text: ''
+    }));
+    const layoutG = m5Layout2D(460, 'Прямой проход: значения узлов');
+    layoutG.xaxis = { visible: false, range: [-0.5, 6.4] };
+    layoutG.yaxis = { visible: false, range: [0, 2.7] };
+    layoutG.annotations = annotations;
+    layoutG.showlegend = false;
+    Plotly.react(elG, [
+        { x: ex, y: ey, mode: 'lines', line: { color: '#cbb9a5', width: 1.8 }, hoverinfo: 'skip' },
+        {
+            x: nodes.map(n => n.x), y: nodes.map(n => n.y), mode: 'markers+text',
+            text: nodes.map(n => `${n.label}\n${n.val.toFixed(3)}`),
+            textposition: 'top center', textfont: { size: 10, color: M5_DARK },
+            marker: { size: 34, color: nodes.map(n => n.col), line: { color: '#ffffff', width: 2 } },
+            hoverinfo: 'skip'
+        }
+    ], layoutG, { responsive: true, displayModeBar: false });
+
+    if (elB) {
+        const names = ['∂L/∂w', '∂L/∂x', '∂L/∂b', '∂L/∂y'];
+        const vals = [dw, dx, db, dy];
+        const layoutB = m5Layout2D(460, 'Обратный проход: градиенты по листьям');
+        layoutB.xaxis = { title: 'лист', gridcolor: '#efe7dd' };
+        layoutB.yaxis = { title: 'значение', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+        layoutB.showlegend = false;
+        Plotly.react(elB, [{
+            x: names, y: vals, type: 'bar',
+            marker: { color: vals.map(v => v >= 0 ? M5_GREEN : M5_RED), line: { color: '#fff', width: 1 } },
+            text: vals.map(v => v.toFixed(3)), textposition: 'outside'
+        }], layoutB, { responsive: true, displayModeBar: false });
+    }
+
+    m6SetInfo('m6-graph-info', `
+        <div class="callout-title">Прямой и обратный проход</div>
+        <p style="margin:0.3rem 0;">Прямой: $u_1=${u1.toFixed(3)}$, $u_2=${u2.toFixed(3)}$, $a=${a.toFixed(3)}$, $u_4=${u4.toFixed(3)}$, $L=${L.toFixed(4)}$.</p>
+        <p style="margin:0.3rem 0;">Обратный: $\\bar u_4=2u_4=${dLdu4.toFixed(3)}$, $\\bar u_2=\\bar u_4\\,a(1-a)=${dLdu2.toFixed(3)}$, $\\bar u_1=${dLdu1.toFixed(3)}$.</p>
+        <p style="margin:0.3rem 0 0;">Градиенты: $\\partial L/\\partial w=${dw.toFixed(3)}$, $\\partial L/\\partial x=${dx.toFixed(3)}$,
+        $\\partial L/\\partial b=${db.toFixed(3)}$, $\\partial L/\\partial y=${dy.toFixed(3)}$.
+        Сумма вкладов в узел $u_4$ учитывает оба пути: от $a$ и от $y$.</p>
+    `);
+}
+
+// --- 6.7 Прямой и обратный режимы ---
+function renderM6Modes(k, m) {
+    const el = document.getElementById('plot-m6-modes');
+    if (!el || !window.Plotly) return;
+    const xs = [], fw = [], rv = [];
+    for (let i = 1; i <= 6; i++) { xs.push(Math.pow(10, i)); fw.push(Math.pow(10, i)); rv.push(m); }
+    const n = Math.pow(10, k);
+    const layout = m5Layout2D(480, 'Число проходов: прямой режим ~n, обратный ~m');
+    layout.xaxis = { title: 'число входов n', type: 'log', gridcolor: '#efe7dd' };
+    layout.yaxis = { title: 'проходов (log)', type: 'log', gridcolor: '#efe7dd' };
+    Plotly.react(el, [
+        { x: xs, y: fw, mode: 'lines+markers', line: { color: M5_BROWN, width: 2.5 }, marker: { size: 6 }, name: 'прямой режим: n' },
+        { x: xs, y: rv, mode: 'lines+markers', line: { color: M5_GREEN, width: 2.5, dash: 'dash' }, marker: { size: 6 }, name: `обратный режим: m=${m}` },
+        { x: [n], y: [n], mode: 'markers', marker: { size: 11, color: M5_BROWN, line: { color: '#fff', width: 2 } }, showlegend: false },
+        { x: [n], y: [m], mode: 'markers', marker: { size: 11, color: M5_GREEN, line: { color: '#fff', width: 2 } }, showlegend: false }
+    ], layout, { responsive: true, displayModeBar: false });
+
+    const ratio = n / m;
+    m6SetInfo('m6-modes-info', `
+        <div class="callout-title">Сравнение при $n=${n.toLocaleString('ru-RU')}$, $m=${m}$</div>
+        <p style="margin:0.3rem 0;">Прямой режим: $\\approx n=${n.toLocaleString('ru-RU')}$ проходов.
+        Обратный режим: $\\approx m=${m}$ проход${m === 1 ? '' : 'ов'}.</p>
+        <p style="margin:0.3rem 0;">Отношение стоимостей — $n/m\\approx${ratio.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}$.
+        ${m === 1 ? 'Для функции потерь нейросети (один скаляр на выходе) обратный режим даёт градиент по всем параметрам за один проход.' : 'При большом числе выходов преимущество обратного режима уменьшается, а при $m>n$ выгоднее прямой.'}</p>
+        <p style="margin:0.3rem 0 0;">Одинаковый результат, разная стоимость: выбор режима определяется формой функции, а не «универсальной лучшей» схемой.</p>
+    `);
+}
+
+// --- 6.7 Живой autograd-граф ---
+const AUTOGRAD_UNARY = {
+    sin: { f: v => Math.sin(v), d: v => Math.cos(v) },
+    exp: { f: v => Math.exp(v), d: v => Math.exp(v) },
+    log: { f: v => Math.log(Math.max(v, 1e-9)), d: v => 1 / Math.max(v, 1e-6) },
+    sq: { f: v => v * v, d: v => 2 * v }
 };
 
-window.DocxProcessor = DocxProcessor;
+const AUTOGRAD_BINARY = {
+    addx: { leaf: 0, plus: true },
+    mulx: { leaf: 0, plus: false },
+    addc: { leaf: 1, plus: true },
+    mulc: { leaf: 1, plus: false },
+    mulsq: { leaf: 0, plus: false, square: true }
+};
+
+const AUTOGRAD_SUBS = '₀₁₂₃₄₅₆₇₈₉';
+
+const autogradState = {
+    steps: [{ op: 'sin' }, { op: 'mulx' }],
+    x: 0.7,
+    c: 1.0,
+    mode: 'reverse',
+    reveal: 2,
+    totalStages: 2,
+    lastId: 0,
+    running: false,
+    timerId: null,
+    nodes: [],
+    gradX: 0,
+    gradC: 0,
+    fval: 0,
+    expr: 'x',
+    invalid: false
+};
+
+function autoGradFmt(v) {
+    if (!Number.isFinite(v)) return '∞';
+    if (Math.abs(v) < 1e-9) return '0';
+    if (Math.abs(v) >= 1000 || Math.abs(v) < 1e-3) return v.toExponential(2);
+    return v.toFixed(3);
+}
+
+function autoGradSub(n) {
+    return String(n).split('').map(d => AUTOGRAD_SUBS[+d] || d).join('');
+}
+
+function autoGradName(node) {
+    return node.op === 'leaf' ? node.name : 'u' + autoGradSub(node.id);
+}
+
+function autoGradExprText(steps) {
+    let s = 'x';
+    (steps || autogradState.steps).forEach(step => {
+        if (step.op === 'sin') s = `sin(${s})`;
+        else if (step.op === 'exp') s = `exp(${s})`;
+        else if (step.op === 'log') s = `log(${s})`;
+        else if (step.op === 'sq') s = `(${s})²`;
+        else if (step.op === 'addx') s = `(${s}) + x`;
+        else if (step.op === 'mulx') s = `(${s}) · x`;
+        else if (step.op === 'mulsq') s = `(${s}) · x²`;
+        else if (step.op === 'addc') s = `(${s}) + c`;
+        else if (step.op === 'mulc') s = `(${s}) · c`;
+    });
+    return s;
+}
+
+function autoGradValueAt(x, c) {
+    let cur = x;
+    autogradState.steps.forEach(step => {
+        if (step.op === 'sin') cur = Math.sin(cur);
+        else if (step.op === 'exp') cur = Math.exp(cur);
+        else if (step.op === 'log') cur = Math.log(Math.max(cur, 1e-9));
+        else if (step.op === 'sq') cur = cur * cur;
+        else if (step.op === 'addx') cur = cur + x;
+        else if (step.op === 'mulx') cur = cur * x;
+        else if (step.op === 'mulsq') cur = cur * x * x;
+        else if (step.op === 'addc') cur = cur + c;
+        else if (step.op === 'mulc') cur = cur * c;
+    });
+    return cur;
+}
+
+function autoGradBuild() {
+    const nodes = [
+        { id: 0, op: 'leaf', name: 'x', parents: [], locals: [], val: autogradState.x, adj: 0, dX: 1, dC: 0, contrib: {} },
+        { id: 1, op: 'leaf', name: 'c', parents: [], locals: [], val: autogradState.c, adj: 0, dX: 0, dC: 1, contrib: {} }
+    ];
+    let cur = 0;
+    autogradState.steps.forEach(step => {
+        const bin = AUTOGRAD_BINARY[step.op];
+        const node = {
+            id: nodes.length, op: step.op, name: '',
+            parents: bin ? [cur, bin.leaf] : [cur],
+            locals: [], val: 0, adj: 0, dX: 0, dC: 0, contrib: {}
+        };
+        nodes.push(node);
+        cur = node.id;
+    });
+
+    for (let i = 2; i < nodes.length; i++) {
+        const node = nodes[i];
+        const bin = AUTOGRAD_BINARY[node.op];
+        const pv = nodes[node.parents[0]].val;
+        if (bin) {
+            const qv = nodes[node.parents[1]].val;
+            if (bin.plus) {
+                node.val = pv + qv;
+                node.locals = [1, 1];
+            } else if (bin.square) {
+                node.val = pv * qv * qv;
+                node.locals = [qv * qv, 2 * qv * pv];
+            } else {
+                node.val = pv * qv;
+                node.locals = [qv, pv];
+            }
+        } else {
+            const U = AUTOGRAD_UNARY[node.op];
+            node.val = U.f(pv);
+            node.locals = [U.d(pv)];
+        }
+        node.dX = 0;
+        node.dC = 0;
+        node.parents.forEach((p, idx) => {
+            node.dX += node.locals[idx] * nodes[p].dX;
+            node.dC += node.locals[idx] * nodes[p].dC;
+        });
+    }
+
+    nodes.forEach(n => { n.adj = 0; n.contrib = {}; });
+    const last = nodes[cur];
+    last.adj = 1;
+    for (let i = cur; i >= 2; i--) {
+        const node = nodes[i];
+        node.parents.forEach((p, idx) => {
+            const c = node.adj * node.locals[idx];
+            nodes[p].adj += c;
+            node.contrib[p] = (node.contrib[p] || 0) + c;
+        });
+    }
+
+    autogradState.nodes = nodes;
+    autogradState.lastId = cur;
+    autogradState.fval = last.val;
+    autogradState.gradX = nodes[0].adj;
+    autogradState.gradC = nodes[1].adj;
+    autogradState.expr = autoGradExprText();
+    autogradState.invalid = nodes.some(n => n.op === 'log' && nodes[n.parents[0]].val <= 0);
+    autogradState.totalStages = nodes.length - 2;
+    autogradState.reveal = Math.max(0, Math.min(autogradState.reveal, autogradState.totalStages));
+}
+
+function autoGradNodeExpr(node) {
+    if (node.op === 'leaf') return node.name;
+    const nodes = autogradState.nodes;
+    const p = autoGradName(nodes[node.parents[0]]);
+    if (node.op === 'sin') return `sin(${p})`;
+    if (node.op === 'exp') return `exp(${p})`;
+    if (node.op === 'log') return `log(${p})`;
+    if (node.op === 'sq') return `(${p})²`;
+    const q = autoGradName(nodes[node.parents[1]]);
+    if (node.op === 'mulsq') return `${p} × ${q}²`;
+    if (node.op === 'addx' || node.op === 'addc') return `${p} + ${q}`;
+    return `${p} × ${q}`;
+}
+
+function autoGradLayout(width) {
+    const W = Math.max(300, width || 800);
+    const H = 320;
+    const nodes = autogradState.nodes;
+    const stage = nodes.filter(n => n.op !== 'leaf');
+    const n = stage.length;
+    const left = W < 520 ? 48 : 72;
+    const x0 = W < 520 ? 120 : 214;
+    const x1 = W - (W < 520 ? 48 : 72);
+    const span = n <= 1 ? 0 : (x1 - x0) / (n - 1);
+    let r = W < 520 ? 19 : 24;
+    if (n > 1) r = Math.min(r, Math.max(11, span / 2 - 5));
+    const pos = {};
+    pos[0] = { x: left, y: 64 };
+    pos[1] = { x: left, y: H - 64 };
+    stage.forEach((node, i) => {
+        const t = n <= 1 ? 0.5 : i / (n - 1);
+        pos[node.id] = { x: x0 + (x1 - x0) * t, y: H / 2 };
+    });
+    return { W, H, r, pos };
+}
+
+function autoGradRenderSVG() {
+    const el = document.getElementById('autograd-graph');
+    if (!el) return;
+    const width = el.clientWidth || el.parentElement?.clientWidth || 800;
+    const { W, H, r, pos } = autoGradLayout(width);
+    const nodes = autogradState.nodes;
+    const stage = nodes.filter(n => n.op !== 'leaf');
+    const total = stage.length;
+    const reveal = Math.min(autogradState.reveal, total);
+    const reverse = autogradState.mode === 'reverse';
+    const order = reverse ? stage.slice().reverse() : stage.slice();
+    const activeSet = new Set(order.slice(0, reveal).map(n => n.id));
+    const activeEdges = new Set();
+    nodes.forEach(node => {
+        if (!activeSet.has(node.id)) return;
+        new Set(node.parents).forEach(p => activeEdges.add(p + '->' + node.id));
+    });
+
+    const marker = (id, color) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="${color}"/></marker>`;
+
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Вычислительный граф">`;
+    s += `<defs>${marker('ag-arrow', '#cbb9a5')}${marker('ag-arrow-active', '#75523c')}</defs>`;
+
+    nodes.forEach(node => {
+        const uniqueParents = Array.from(new Set(node.parents));
+        uniqueParents.forEach(p => {
+            const a = pos[p], b = pos[node.id];
+            if (!a || !b) return;
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const ux = dx / len, uy = dy / len;
+            const x1 = a.x + ux * (r + 1), y1 = a.y + uy * (r + 1);
+            const x2 = b.x - ux * (r + 7), y2 = b.y - uy * (r + 7);
+            const key = p + '->' + node.id;
+            const active = activeEdges.has(key);
+            s += `<path class="ag-edge${active ? ' active' : ''}" d="M ${x1} ${y1} L ${x2} ${y2}" marker-end="url(#${active ? 'ag-arrow-active' : 'ag-arrow'})"/>`;
+            if (active) {
+                s += `<path class="ag-flow" d="M ${x1} ${y1} L ${x2} ${y2}"/>`;
+                if (reverse) {
+                    const c = node.contrib[p] || 0;
+                    const mx = (x1 + x2) / 2 + uy * 12;
+                    const my = (y1 + y2) / 2 - ux * 12;
+                    s += `<text class="ag-edge-label" x="${mx}" y="${my}" text-anchor="middle">${autoGradFmt(c)}</text>`;
+                }
+            }
+        });
+    });
+
+    const opLabel = {
+        sin: 'sin', exp: 'exp', log: 'log', sq: '²',
+        addx: '+', mulx: '×', addc: '+', mulc: '×', mulsq: '×x²'
+    };
+    const labelFont = Math.max(9, Math.min(13, r * 0.58));
+    const valueFont = Math.max(8, Math.min(11, r * 0.46));
+    const auxFont = Math.max(8, Math.min(10, r * 0.42));
+
+    nodes.forEach(node => {
+        const p = pos[node.id];
+        if (!p) return;
+        const isLeaf = node.op === 'leaf';
+        const active = activeSet.has(node.id);
+        const fill = isLeaf ? '#f4ece2' : (active ? '#e7efe1' : '#ffffff');
+        const stroke = active ? '#75523c' : '#cbb9a5';
+        const label = isLeaf ? node.name : (opLabel[node.op] || '?');
+        s += `<g class="ag-node">`;
+        s += `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 3 : 1.8}"/>`;
+        s += `<text class="ag-node-label" x="${p.x}" y="${p.y + labelFont * 0.36}" text-anchor="middle" font-size="${labelFont}">${label}</text>`;
+        s += `<text class="ag-value" x="${p.x}" y="${p.y + r + valueFont + 3}" text-anchor="middle" font-size="${valueFont}">${autoGradFmt(node.val)}</text>`;
+        if (!isLeaf && active && reverse) {
+            s += `<text class="ag-aux" x="${p.x}" y="${p.y - r - 7}" text-anchor="middle" font-size="${auxFont}" fill="#5f7a4e" font-weight="700">ū = ${autoGradFmt(node.adj)}</text>`;
+        }
+        if (isLeaf && reveal >= total) {
+            const g = node.id === 0 ? autogradState.gradX : autogradState.gradC;
+            s += `<text class="ag-aux" x="${p.x}" y="${p.y - r - 10}" text-anchor="middle" font-size="${auxFont}" fill="#5f7a4e" font-weight="700">∂f/∂${node.name} = ${autoGradFmt(g)}</text>`;
+        }
+        s += `</g>`;
+    });
+    s += `</svg>`;
+    el.innerHTML = s;
+}
+
+function autoGradRenderExpression() {
+    const el = document.getElementById('autograd-expression');
+    if (!el) return;
+    const warn = autogradState.invalid
+        ? '<p style="margin:0.4rem 0 0; color:#b34a3b;">log определён только при положительном аргументе: сейчас аргумент ≤ 0, значение и производная взяты с защитой.</p>'
+        : '';
+    el.innerHTML = `
+        <div class="callout-title">Текущее выражение</div>
+        <p style="margin:0.3rem 0;">f(x, c) = <b>${autogradState.expr}</b></p>
+        <p style="margin:0.3rem 0;">x = ${autogradState.x.toFixed(2)}, c = ${autogradState.c.toFixed(2)}, f = ${autoGradFmt(autogradState.fval)}</p>
+        ${warn}
+    `;
+}
+
+function autoGradRenderLog() {
+    const el = document.getElementById('autograd-log');
+    if (!el) return;
+    const nodes = autogradState.nodes;
+    const stage = nodes.filter(n => n.op !== 'leaf');
+    const total = stage.length;
+    const reveal = Math.min(autogradState.reveal, total);
+    const reverse = autogradState.mode === 'reverse';
+    const order = reverse ? stage.slice().reverse() : stage.slice();
+    const items = [];
+    for (let k = 0; k < reveal; k++) {
+        const node = order[k];
+        const expr = autoGradNodeExpr(node);
+        if (reverse) {
+            const seen = new Set();
+            const parts = [];
+            node.parents.forEach(p => {
+                if (seen.has(p)) return;
+                seen.add(p);
+                const loc = node.parents.reduce((sum, pp, idx) => pp === p ? sum + node.locals[idx] : sum, 0);
+                const contrib = node.contrib[p] || 0;
+                const pName = autoGradName(nodes[p]);
+                parts.push(`∂${expr}/∂${pName} = ${autoGradFmt(loc)}; ū = ${autoGradFmt(node.adj)}; произведение = ${autoGradFmt(contrib)}`);
+            });
+            items.push(`<li style="margin-bottom:0.55rem;"><b>${expr}</b> = ${autoGradFmt(node.val)} · <span style="color:#5f7a4e;">ū = ${autoGradFmt(node.adj)}</span><br><span style="font-size:0.85rem; color:var(--text-muted);">${parts.join('<br>')}</span></li>`);
+        } else {
+            items.push(`<li style="margin-bottom:0.45rem;"><b>${expr}</b> = ${autoGradFmt(node.val)} · ∂/∂x = ${autoGradFmt(node.dX)} · ∂/∂c = ${autoGradFmt(node.dC)}</li>`);
+        }
+    }
+    const modeText = reverse
+        ? 'Обратный проход: <b>1</b> проход, узлы раскрываются от выхода ко входам.'
+        : 'Прямой проход: <b>2</b> прохода, по одному на каждый вход $x$ и $c$.';
+    el.innerHTML = `
+        <div class="callout-title">${reverse ? 'Журнал обратного прохода' : 'Журнал прямого прохода'}</div>
+        <p style="margin:0.35rem 0 0.6rem;">${modeText} Показано <b>${reveal}</b> из <b>${total}</b> узлов.</p>
+        <ol style="margin:0 0 0 1.1rem;">${items.join('') || '<li style="color:var(--text-muted);">Нажмите «Запустить» или «Шаг».</li>'}</ol>
+        <p style="margin:0.6rem 0 0;"><b>Итог:</b> ∂f/∂x = ${autoGradFmt(autogradState.gradX)}, ∂f/∂c = ${autoGradFmt(autogradState.gradC)}.</p>
+    `;
+    safeRenderMath(el);
+}
+
+function autoGradRenderInfo() {
+    const reverse = autogradState.mode === 'reverse';
+    const h = 1e-5;
+    const nx = (autoGradValueAt(autogradState.x + h, autogradState.c) - autoGradValueAt(autogradState.x - h, autogradState.c)) / (2 * h);
+    const nc = (autoGradValueAt(autogradState.x, autogradState.c + h) - autoGradValueAt(autogradState.x, autogradState.c - h)) / (2 * h);
+    const errX = Math.abs(nx - autogradState.gradX);
+    const errC = Math.abs(nc - autogradState.gradC);
+    m6SetInfo('autograd-info', `
+        <div class="callout-title">${reverse ? 'Обратный режим: один проход на все входы' : 'Прямой режим: по проходу на каждый вход'}</div>
+        <p style="margin:0.3rem 0;">$\\partial f/\\partial x = ${autoGradFmt(autogradState.gradX)}$, $\\partial f/\\partial c = ${autoGradFmt(autogradState.gradC)}$.</p>
+        <p style="margin:0.3rem 0;">${reverse
+            ? 'Обратный проход стартует с $\\bar f = 1$ и, двигаясь от выхода ко входам, накапливает вклады по всем путям. Один проход даёт градиенты сразу по $x$ и $c$.'
+            : 'Прямой режим распространяет производную по одному входу за проход. Чтобы получить обе компоненты, нужно $2$ прохода: по $x$ и по $c$.'}</p>
+        <p style="margin:0.3rem 0;">Численная проверка: $(f(x+h)-f(x-h))/2h = ${autoGradFmt(nx)}$,
+        абсолютная разница с автодифференцированием — $${errX.toExponential(1)}$; для $c$ — $${errC.toExponential(1)}$.</p>
+        <p style="margin:0.3rem 0 0;">Прямой и обратный режимы дают <b>одинаковые</b> производные; различается только стоимость: $2$ прохода против $1$.</p>
+    `);
+}
+
+function autoGradRender() {
+    autoGradBuild();
+    autoGradRenderExpression();
+    autoGradRenderSVG();
+    autoGradRenderLog();
+    autoGradRenderInfo();
+    const passes = document.getElementById('autograd-passes');
+    if (passes) passes.textContent = autogradState.mode === 'reverse' ? '1' : '2';
+}
+
+function autoGradStop() {
+    if (autogradState.timerId) clearInterval(autogradState.timerId);
+    autogradState.timerId = null;
+    autogradState.running = false;
+    const btn = document.getElementById('btn-autograd-play');
+    if (btn) btn.textContent = 'Запустить';
+}
+
+function autoGradPlay() {
+    if (autogradState.running) { autoGradStop(); return; }
+    autoGradBuild();
+    const total = autogradState.totalStages;
+    if (total <= 0) return;
+    autogradState.reveal = 0;
+    autogradState.running = true;
+    const btn = document.getElementById('btn-autograd-play');
+    if (btn) btn.textContent = 'Пауза';
+    autoGradRender();
+    autogradState.timerId = setInterval(() => {
+        autogradState.reveal += 1;
+        if (autogradState.reveal >= total) {
+            autogradState.reveal = total;
+            autoGradStop();
+        }
+        autoGradRender();
+    }, 700);
+}
+
+function autoGradStep() {
+    autoGradStop();
+    autoGradBuild();
+    const total = autogradState.totalStages;
+    if (total <= 0) return;
+    autogradState.reveal = autogradState.reveal >= total ? 1 : autogradState.reveal + 1;
+    autoGradRender();
+}
+
+function autoGradAdd() {
+    if (autogradState.steps.length >= 6) return;
+    const op = document.getElementById('select-autograd-op')?.value || 'sin';
+    autogradState.steps.push({ op });
+    autogradState.reveal = autogradState.steps.length;
+    autoGradRender();
+}
+
+function autoGradUndo() {
+    if (!autogradState.steps.length) return;
+    autogradState.steps.pop();
+    autogradState.reveal = autogradState.steps.length;
+    autoGradRender();
+}
+
+function autoGradClear() {
+    autoGradStop();
+    autogradState.steps = [];
+    autogradState.reveal = 0;
+    autoGradRender();
+}
+
+function autoGradPreset(which) {
+    autoGradStop();
+    if (which === 1) {
+        autogradState.steps = [{ op: 'sin' }, { op: 'mulx' }];
+    } else {
+        autogradState.steps = [{ op: 'exp' }, { op: 'mulsq' }];
+    }
+    autogradState.reveal = autogradState.steps.length;
+    autoGradRender();
+}
+
+function autoGradSetMode(mode) {
+    autoGradStop();
+    autogradState.mode = mode;
+    autoGradBuild();
+    autogradState.reveal = autogradState.totalStages;
+    autoGradRender();
+}
+
+function autoGradInputs() {
+    const x = parseFloat(document.getElementById('slider-autograd-x')?.value || 0.7);
+    const c = parseFloat(document.getElementById('slider-autograd-c')?.value || 1);
+    const lx = document.getElementById('val-autograd-x'); if (lx) lx.textContent = x.toFixed(2);
+    const lc = document.getElementById('val-autograd-c'); if (lc) lc.textContent = c.toFixed(2);
+    autogradState.x = x;
+    autogradState.c = c;
+    autoGradRender();
+}
+
+function autoGradActivate() {
+    autoGradRender();
+    requestAnimationFrame(() => autoGradRenderSVG());
+}
+
+// --- 6.8 Нейро-песочница на canvas ---
+const NN_COLORS = ['#b8863b', '#5f7a4e', '#b34a3b'];
+const NN_RGB = [[184, 134, 59], [95, 122, 78], [179, 74, 59]];
+
+const nnState = {
+    points: [],
+    classes: 2,
+    brush: 0,
+    layers: 2,
+    act: 'tanh',
+    lr: 0.3,
+    W: [],
+    b: [],
+    step: 0,
+    tick: 0,
+    lossHistory: [],
+    lastLoss: 0,
+    lastAcc: 0,
+    running: false,
+    timerId: null,
+    showGrads: false,
+    gridCanvas: null
+};
+
+function nnActFn(kind, v) {
+    if (kind === 'relu') return v > 0 ? v : 0;
+    if (kind === 'sigmoid') return 1 / (1 + Math.exp(-v));
+    return Math.tanh(v);
+}
+
+function nnActDeriv(kind, v) {
+    if (kind === 'relu') return v > 0 ? 1 : 0;
+    if (kind === 'sigmoid') {
+        const s = 1 / (1 + Math.exp(-v));
+        return s * (1 - s);
+    }
+    const t = Math.tanh(v);
+    return 1 - t * t;
+}
+
+function nnRandn() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+function nnFormatLr(v) {
+    if (v < 0.1) return v.toFixed(3);
+    return v.toFixed(2);
+}
+
+function nnArch() {
+    return [2, ...(nnState.layers === 2 ? [10, 10] : [10]), nnState.classes];
+}
+
+function nnParamCount() {
+    const sizes = nnArch();
+    let n = 0;
+    for (let l = 1; l < sizes.length; l++) n += sizes[l - 1] * sizes[l] + sizes[l];
+    return n;
+}
+
+function nnInitNet() {
+    const sizes = nnArch();
+    nnState.W = [];
+    nnState.b = [];
+    for (let l = 1; l < sizes.length; l++) {
+        const fanIn = sizes[l - 1], fanOut = sizes[l];
+        const scale = Math.sqrt(2 / (fanIn + fanOut));
+        const W = [];
+        for (let i = 0; i < fanOut; i++) {
+            const row = [];
+            for (let j = 0; j < fanIn; j++) row.push((Math.random() * 2 - 1) * scale);
+            W.push(row);
+        }
+        nnState.W.push(W);
+        nnState.b.push(new Array(fanOut).fill(0));
+    }
+    nnState.step = 0;
+    nnState.tick = 0;
+    nnState.lossHistory = [];
+    nnState.lastLoss = 0;
+    nnState.lastAcc = 0;
+}
+
+function nnForward(input) {
+    const L = nnState.W.length;
+    const acts = [input];
+    const zs = [];
+    for (let l = 0; l < L; l++) {
+        const W = nnState.W[l], b = nnState.b[l];
+        const prev = acts[l];
+        const z = new Array(W.length);
+        const a = new Array(W.length);
+        for (let i = 0; i < W.length; i++) {
+            let s = b[i];
+            const row = W[i];
+            for (let j = 0; j < row.length; j++) s += row[j] * prev[j];
+            z[i] = s;
+            a[i] = (l === L - 1) ? s : nnActFn(nnState.act, s);
+        }
+        zs.push(z);
+        acts.push(a);
+    }
+    const logits = acts[acts.length - 1];
+    let mx = -Infinity;
+    for (const v of logits) if (v > mx) mx = v;
+    let sum = 0;
+    const ex = logits.map(v => {
+        const e = Math.exp(v - mx);
+        sum += e;
+        return e;
+    });
+    const probs = ex.map(v => v / sum);
+    return { acts, zs, probs };
+}
+
+function nnLossGrad(x, y, cls) {
+    const { acts, zs, probs } = nnForward([x, y]);
+    const L = nnState.W.length;
+    const loss = -Math.log(Math.max(probs[cls] || 0, 1e-9));
+    let pred = 0;
+    for (let i = 1; i < probs.length; i++) if (probs[i] > probs[pred]) pred = i;
+    const dW = nnState.W.map(m => m.map(row => row.map(() => 0)));
+    const db = nnState.b.map(v => v.map(() => 0));
+    let delta = probs.map((p, i) => p - (i === cls ? 1 : 0));
+    for (let l = L - 1; l >= 0; l--) {
+        const prev = acts[l];
+        for (let i = 0; i < nnState.W[l].length; i++) {
+            db[l][i] += delta[i];
+            for (let j = 0; j < prev.length; j++) dW[l][i][j] += delta[i] * prev[j];
+        }
+        if (l > 0) {
+            const back = new Array(prev.length).fill(0);
+            for (let i = 0; i < nnState.W[l].length; i++) {
+                const row = nnState.W[l][i];
+                for (let j = 0; j < row.length; j++) back[j] += row[j] * delta[i];
+            }
+            const zPrev = zs[l - 1];
+            for (let j = 0; j < back.length; j++) back[j] *= nnActDeriv(nnState.act, zPrev[j]);
+            delta = back;
+        }
+    }
+    return { loss, dW, db, probs, pred };
+}
+
+function nnComputeBatch() {
+    const L = nnState.W.length;
+    const dW = nnState.W.map(m => m.map(row => row.map(() => 0)));
+    const db = nnState.b.map(v => v.map(() => 0));
+    let loss = 0, correct = 0;
+    const pts = nnState.points;
+    for (const p of pts) {
+        const g = nnLossGrad(p.x, p.y, p.cls);
+        loss += g.loss;
+        if (g.pred === p.cls) correct++;
+        for (let l = 0; l < L; l++) {
+            const dl = g.dW[l], dbl = g.db[l];
+            for (let i = 0; i < dl.length; i++) {
+                db[l][i] += dbl[i];
+                const row = dl[i], accRow = dW[l][i];
+                for (let j = 0; j < row.length; j++) accRow[j] += row[j];
+            }
+        }
+    }
+    const n = pts.length || 1;
+    return { lossSum: loss, loss: loss / n, acc: correct / n, dW, db, n };
+}
+
+function nnTrainTick() {
+    if (!nnState.points.length || !nnState.W.length) return;
+    let batch = null;
+    for (let s = 0; s < 3; s++) {
+        batch = nnComputeBatch();
+        const n = batch.n || 1;
+        const lr = nnState.lr;
+        for (let l = 0; l < nnState.W.length; l++) {
+            for (let i = 0; i < nnState.W[l].length; i++) {
+                nnState.b[l][i] -= lr * batch.db[l][i] / n;
+                for (let j = 0; j < nnState.W[l][i].length; j++) {
+                    nnState.W[l][i][j] -= lr * batch.dW[l][i][j] / n;
+                }
+            }
+        }
+        nnState.step++;
+    }
+    nnState.tick++;
+    nnState.lastLoss = batch.loss;
+    nnState.lastAcc = batch.acc;
+    nnState.lossHistory.push({ step: nnState.step, loss: batch.loss });
+    if (nnState.lossHistory.length > 800) nnState.lossHistory.shift();
+    nnDrawLoss();
+    if (nnState.tick % 3 === 0) nnDrawBoundary();
+    if (nnState.tick % 3 === 0) nnUpdateStats();
+    if (nnState.showGrads && nnState.tick % 6 === 0) nnRenderGrads();
+    if (nnState.step >= 6000) nnStopTraining();
+}
+
+function nnStartTraining() {
+    if (nnState.running) { nnStopTraining(); return; }
+    if (!nnState.points.length) nnPreset('moons');
+    if (!nnState.W.length) nnInitNet();
+    nnState.running = true;
+    const btn = document.getElementById('btn-nn-train');
+    if (btn) btn.textContent = 'Стоп';
+    nnState.timerId = setInterval(nnTrainTick, 45);
+}
+
+function nnStopTraining() {
+    if (nnState.timerId) clearInterval(nnState.timerId);
+    nnState.timerId = null;
+    nnState.running = false;
+    const btn = document.getElementById('btn-nn-train');
+    if (btn) btn.textContent = 'Обучить';
+    if (nnState.points.length && nnState.step > 0) nnUpdateStats();
+}
+
+function nnSetupCanvas(cv, ratio) {
+    if (!cv) return null;
+    const rect = cv.getBoundingClientRect();
+    let W = Math.round(rect.width);
+    if (!W || W < 60) W = Math.round(cv.parentElement?.getBoundingClientRect().width || 300);
+    if (!W || W < 60) W = 300;
+    const H = Math.round(W * (ratio || 1));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+    if (cv.width !== pw) cv.width = pw;
+    if (cv.height !== ph) cv.height = ph;
+    cv.style.height = H + 'px';
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, W, H };
+}
+
+function nnDrawBoundary() {
+    const cv = document.getElementById('canvas-nn-boundary');
+    const sized = nnSetupCanvas(cv, 1);
+    if (!sized) return;
+    const { ctx, W, H } = sized;
+    ctx.save();
+    ctx.fillStyle = '#fffdfb';
+    ctx.fillRect(0, 0, W, H);
+
+    if (nnState.W.length && nnState.step > 0) {
+        const G = W < 380 ? 48 : 64;
+        let gc = nnState.gridCanvas;
+        if (!gc) { gc = document.createElement('canvas'); nnState.gridCanvas = gc; }
+        if (gc.width !== G || gc.height !== G) { gc.width = G; gc.height = G; }
+        const gctx = gc.getContext('2d');
+        const img = gctx.createImageData(G, G);
+        for (let iy = 0; iy < G; iy++) {
+            const y = 1 - (iy + 0.5) / G;
+            for (let ix = 0; ix < G; ix++) {
+                const x = (ix + 0.5) / G;
+                const probs = nnForward([x, y]).probs;
+                let best = 0;
+                for (let c = 1; c < probs.length; c++) if (probs[c] > probs[best]) best = c;
+                const rgb = NN_RGB[best] || NN_RGB[0];
+                const k = (iy * G + ix) * 4;
+                img.data[k] = rgb[0];
+                img.data[k + 1] = rgb[1];
+                img.data[k + 2] = rgb[2];
+                img.data[k + 3] = 120;
+            }
+        }
+        gctx.putImageData(img, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(gc, 0, 0, W, H);
+    }
+
+    nnState.points.forEach(p => {
+        const px = p.x * W, py = (1 - p.y) * H;
+        ctx.beginPath();
+        ctx.arc(px, py, 4.6, 0, Math.PI * 2);
+        ctx.fillStyle = NN_COLORS[p.cls] || NN_COLORS[0];
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(42,29,23,0.55)';
+        ctx.stroke();
+    });
+
+    ctx.strokeStyle = 'rgba(215,201,184,0.9)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+
+    ctx.fillStyle = 'rgba(42,29,23,0.55)';
+    ctx.font = '11px Inter, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('x₁ →', W - 38, H - 8);
+    ctx.save();
+    ctx.translate(11, 36);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('x₂ →', 0, 0);
+    ctx.restore();
+    ctx.restore();
+}
+
+function nnDrawLoss() {
+    const cv = document.getElementById('canvas-nn-loss');
+    const sized = nnSetupCanvas(cv, 1);
+    if (!sized) return;
+    const { ctx, W, H } = sized;
+    ctx.save();
+    ctx.fillStyle = '#fffdfb';
+    ctx.fillRect(0, 0, W, H);
+    const padL = 46, padR = 14, padT = 24, padB = 34;
+    const pw = Math.max(20, W - padL - padR);
+    const ph = Math.max(20, H - padT - padB);
+    const yMin = 0.002, yMax = 3;
+    const logMin = Math.log10(yMin), logMax = Math.log10(yMax);
+    const toY = v => padT + ph * (1 - (Math.log10(Math.max(v, yMin)) - logMin) / (logMax - logMin));
+
+    ctx.strokeStyle = '#efe7dd';
+    ctx.fillStyle = '#8a817a';
+    ctx.font = '10px JetBrains Mono, monospace';
+    ctx.textAlign = 'right';
+    [1, 0.3, 0.1, 0.03, 0.01, 0.003].forEach(t => {
+        const y = toY(t);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + pw, y);
+        ctx.stroke();
+        ctx.fillText(t >= 0.1 ? t.toFixed(2) : t.toFixed(3), padL - 6, y + 3);
+    });
+
+    ctx.strokeStyle = '#cdbfae';
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + ph);
+    ctx.lineTo(padL + pw, padT + ph);
+    ctx.stroke();
+
+    const hist = nnState.lossHistory;
+    if (hist.length) {
+        ctx.beginPath();
+        hist.forEach((h, i) => {
+            const x = padL + pw * (hist.length <= 1 ? 0 : i / (hist.length - 1));
+            const y = toY(h.loss);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.lineTo(padL + pw, padT + ph);
+        ctx.lineTo(padL, padT + ph);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(117,82,60,0.10)';
+        ctx.fill();
+        ctx.beginPath();
+        hist.forEach((h, i) => {
+            const x = padL + pw * (hist.length <= 1 ? 0 : i / (hist.length - 1));
+            const y = toY(h.loss);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = '#75523c';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+    } else {
+        ctx.fillStyle = '#8a817a';
+        ctx.font = '12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Нажмите «Обучить»', padL + pw / 2, padT + ph / 2);
+    }
+
+    ctx.fillStyle = '#2a1d17';
+    ctx.font = '600 11px Inter, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('потери (лог. шкала)', padL, 15);
+    ctx.fillStyle = '#8a817a';
+    ctx.font = '10px Inter, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('шаг ' + nnState.step, padL + pw, padT + ph + 20);
+    ctx.restore();
+}
+
+function nnDrawAll() {
+    nnDrawBoundary();
+    nnDrawLoss();
+    nnUpdateStats();
+    nnRenderGrads();
+}
+
+function nnUpdateStats() {
+    const el = document.getElementById('nn-stats');
+    if (!el) return;
+    const counts = [0, 0, 0];
+    nnState.points.forEach(p => { counts[p.cls] = (counts[p.cls] || 0) + 1; });
+    const sizes = nnArch();
+    const acc = nnState.points.length ? (nnState.lastAcc * 100).toFixed(1) + '%' : '—';
+    const loss = (nnState.points.length && nnState.step) ? nnState.lastLoss.toFixed(4) : '—';
+    el.innerHTML = `
+        <div class="callout-title">Состояние сети</div>
+        <p style="margin:0.35rem 0;">Архитектура: <b>${sizes.join(' → ')}</b> · параметров: <b>${nnParamCount()}</b> · скрытая активация: <b>${nnState.act}</b> · $\\eta = ${nnFormatLr(nnState.lr)}$</p>
+        <p style="margin:0.35rem 0;">Точки: <b>${nnState.points.length}</b> (${counts.slice(0, nnState.classes).map((c, i) => `класс ${i}: ${c}`).join(' · ')})</p>
+        <p style="margin:0.35rem 0;">Шаг: <b>${nnState.step}</b> · потеря: <b>${loss}</b> · точность: <b>${acc}</b> · точек на кривой: <b>${nnState.lossHistory.length}</b></p>
+        <p style="margin:0.35rem 0 0; color:var(--text-muted); font-size:0.88rem;">Клик по левому холсту добавляет точку выбранного класса, правый клик удаляет ближайшую. Область закрашена цветом класса с максимальной вероятностью.</p>
+    `;
+    safeRenderMath(el);
+}
+
+function nnAverageLoss() {
+    const pts = nnState.points;
+    if (!pts.length) return 0;
+    let s = 0;
+    for (const p of pts) s += nnLossGrad(p.x, p.y, p.cls).loss;
+    return s / pts.length;
+}
+
+function nnRenderGrads() {
+    const el = document.getElementById('nn-grads');
+    if (!el || el.style.display === 'none') return;
+    if (!nnState.W.length || !nnState.points.length) {
+        el.innerHTML = '<div class="callout-title">Проверка градиентов</div><p style="margin:0.3rem 0;">Добавьте точки и нажмите «Обучить».</p>';
+        return;
+    }
+    const batch = nnComputeBatch();
+    const L = nnState.W.length;
+    const picks = [
+        { l: 0, i: 0, j: 0 },
+        { l: L - 1, i: 0, j: 0 }
+    ];
+    if (L >= 3) picks.push({ l: 1, i: 1, j: 0 });
+    const n = nnState.points.length;
+    const h = 1e-3;
+    const rows = picks.map(pk => {
+        const an = batch.dW[pk.l][pk.i][pk.j] / n;
+        const old = nnState.W[pk.l][pk.i][pk.j];
+        nnState.W[pk.l][pk.i][pk.j] = old + h;
+        const lp = nnAverageLoss();
+        nnState.W[pk.l][pk.i][pk.j] = old - h;
+        const lm = nnAverageLoss();
+        nnState.W[pk.l][pk.i][pk.j] = old;
+        const num = (lp - lm) / (2 * h);
+        const rel = Math.abs(num) > 1e-9 ? Math.abs(an - num) / Math.abs(num) : 0;
+        const name = pk.l === 0
+            ? `W⁰[${pk.i},${pk.j}]`
+            : (pk.l === L - 1 ? `Wᵒ[${pk.i},${pk.j}]` : `W¹[${pk.i},${pk.j}]`);
+        return `<li style="margin-bottom:0.35rem;"><b>${name}</b>: аналитический ${an.toExponential(2)}, численный ${num.toExponential(2)}, относительная разница ${(rel * 100).toFixed(2)}%</li>`;
+    });
+    el.innerHTML = `
+        <div class="callout-title">Проверка градиентов</div>
+        <p style="margin:0.3rem 0;">Средняя потеря по ${n} точкам, шаг конечных разностей $h = 0.001$:</p>
+        <ul style="margin:0.3rem 0 0 1.1rem;">${rows.join('')}</ul>
+    `;
+    safeRenderMath(el);
+}
+
+function nnSyncClassButtons() {
+    document.querySelectorAll('.nn-class-btn').forEach(btn => {
+        const cls = parseInt(btn.dataset.class || 0);
+        const on = cls === nnState.brush;
+        btn.classList.toggle('active', on);
+        btn.classList.toggle('btn-primary', on);
+        btn.classList.toggle('btn-secondary', !on);
+        btn.style.display = cls < nnState.classes ? '' : 'none';
+    });
+}
+
+function nnSetClasses(k) {
+    nnState.classes = k;
+    nnState.brush = Math.min(nnState.brush, k - 1);
+    nnState.points.forEach(p => { if (p.cls >= k) p.cls = k - 1; });
+    const sel = document.getElementById('select-nn-classes');
+    if (sel && parseInt(sel.value) !== k) sel.value = String(k);
+    nnSyncClassButtons();
+    nnInitNet();
+    nnDrawAll();
+}
+
+function nnPreset(name) {
+    nnStopTraining();
+    const pts = [];
+    const push = (x, y, cls) => {
+        pts.push({
+            x: Math.min(0.97, Math.max(0.03, x)),
+            y: Math.min(0.97, Math.max(0.03, y)),
+            cls
+        });
+    };
+    if (name === 'three') {
+        [[0.28, 0.30], [0.72, 0.32], [0.50, 0.74]].forEach(([cx, cy], cls) => {
+            for (let i = 0; i < 45; i++) push(cx + nnRandn() * 0.07, cy + nnRandn() * 0.07, cls);
+        });
+    } else if (name === 'ring') {
+        for (let i = 0; i < 90; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const r0 = Math.abs(nnRandn()) * 0.045;
+            push(0.5 + r0 * Math.cos(a), 0.5 + r0 * Math.sin(a), 0);
+            const r1 = 0.31 + nnRandn() * 0.035;
+            push(0.5 + r1 * Math.cos(a), 0.5 + r1 * Math.sin(a), 1);
+        }
+    } else if (name === 'xor') {
+        [[0.28, 0.28, 0], [0.72, 0.72, 0], [0.28, 0.72, 1], [0.72, 0.28, 1]].forEach(([cx, cy, cls]) => {
+            for (let i = 0; i < 35; i++) push(cx + nnRandn() * 0.06, cy + nnRandn() * 0.06, cls);
+        });
+    } else {
+        for (let i = 0; i < 60; i++) {
+            const t = Math.random() * Math.PI;
+            push(0.27 + 0.26 * Math.cos(t) + nnRandn() * 0.025, 0.28 + 0.22 * Math.sin(t) + nnRandn() * 0.025, 0);
+            push(0.73 - 0.26 * Math.cos(t) + nnRandn() * 0.025, 0.62 - 0.22 * Math.sin(t) + nnRandn() * 0.025, 1);
+        }
+    }
+    nnState.points = pts;
+    nnState.classes = name === 'three' ? 3 : 2;
+    nnState.brush = Math.min(nnState.brush, nnState.classes - 1);
+    const sel = document.getElementById('select-nn-classes');
+    if (sel) sel.value = String(nnState.classes);
+    nnSyncClassButtons();
+    nnInitNet();
+    nnDrawAll();
+}
+
+function nnClearPoints() {
+    nnStopTraining();
+    nnState.points = [];
+    nnInitNet();
+    nnDrawAll();
+}
+
+function nnToggleGrads() {
+    const el = document.getElementById('nn-grads');
+    nnState.showGrads = !nnState.showGrads;
+    if (el) el.style.display = nnState.showGrads ? '' : 'none';
+    const btn = document.getElementById('btn-nn-grads');
+    if (btn) btn.textContent = nnState.showGrads ? 'Скрыть градиенты' : 'Показать градиенты';
+    if (nnState.showGrads) nnRenderGrads();
+}
+
+function nnActivate() {
+    if (!nnState.points.length && !nnState.step) {
+        nnPreset('moons');
+    } else {
+        nnDrawAll();
+    }
+}
+
+function nnCanvasPoint(cv, evt) {
+    const rect = cv.getBoundingClientRect();
+    return {
+        x: (evt.clientX - rect.left) / Math.max(1, rect.width),
+        y: 1 - (evt.clientY - rect.top) / Math.max(1, rect.height)
+    };
+}
+
+function initAutogradLab() {
+    const bind = (id, event, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(event, fn);
+    };
+    bind('btn-autograd-add', 'click', autoGradAdd);
+    bind('btn-autograd-undo', 'click', autoGradUndo);
+    bind('btn-autograd-clear', 'click', autoGradClear);
+    bind('btn-autograd-play', 'click', autoGradPlay);
+    bind('btn-autograd-step', 'click', autoGradStep);
+    bind('btn-autograd-preset1', 'click', () => autoGradPreset(1));
+    bind('btn-autograd-preset2', 'click', () => autoGradPreset(2));
+    bind('select-autograd-mode', 'change', e => autoGradSetMode(e.target.value));
+    bind('slider-autograd-x', 'input', autoGradInputs);
+    bind('slider-autograd-c', 'input', autoGradInputs);
+}
+
+function initNeuroSandbox() {
+    const bind = (id, event, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(event, fn);
+    };
+    bind('btn-nn-train', 'click', nnStartTraining);
+    bind('btn-nn-reset', 'click', () => { nnStopTraining(); nnInitNet(); nnDrawAll(); });
+    bind('btn-nn-clear', 'click', nnClearPoints);
+    bind('btn-nn-grads', 'click', nnToggleGrads);
+    bind('select-nn-layers', 'change', e => {
+        nnStopTraining();
+        nnState.layers = parseInt(e.target.value) === 1 ? 1 : 2;
+        nnInitNet();
+        nnDrawAll();
+    });
+    bind('select-nn-act', 'change', e => {
+        nnStopTraining();
+        nnState.act = e.target.value || 'tanh';
+        nnInitNet();
+        nnDrawAll();
+    });
+    bind('select-nn-classes', 'change', e => {
+        nnStopTraining();
+        nnSetClasses(parseInt(e.target.value) === 3 ? 3 : 2);
+    });
+    bind('slider-nn-lr', 'input', e => {
+        const lr = Math.pow(10, parseFloat(e.target.value));
+        nnState.lr = lr;
+        const lbl = document.getElementById('val-nn-lr');
+        if (lbl) lbl.textContent = nnFormatLr(lr);
+    });
+
+    document.querySelectorAll('.nn-class-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const cls = parseInt(btn.dataset.class || 0);
+            if (cls >= nnState.classes) return;
+            nnState.brush = cls;
+            nnSyncClassButtons();
+        });
+    });
+    document.querySelectorAll('.nn-preset').forEach(btn => {
+        btn.addEventListener('click', () => nnPreset(btn.dataset.preset || 'moons'));
+    });
+
+    const cv = document.getElementById('canvas-nn-boundary');
+    if (cv) {
+        cv.addEventListener('click', evt => {
+            const p = nnCanvasPoint(cv, evt);
+            if (p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1) return;
+            nnState.points.push({
+                x: Math.min(0.98, Math.max(0.02, p.x)),
+                y: Math.min(0.98, Math.max(0.02, p.y)),
+                cls: Math.min(nnState.brush, nnState.classes - 1)
+            });
+            nnDrawBoundary();
+            nnUpdateStats();
+        });
+        cv.addEventListener('contextmenu', evt => {
+            evt.preventDefault();
+            const p = nnCanvasPoint(cv, evt);
+            let best = -1, bestD = 0.05;
+            nnState.points.forEach((q, i) => {
+                const d = Math.hypot(q.x - p.x, q.y - p.y);
+                if (d < bestD) { bestD = d; best = i; }
+            });
+            if (best >= 0) {
+                nnState.points.splice(best, 1);
+                nnDrawBoundary();
+                nnUpdateStats();
+            }
+        });
+    }
+
+    const lrInit = Math.pow(10, parseFloat(document.getElementById('slider-nn-lr')?.value || -1.1));
+    nnState.lr = lrInit;
+    const lbl = document.getElementById('val-nn-lr');
+    if (lbl) lbl.textContent = nnFormatLr(lrInit);
+    nnSyncClassButtons();
+}
+
+// --- 6.8 Ландшафт обратного прохода ---
+function renderM6Backprop(w1, w2, x, y) {
+    const el = document.getElementById('plot-m6-backprop');
+    if (!el || !window.Plotly) return;
+    const tanh = z => Math.tanh(z);
+    const f = (u, v) => {
+        const a1 = tanh(u * x);
+        const out = v * a1;
+        return 0.5 * Math.pow(out - y, 2);
+    };
+    const a1 = tanh(w1 * x);
+    const out = w2 * a1;
+    const loss = 0.5 * Math.pow(out - y, 2);
+    const dOut = out - y;
+    const dW2 = dOut * a1;
+    const dZ = dOut * w2;
+    const dW1 = dZ * (1 - a1 * a1) * x;
+    const g = m5Grid(f, 65, -3, 3, -3, 3);
+    const gn = Math.hypot(dW1, dW2) || 1e-9;
+    const scale = 1.0 / gn;
+    const traces = [
+        {
+            type: 'surface', x: g.x, y: g.y, z: g.z, colorscale: M5_CS, showscale: false,
+            contours: { z: { show: true, usecolormap: true, project: { z: true } } },
+            lighting: { ambient: 0.7, diffuse: 0.8, specular: 0.12, roughness: 0.9 }, name: 'L(w₁,w₂)'
+        },
+        {
+            type: 'scatter3d', x: [w1, w1 - dW1 * scale], y: [w2, w2 - dW2 * scale], z: [loss + 0.02, loss + 0.02],
+            mode: 'lines', line: { color: M5_GREEN, width: 7 }, name: '−∇L'
+        },
+        {
+            type: 'scatter3d', x: [w1], y: [w2], z: [loss + 0.02], mode: 'markers',
+            marker: { size: 6, color: M5_DARK, line: { color: '#fff', width: 1 } }, name: 'текущие веса'
+        }
+    ];
+    const layout = m5Layout3D(520, 'Потеря двухслойной сети в пространстве весов');
+    layout.scene.xaxis.title = 'w₁';
+    layout.scene.yaxis.title = 'w₂';
+    layout.scene.zaxis.title = 'L';
+    layout.scene.camera = { eye: { x: 1.5, y: -1.6, z: 1.2 } };
+    Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+
+    m6SetInfo('m6-backprop-info', `
+        <div class="callout-title">Цепочка обратного прохода</div>
+        <p style="margin:0.3rem 0;">$z=w_1x=${(w1 * x).toFixed(3)}$, $a=\\tanh z=${a1.toFixed(3)}$, $\\hat y=w_2a=${out.toFixed(3)}$, $L=${loss.toFixed(4)}$.</p>
+        <p style="margin:0.3rem 0;">$\\delta_{\\text{out}}=\\hat y-y=${dOut.toFixed(3)}$;
+        $\\partial L/\\partial w_2=\\delta_{\\text{out}}a=${dW2.toFixed(3)}$;
+        $\\delta_z=\\delta_{\\text{out}}w_2=${dZ.toFixed(3)}$;
+        $\\partial L/\\partial w_1=\\delta_z(1-a^2)x=${dW1.toFixed(3)}$.</p>
+        <p style="margin:0.3rem 0 0;">Стрелка показывает направление $ -\\nabla L$; шаг против неё уменьшает потерю.
+        Здесь видно, почему для двух слоёв одного градиента недостаточно: он последовательно проходит через производную внешнего слоя и производную активации.</p>
+    `);
+}
+
+// --- 6.9 Softmax и кросс-энтропия ---
+function renderM6Softmax(z1, z2, cls) {
+    const el = document.getElementById('plot-m6-softmax');
+    if (!el || !window.Plotly) return;
+    const logits = [z1, z2, 0];
+    const lse = Math.log(logits.reduce((s, z) => s + Math.exp(z), 0));
+    const probs = logits.map(z => Math.exp(z - lse));
+    const loss = -Math.log(Math.max(probs[cls], 1e-12));
+    const grad = probs.map((p, i) => p - (i === cls ? 1 : 0));
+    const lossAt = (u, v) => {
+        const l = Math.log(Math.exp(u) + Math.exp(v) + 1);
+        return l - (cls === 0 ? u : cls === 1 ? v : 0);
+    };
+    const g = m5Grid(lossAt, 65, -3, 4, -3, 4);
+    const gn = Math.hypot(grad[0], grad[1]) || 1e-9;
+    const scale = 0.9 / gn;
+    const traces = [
+        {
+            type: 'surface', x: g.x, y: g.y, z: g.z, colorscale: M5_CS, showscale: false,
+            contours: { z: { show: true, usecolormap: true, project: { z: true } } },
+            lighting: { ambient: 0.72, diffuse: 0.78, specular: 0.12, roughness: 0.9 }, name: 'L(z₁,z₂)'
+        },
+        {
+            type: 'scatter3d', x: [z1, z1 + grad[0] * scale], y: [z2, z2 + grad[1] * scale], z: [loss + 0.03, loss + 0.03],
+            mode: 'lines', line: { color: M5_GREEN, width: 7 }, name: '∇L = p − y'
+        },
+        {
+            type: 'scatter3d', x: [z1], y: [z2], z: [loss + 0.03], mode: 'markers',
+            marker: { size: 6, color: M5_DARK, line: { color: '#fff', width: 1 } }, name: 'логиты'
+        }
+    ];
+    const layout = m5Layout3D(520, 'Кросс-энтропия над логитами z₁, z₂ (z₃=0)');
+    layout.scene.xaxis.title = 'z₁';
+    layout.scene.yaxis.title = 'z₂';
+    layout.scene.zaxis.title = 'L';
+    layout.scene.camera = { eye: { x: 1.45, y: -1.55, z: 1.2 } };
+    Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+
+    m6SetInfo('m6-softmax-info', `
+        <div class="callout-title">Вероятности и градиент</div>
+        <p style="margin:0.3rem 0;">$z=(${z1.toFixed(2)};\\,${z2.toFixed(2)};\\,0)$, истинный класс $c=${cls}$.</p>
+        <p style="margin:0.3rem 0;">$p=(${probs.map(p => p.toFixed(3)).join(';\\,')})$,
+        $L=-\\ln p_c=${loss.toFixed(4)}$.</p>
+        <p style="margin:0.3rem 0;">$\\nabla_z L=p-y=(${grad.map(v => v.toFixed(3)).join(';\\,')})$.</p>
+        <p style="margin:0.3rem 0 0;">Сумма компонент градиента равна $${grad.reduce((s, v) => s + v, 0).toFixed(3)}\\approx0$:
+        увеличение одного логита перераспределяет вероятность между классами, не меняя её сумму.</p>
+    `);
+}
+
+// --- 6.10 Выпуклость и Йенсен ---
+function m6ConvexFn(key) {
+    if (key === 'concave') {
+        return { f: x => -x * x, title: 'f(x) = −x²: вогнутая функция', expr: '$f(x)=-x^2$', kind: 'concave' };
+    }
+    if (key === 'nonconvex') {
+        return { f: x => x * x * x * x - 2 * x * x, title: 'f(x) = x⁴ − 2x²: невыпуклая функция', expr: '$f(x)=x^4-2x^2$', kind: 'nonconvex' };
+    }
+    return { f: x => x * x, title: 'f(x) = x²: выпуклая функция', expr: '$f(x)=x^2$', kind: 'convex' };
+}
+
+function renderM6Convex(key, t) {
+    const el = document.getElementById('plot-m6-convex');
+    if (!el || !window.Plotly) return;
+    const D = m6ConvexFn(key);
+    const x1 = -1.6, x2 = 1.4;
+    const y1 = D.f(x1), y2 = D.f(x2);
+    const xt = t * x1 + (1 - t) * x2;
+    const ft = D.f(xt);
+    const chord = t * y1 + (1 - t) * y2;
+    const xs = [], ys = [];
+    for (let x = -2; x <= 2.001; x += 0.02) { xs.push(x); ys.push(D.f(x)); }
+    const traces = [
+        { x: xs, y: ys, mode: 'lines', line: { color: M5_DARK, width: 2.6 }, name: D.expr },
+        { x: [x1, x2], y: [y1, y2], mode: 'lines', line: { color: M5_BROWN, width: 2, dash: 'dash' }, name: 'хорда' },
+        { x: [x1, x2], y: [y1, y2], mode: 'markers', marker: { size: 8, color: M5_BROWN, line: { color: '#fff', width: 1 } }, showlegend: false },
+        { x: [xt], y: [ft], mode: 'markers+text', text: ['f(tx+(1−t)y)'], textposition: 'bottom center', marker: { size: 9, color: M5_GREEN, line: { color: '#fff', width: 1 } }, name: 'точка на графике' },
+        { x: [xt, xt], y: [ft, chord], mode: 'lines', line: { color: M5_RED, width: 2 }, name: 'разрыв Йенсена' },
+        { x: [xt], y: [chord], mode: 'markers', text: ['хорда'], textposition: 'top center', marker: { size: 7, color: M5_RED }, showlegend: false }
+    ];
+    const layout = m5Layout2D(480, D.title + ': хорда и точка на отрезке');
+    layout.xaxis = { title: 'x', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+    layout.yaxis = { title: 'f(x)', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+    Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+
+    const lhs = ft, rhs = chord;
+    const holds = lhs <= rhs + 1e-9;
+    const verdict = D.kind === 'convex'
+        ? (holds ? 'Неравенство Йенсена выполнено: график ниже хорды.' : 'Численная погрешность.')
+        : D.kind === 'concave'
+            ? 'Для вогнутой функции неравенство имеет обратный знак: график выше хорды.'
+            : (holds ? 'В этой точке неравенство случайно выполнено, но на другой части отрезка оно может нарушаться.' : 'Неравенство Йенсена нарушено: функция невыпукла.');
+    m6SetInfo('m6-convex-info', `
+        <div class="callout-title">Проверка неравенства Йенсена</div>
+        <p style="margin:0.3rem 0;">$t=${t.toFixed(2)}$, $x=${x1}$, $y=${x2}$;
+        $tx+(1-t)y=${xt.toFixed(3)}$.</p>
+        <p style="margin:0.3rem 0;">$f(tx+(1-t)y)=${lhs.toFixed(3)}$;
+        $t f(x)+(1-t)f(y)=${rhs.toFixed(3)}$.</p>
+        <p style="margin:0.3rem 0 0;">${verdict}</p>
+    `);
+}
+
+// --- 6.11 Невыпуклый ландшафт ---
+function renderM6Nonconvex(u, v) {
+    const el3 = document.getElementById('plot-m6-nonconvex3d');
+    const el1 = document.getElementById('plot-m6-nonconvex1d');
+    if (!el3 || !window.Plotly) return;
+    const f = (a, b) => Math.pow(a * b - 1, 2);
+    const g = m5Grid(f, 65, -2.5, 2.5, -2.5, 2.5);
+    const z = f(u, v);
+    const gu = 2 * (u * v - 1) * v;
+    const gv = 2 * (u * v - 1) * u;
+    const gn = Math.hypot(gu, gv) || 1e-9;
+    const scale = 1.0 / gn;
+    const traces = [
+        {
+            type: 'surface', x: g.x, y: g.y, z: g.z, colorscale: M5_CS, showscale: false,
+            contours: { z: { show: true, usecolormap: true, project: { z: true } } },
+            lighting: { ambient: 0.72, diffuse: 0.78, specular: 0.12, roughness: 0.9 }, name: 'L(u,v)'
+        },
+        { type: 'scatter3d', x: [1, -1], y: [1, -1], z: [0, 0], mode: 'markers', marker: { size: 6, color: '#3f6fa0', line: { color: '#fff', width: 1 } }, name: 'глобальные минимумы' },
+        { type: 'scatter3d', x: [0], y: [0], z: [1], mode: 'markers', marker: { size: 6, color: M5_RED, line: { color: '#fff', width: 1 } }, name: 'седло (0,0)' },
+        { type: 'scatter3d', x: [u], y: [v], z: [z + 0.03], mode: 'markers', marker: { size: 6, color: M5_GREEN, line: { color: '#fff', width: 1 } }, name: 'текущая точка' },
+        { type: 'scatter3d', x: [u, u - gu * scale], y: [v, v - gv * scale], z: [z + 0.03, z + 0.03], mode: 'lines', line: { color: M5_GREEN, width: 7 }, name: '−∇L' }
+    ];
+    const layout = m5Layout3D(520, 'L(u,v)=(uv−1)²: два минимума и седло');
+    layout.scene.xaxis.title = 'u';
+    layout.scene.yaxis.title = 'v';
+    layout.scene.zaxis.title = 'L';
+    layout.scene.camera = { eye: { x: 1.5, y: -1.6, z: 1.2 } };
+    Plotly.react(el3, traces, layout, { responsive: true, displayModeBar: false });
+
+    if (el1) {
+        const ts = [], ls = [];
+        for (let t = -2; t <= 2.001; t += 0.02) { ts.push(t); ls.push(Math.pow(t * t - 1, 2)); }
+        const layout1 = m5Layout2D(360, 'Сечение вдоль диагонали u=v: L(t,t)=(t²−1)²');
+        layout1.xaxis = { title: 't', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+        layout1.yaxis = { title: 'L(t,t)', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+        Plotly.react(el1, [
+            { x: ts, y: ls, mode: 'lines', line: { color: M5_DARK, width: 2.6 }, name: 'L(t,t)' },
+            { x: [-1, 1], y: [0, 0], mode: 'markers', marker: { size: 8, color: '#3f6fa0', line: { color: '#fff', width: 1 } }, name: 'минимумы' },
+            { x: [0], y: [1], mode: 'markers', marker: { size: 8, color: M5_RED, line: { color: '#fff', width: 1 } }, name: 'локальный максимум' }
+        ], layout1, { responsive: true, displayModeBar: false });
+    }
+
+    const trace = (2 * u * v - 1) * (u * u + v * v);
+    m6SetInfo('m6-nonconvex-info', `
+        <div class="callout-title">Геометрия невыпуклости</div>
+        <p style="margin:0.3rem 0;">$L(u,v)=(uv-1)^2$; $\\nabla L=2(uv-1)(v,\\,u)$.
+        В текущей точке $(${u.toFixed(2)};\\,${v.toFixed(2)})$: $L=${z.toFixed(3)}$,
+        $\\nabla L=(${gu.toFixed(3)};\\,${gv.toFixed(3)})$.</p>
+        <p style="margin:0.3rem 0;">Гессиан:
+        $H=2\\begin{pmatrix}v^2&2uv-1\\\\2uv-1&u^2\\end{pmatrix}$.
+        В $(0,0)$ он равен $2\\begin{pmatrix}0&-1\\\\-1&0\\end{pmatrix}$ с собственными значениями $\\pm2$ — седло.
+        В $(\\pm1,\\pm1)$ гессиан положительно определён — минимумы.</p>
+        <p style="margin:0.3rem 0 0;">Вдоль диагонали $u=v=t$ потеря равна $(t^2-1)^2$: два симметричных глобальных минимума при $t=\\pm1$
+        и локальный максимум при $t=0$. Невыпуклость возникает уже из-за произведения двух весов.</p>
+    `);
+}
+
+// --- Семинар 6: мини-автодифференцирование ---
+class M6Dual {
+    constructor(v, g) { this.v = v; this.g = g || [0, 0, 0]; }
+    static c(v) { return new M6Dual(v, [0, 0, 0]); }
+    static var(v, i) { const g = [0, 0, 0]; g[i] = 1; return new M6Dual(v, g); }
+    add(o) { return new M6Dual(this.v + o.v, this.g.map((x, i) => x + o.g[i])); }
+    sub(o) { return new M6Dual(this.v - o.v, this.g.map((x, i) => x - o.g[i])); }
+    mul(o) { return new M6Dual(this.v * o.v, this.g.map((x, i) => x * o.v + this.v * o.g[i])); }
+    pow(p) { const vp = Math.pow(this.v, p); const d = p * Math.pow(this.v, p - 1); return new M6Dual(vp, this.g.map(x => d * x)); }
+    sin() { const c = Math.cos(this.v); return new M6Dual(Math.sin(this.v), this.g.map(x => c * x)); }
+    softplus() { const s = 1 / (1 + Math.exp(-this.v)); return new M6Dual(Math.log1p(Math.exp(this.v)), this.g.map(x => s * x)); }
+}
+
+function m6BuildGraph(key, a, b, c) {
+    if (key === 'g2') { const u1 = a.add(b), u2 = u1.mul(c); return { u1, u2, L: u2.pow(2) }; }
+    if (key === 'g3') { const u1 = a.pow(2), u2 = u1.add(b.mul(c)); return { u1, u2, L: u2.pow(2) }; }
+    if (key === 'g4') { const u1 = a.mul(b).add(c); return { u1, u2: u1, L: u1.sin() }; }
+    if (key === 'g5') { const u1 = a.mul(b), u2 = u1.sub(c); return { u1, u2, L: u2.pow(3) }; }
+    if (key === 'g6') { const u1 = a.add(b), u2 = u1.pow(2); return { u1, u2, L: u2.mul(c) }; }
+    if (key === 'g7') { const u1 = a.mul(b), u2 = u1.add(c.pow(2)); return { u1, u2, L: u2.pow(2) }; }
+    if (key === 'g8') { const u1 = a.sub(b), u2 = u1.mul(c); return { u1, u2, L: u2.softplus() }; }
+    if (key === 'g9') { const u1 = a.mul(b).mul(c), u2 = u1; return { u1, u2, L: u2.sub(M6Dual.c(1)).pow(2) }; }
+    if (key === 'g10') { const u1 = a.pow(2).add(b.pow(2)), u2 = u1.mul(c); return { u1, u2, L: u2.pow(2) }; }
+    const u1 = a.mul(b), u2 = u1.add(c);
+    return { u1, u2, L: u2.pow(2) };
+}
+
+function m6Act(name, z) {
+    const low = name.toLowerCase();
+    // ВАЖНО: 'gelu' проверяем раньше 'elu' и 'tanh', потому что в названии
+    // варианта встречаются подстроки 'elu' и 'tanh' (tanh-приближение GELU).
+    if (low.includes('gelu')) return 0.5 * z * (1 + Math.tanh(Math.sqrt(2 / Math.PI) * (z + 0.044715 * z * z * z)));
+    if (low.includes('elu')) return z > 0 ? z : Math.exp(z) - 1;
+    if (low.includes('leaky')) {
+        const a = low.includes('0.2') ? 0.2 : 0.1;
+        return z > 0 ? z : a * z;
+    }
+    if (low.includes('softplus')) return Math.log1p(Math.exp(z));
+    if (low.includes('sigmoid')) return 1 / (1 + Math.exp(-z));
+    if (low.includes('tanh')) return Math.tanh(z);
+    return Math.max(0, z);
+}
+
+function m6ActDeriv(name, z) {
+    const low = name.toLowerCase();
+    if (low.includes('gelu')) {
+        const t = Math.tanh(Math.sqrt(2 / Math.PI) * (z + 0.044715 * z * z * z));
+        return 0.5 * (1 + t) + 0.5 * z * (1 - t * t) * Math.sqrt(2 / Math.PI) * (1 + 3 * 0.044715 * z * z);
+    }
+    if (low.includes('elu')) return z > 0 ? 1 : Math.exp(z);
+    if (low.includes('leaky')) return z > 0 ? 1 : (low.includes('0.2') ? 0.2 : 0.1);
+    if (low.includes('softplus')) return 1 / (1 + Math.exp(-z));
+    if (low.includes('sigmoid')) { const s = 1 / (1 + Math.exp(-z)); return s * (1 - s); }
+    if (low.includes('tanh')) { const t = Math.tanh(z); return 1 - t * t; }
+    return z > 0 ? 1 : 0;
+}
+
+function loadSeminar6Variant(vId) {
+    const v = (typeof getSeminar6Variant === 'function') ? getSeminar6Variant(vId) : null;
+    if (!v) return;
+    const w = 0.8 + 0.1 * (v.id % 5);
+    const z = v.x * w + v.bias;
+    const a = m6Act(v.act, z);
+    const dAct = m6ActDeriv(v.act, z);
+    const delta = (a - v.target) * dAct;
+    const dW = delta * v.x;
+    const dB = delta;
+
+    const t1 = document.getElementById('sem6-t1-content');
+    if (t1) {
+        t1.innerHTML = `
+            <div class="callout-title">Пункт 1: слой $a=\\varphi(wx+b)$</div>
+            <p style="margin:0.3rem 0;">Вариант ${v.id}: ${v.act}; $w=${w.toFixed(2)}$, $x=${v.x}$, $b=${v.bias}$, цель $y=${v.target}$.</p>
+            <p style="margin:0.3rem 0;">$z=wx+b=${z.toFixed(3)}$; $a=\\varphi(z)=${a.toFixed(4)}$.</p>
+            <p style="margin:0.3rem 0;">$\\varphi'(z)=${dAct.toFixed(4)}$; $\\delta=(a-y)\\varphi'(z)=${delta.toFixed(4)}$.</p>
+            <p style="margin:0.3rem 0 0;">$\\partial L/\\partial w=\\delta x=${dW.toFixed(4)}$;
+            $\\partial L/\\partial b=\\delta=${dB.toFixed(4)}$.</p>
+        `;
+        safeRenderMath(t1);
+    }
+
+    const aD = M6Dual.var(v.ga, 0), bD = M6Dual.var(v.gb, 1), cD = M6Dual.var(v.gc, 2);
+    const G = m6BuildGraph(v.graphKey, aD, bD, cD);
+    const t2 = document.getElementById('sem6-t2-content');
+    if (t2) {
+        t2.innerHTML = `
+            <div class="callout-title">Пункт 2: обратный проход по графу</div>
+            <p style="margin:0.3rem 0;">${v.graphLabel}</p>
+            <p style="margin:0.3rem 0;">Значения: $u_1=${G.u1.v.toFixed(4)}$, $u_2=${G.u2.v.toFixed(4)}$, $L=${G.L.v.toFixed(4)}$.</p>
+            <p style="margin:0.3rem 0 0;">Градиенты: $\\partial L/\\partial a=${G.L.g[0].toFixed(4)}$,
+            $\\partial L/\\partial b=${G.L.g[1].toFixed(4)}$,
+            $\\partial L/\\partial c=${G.L.g[2].toFixed(4)}$.</p>
+        `;
+        safeRenderMath(t2);
+    }
+
+    const zs = v.logits;
+    const mx = Math.max(...zs);
+    const ex = zs.map(zz => Math.exp(zz - mx));
+    const sum = ex.reduce((s, q) => s + q, 0);
+    const p = ex.map(q => q / sum);
+    const cls = v.cls;
+    const loss = -Math.log(Math.max(p[cls], 1e-12));
+    const grad = p.map((q, i) => q - (i === cls ? 1 : 0));
+    const t3 = document.getElementById('sem6-t3-content');
+    if (t3) {
+        t3.innerHTML = `
+            <div class="callout-title">Пункт 3: softmax и кросс-энтропия</div>
+            <p style="margin:0.3rem 0;">$z=(${zs.join(';\\,')})$, истинный класс $c=${cls}$.</p>
+            <p style="margin:0.3rem 0;">$p=(${p.map(q => q.toFixed(3)).join(';\\,')})$,
+            $L=-\\ln p_c=${loss.toFixed(4)}$.</p>
+            <p style="margin:0.3rem 0 0;">$\\nabla_z L=p-y=(${grad.map(q => q.toFixed(3)).join(';\\,')})$.
+            Сумма компонент $${grad.reduce((s, q) => s + q, 0).toFixed(6)}\\approx0$.</p>
+        `;
+        safeRenderMath(t3);
+    }
+
+    const el = document.getElementById('plot-sem6-softmax');
+    if (el && window.Plotly) {
+        const layout = m5Layout2D(360, `Вариант ${v.id}: вероятности и градиент`);
+        layout.xaxis = { title: 'класс', gridcolor: '#efe7dd' };
+        layout.yaxis = { title: 'значение', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+        Plotly.react(el, [
+            { x: ['0', '1', '2'], y: p, type: 'bar', name: 'p', marker: { color: M5_GOLD }, text: p.map(q => q.toFixed(3)), textposition: 'outside' },
+            { x: ['0', '1', '2'], y: grad, type: 'bar', name: 'p − y', marker: { color: grad.map(q => q >= 0 ? M5_GREEN : M5_RED) }, text: grad.map(q => q.toFixed(3)), textposition: 'outside' }
+        ], layout, { responsive: true, displayModeBar: false });
+    }
+}
+
+// --- Лабораторная 6: симулятор обучения ---
+function m6Seed(seed) {
+    let a = seed >>> 0;
+    return function () {
+        a += 0x6D2B79F5;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+function runLab6Experiment(studentId) {
+    const p = (typeof getLab6VariantParams === 'function') ? getLab6VariantParams(studentId) : null;
+    if (!p) return;
+    const header = document.getElementById('lab6-variant-header');
+    if (header) {
+        header.innerHTML = `
+            <div class="callout-title">Вариант ${p.id}: ${p.task}</div>
+            <p style="margin:0.3rem 0;">Активация: <b>${p.act}</b>; потеря: <b>${p.loss}</b>;
+            ширина скрытого слоя: <b>${p.hidden}</b>; шаг: <b>${p.lr.toFixed(3)}</b>; эпох: 220.</p>
+            <p style="margin:0.3rem 0 0;"><b>Вопрос варианта:</b> ${p.question}</p>
+            <p style="margin:0.3rem 0 0; color:var(--text-muted); font-size:0.86rem;">
+            Симулятор демонстрирует этап 4 на синтетической регрессии; для классификационных вариантов
+            та же схема используется с softmax-узлом и кросс-энтропией.</p>
+        `;
+        safeRenderMath(header);
+    }
+
+    const rnd = m6Seed(p.seed);
+    const N = 38;
+    const xs = [], ys = [];
+    for (let i = 0; i < N; i++) {
+        const x = -2 + 4 * i / (N - 1);
+        const noise = (rnd() - 0.5) * 0.12;
+        xs.push(x);
+        ys.push(Math.sin(1.8 * x) + 0.18 * x + noise);
+    }
+    const H = Math.max(2, p.hidden);
+    const lr = p.lr;
+    const epochs = 220;
+
+    const W1 = [], b1 = [], W2 = [], b2 = [0];
+    for (let h = 0; h < H; h++) {
+        W1.push(0.6 * (rnd() - 0.5));
+        b1.push(0);
+        W2.push(0.7 * (rnd() - 0.5));
+    }
+    let wLin = 0.2, bLin = 0;
+    const linLoss = [], nnLoss = [];
+
+    const predictNN = x => {
+        let out = b2[0];
+        for (let h = 0; h < H; h++) out += W2[h] * m6Act(p.act, W1[h] * x + b1[h]);
+        return out;
+    };
+
+    for (let ep = 0; ep < epochs; ep++) {
+        let mseLin = 0;
+        let gLinW = 0, gLinB = 0;
+        let mseNN = 0;
+        const gW1 = new Array(H).fill(0), gB1 = new Array(H).fill(0), gW2 = new Array(H).fill(0);
+        let gB2 = 0;
+        for (let i = 0; i < N; i++) {
+            const x = xs[i], y = ys[i];
+            const predL = wLin * x + bLin;
+            const eL = predL - y;
+            mseLin += eL * eL;
+            gLinW += 2 * eL * x;
+            gLinB += 2 * eL;
+            let predN = b2[0];
+            const acts = [], zs = [];
+            for (let h = 0; h < H; h++) {
+                const zz = W1[h] * x + b1[h];
+                const aa = m6Act(p.act, zz);
+                zs.push(zz); acts.push(aa);
+                predN += W2[h] * aa;
+            }
+            const eN = predN - y;
+            mseNN += eN * eN;
+            gB2 += 2 * eN;
+            for (let h = 0; h < H; h++) {
+                const dA = 2 * eN * W2[h];
+                const dZ = dA * m6ActDeriv(p.act, zs[h]);
+                gW2[h] += 2 * eN * acts[h];
+                gW1[h] += dZ * x;
+                gB1[h] += dZ;
+            }
+        }
+        mseLin /= N; mseNN /= N;
+        linLoss.push(mseLin); nnLoss.push(mseNN);
+        wLin -= lr * gLinW / N;
+        bLin -= lr * gLinB / N;
+        b2[0] -= lr * gB2 / N;
+        for (let h = 0; h < H; h++) {
+            W1[h] -= lr * gW1[h] / N;
+            b1[h] -= lr * gB1[h] / N;
+            W2[h] -= lr * gW2[h] / N;
+        }
+    }
+
+    const elL = document.getElementById('plot-lab6-loss');
+    const elF = document.getElementById('plot-lab6-fit');
+    if (elL && window.Plotly) {
+        const idx = linLoss.map((_, i) => i + 1);
+        const layout = m5Layout2D(420, 'Кривые обучения: MSE от эпохи (log)');
+        layout.xaxis = { title: 'эпоха', gridcolor: '#efe7dd' };
+        layout.yaxis = { title: 'MSE (log)', type: 'log', gridcolor: '#efe7dd' };
+        Plotly.react(elL, [
+            { x: idx, y: linLoss, mode: 'lines', line: { color: M5_BROWN, width: 2 }, name: 'однослойная' },
+            { x: idx, y: nnLoss, mode: 'lines', line: { color: M5_GREEN, width: 2.4 }, name: `двухслойная (${p.act}, H=${H})` }
+        ], layout, { responsive: true, displayModeBar: false });
+    }
+    if (elF && window.Plotly) {
+        const grid = [];
+        for (let i = 0; i <= 160; i++) grid.push(-2 + 4 * i / 160);
+        const layout = m5Layout2D(420, 'Данные и предсказания обученных сетей');
+        layout.xaxis = { title: 'x', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+        layout.yaxis = { title: 'y', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
+        Plotly.react(elF, [
+            { x: xs, y: ys, mode: 'markers', marker: { size: 6, color: M5_GRAY, opacity: 0.75 }, name: 'данные' },
+            { x: grid, y: grid.map(x => wLin * x + bLin), mode: 'lines', line: { color: M5_BROWN, width: 2 }, name: 'однослойная' },
+            { x: grid, y: grid.map(predictNN), mode: 'lines', line: { color: M5_GREEN, width: 2.6 }, name: 'двухслойная' }
+        ], layout, { responsive: true, displayModeBar: false });
+    }
+
+    const concl = document.getElementById('lab6-conclusion-box');
+    if (concl) {
+        const best = Math.min(...nnLoss);
+        concl.innerHTML = `
+            <div class="callout-title">Результат симулятора</div>
+            <p style="margin:0.3rem 0;">Итоговая MSE однослойной модели: <b>${linLoss[linLoss.length - 1].toFixed(4)}</b>;
+            двухслойной: <b>${nnLoss[nnLoss.length - 1].toFixed(4)}</b> (лучшая за обучение — ${best.toFixed(4)}).</p>
+            <p style="margin:0.3rem 0 0;">${nnLoss[nnLoss.length - 1] < linLoss[linLoss.length - 1]
+                ? 'Двухслойная сеть с нелинейной активацией описывает кривую лучше линейной модели — это и есть выигрыш скрытого слоя.'
+                : 'На этом варианте двухслойная сеть не превзошла линейную: попробуйте другую активацию, ширину или шаг и объясните результат в отчёте.'}</p>
+        `;
+        safeRenderMath(concl);
+    }
+}
+
+// --- Инициализация контролов Модуля 6 ---
+function initModule6Controls() {
+    const bind = (id, event, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(event, fn);
+    };
+
+    const costRange = () => {
+        const k = parseInt(document.getElementById('slider-m6-cost-n')?.value || 3);
+        const lk = document.getElementById('val-m6-cost-n'); if (lk) lk.textContent = k;
+        renderM6Cost(k);
+    };
+    bind('slider-m6-cost-n', 'input', costRange);
+
+    const shapeRange = () => {
+        const m = parseInt(document.getElementById('slider-m6-shape-m')?.value || 3);
+        const n = parseInt(document.getElementById('slider-m6-shape-n')?.value || 4);
+        const t = document.getElementById('chk-m6-shape-transpose')?.checked || false;
+        const lm = document.getElementById('val-m6-shape-m'); if (lm) lm.textContent = m;
+        const ln = document.getElementById('val-m6-shape-n'); if (ln) ln.textContent = n;
+        renderM6Shape(m, n, t);
+    };
+    bind('slider-m6-shape-m', 'input', shapeRange);
+    bind('slider-m6-shape-n', 'input', shapeRange);
+    bind('chk-m6-shape-transpose', 'change', shapeRange);
+
+    const formsRange = () => {
+        const kind = document.getElementById('select-m6-forms')?.value || 'quadratic';
+        const x = parseFloat(document.getElementById('slider-m6-forms-x')?.value || 0.6);
+        const y = parseFloat(document.getElementById('slider-m6-forms-y')?.value || -0.5);
+        const lx = document.getElementById('val-m6-forms-x'); if (lx) lx.textContent = x.toFixed(1);
+        const ly = document.getElementById('val-m6-forms-y'); if (ly) ly.textContent = y.toFixed(1);
+        renderM6Forms(kind, x, y);
+    };
+    bind('select-m6-forms', 'change', formsRange);
+    bind('slider-m6-forms-x', 'input', formsRange);
+    bind('slider-m6-forms-y', 'input', formsRange);
+
+    const linearRange = () => {
+        const lr = parseFloat(document.getElementById('slider-m6-linear-lr')?.value || 0.08);
+        const steps = parseInt(document.getElementById('slider-m6-linear-steps')?.value || 18);
+        const ll = document.getElementById('val-m6-linear-lr'); if (ll) ll.textContent = lr.toFixed(2);
+        const ls = document.getElementById('val-m6-linear-steps'); if (ls) ls.textContent = steps;
+        renderM6LinearLayer(lr, steps);
+    };
+    bind('slider-m6-linear-lr', 'input', linearRange);
+    bind('slider-m6-linear-steps', 'input', linearRange);
+
+    bind('slider-m6-chain-theta', 'input', (e) => {
+        const th = parseFloat(e.target.value);
+        const lt = document.getElementById('val-m6-chain-theta'); if (lt) lt.textContent = th + '°';
+        renderM6Chain(th);
+    });
+
+    const graphRange = () => {
+        const w = parseFloat(document.getElementById('slider-m6-graph-w')?.value || 1.5);
+        const x = parseFloat(document.getElementById('slider-m6-graph-x')?.value || 1.0);
+        const b = parseFloat(document.getElementById('slider-m6-graph-b')?.value || -0.5);
+        const y = parseFloat(document.getElementById('slider-m6-graph-y')?.value || 0.8);
+        const lw = document.getElementById('val-m6-graph-w'); if (lw) lw.textContent = w.toFixed(1);
+        const lx = document.getElementById('val-m6-graph-x'); if (lx) lx.textContent = x.toFixed(1);
+        const lb = document.getElementById('val-m6-graph-b'); if (lb) lb.textContent = b.toFixed(1);
+        const ly = document.getElementById('val-m6-graph-y'); if (ly) ly.textContent = y.toFixed(1);
+        renderM6Graph(w, x, b, y);
+    };
+    bind('slider-m6-graph-w', 'input', graphRange);
+    bind('slider-m6-graph-x', 'input', graphRange);
+    bind('slider-m6-graph-b', 'input', graphRange);
+    bind('slider-m6-graph-y', 'input', graphRange);
+
+    const modesRange = () => {
+        const k = parseInt(document.getElementById('slider-m6-modes-n')?.value || 6);
+        const m = parseInt(document.getElementById('slider-m6-modes-m')?.value || 1);
+        const lk = document.getElementById('val-m6-modes-n'); if (lk) lk.textContent = k;
+        const lm = document.getElementById('val-m6-modes-m'); if (lm) lm.textContent = m;
+        renderM6Modes(k, m);
+    };
+    bind('slider-m6-modes-n', 'input', modesRange);
+    bind('slider-m6-modes-m', 'input', modesRange);
+
+    const bpRange = () => {
+        const w1 = parseFloat(document.getElementById('slider-m6-backprop-w1')?.value || 0.8);
+        const w2 = parseFloat(document.getElementById('slider-m6-backprop-w2')?.value || 1.2);
+        const x = parseFloat(document.getElementById('slider-m6-backprop-x')?.value || 1.0);
+        const y = parseFloat(document.getElementById('slider-m6-backprop-y')?.value || 0.7);
+        const l1 = document.getElementById('val-m6-backprop-w1'); if (l1) l1.textContent = w1.toFixed(1);
+        const l2 = document.getElementById('val-m6-backprop-w2'); if (l2) l2.textContent = w2.toFixed(1);
+        const lx = document.getElementById('val-m6-backprop-x'); if (lx) lx.textContent = x.toFixed(1);
+        const ly = document.getElementById('val-m6-backprop-y'); if (ly) ly.textContent = y.toFixed(1);
+        renderM6Backprop(w1, w2, x, y);
+    };
+    bind('slider-m6-backprop-w1', 'input', bpRange);
+    bind('slider-m6-backprop-w2', 'input', bpRange);
+    bind('slider-m6-backprop-x', 'input', bpRange);
+    bind('slider-m6-backprop-y', 'input', bpRange);
+
+    const smRange = () => {
+        const z1 = parseFloat(document.getElementById('slider-m6-softmax-z1')?.value || 1.0);
+        const z2 = parseFloat(document.getElementById('slider-m6-softmax-z2')?.value || 2.0);
+        const cls = parseInt(document.getElementById('select-m6-softmax-class')?.value || 1);
+        const l1 = document.getElementById('val-m6-softmax-z1'); if (l1) l1.textContent = z1.toFixed(1);
+        const l2 = document.getElementById('val-m6-softmax-z2'); if (l2) l2.textContent = z2.toFixed(1);
+        renderM6Softmax(z1, z2, cls);
+    };
+    bind('slider-m6-softmax-z1', 'input', smRange);
+    bind('slider-m6-softmax-z2', 'input', smRange);
+    bind('select-m6-softmax-class', 'change', smRange);
+
+    const cvRange = () => {
+        const key = document.getElementById('select-m6-convex-fn')?.value || 'convex';
+        const t = parseFloat(document.getElementById('slider-m6-convex-t')?.value || 0.5);
+        const lt = document.getElementById('val-m6-convex-t'); if (lt) lt.textContent = t.toFixed(2);
+        renderM6Convex(key, t);
+    };
+    bind('select-m6-convex-fn', 'change', cvRange);
+    bind('slider-m6-convex-t', 'input', cvRange);
+
+    const ncRange = () => {
+        const u = parseFloat(document.getElementById('slider-m6-nonconvex-u')?.value || 1.4);
+        const v = parseFloat(document.getElementById('slider-m6-nonconvex-v')?.value || 0.6);
+        const lu = document.getElementById('val-m6-nonconvex-u'); if (lu) lu.textContent = u.toFixed(2);
+        const lv = document.getElementById('val-m6-nonconvex-v'); if (lv) lv.textContent = v.toFixed(2);
+        renderM6Nonconvex(u, v);
+    };
+    bind('slider-m6-nonconvex-u', 'input', ncRange);
+    bind('slider-m6-nonconvex-v', 'input', ncRange);
+
+    // Семинар 6
+    bind('select-seminar6-variant', 'change', (e) => loadSeminar6Variant(parseInt(e.target.value, 10)));
+    // Лабораторная 6
+    bind('lab6-student-id', 'change', (e) => runLab6Experiment(parseInt(e.target.value, 10)));
+    bind('btn-run-lab6', 'click', () => {
+        const sid = parseInt(document.getElementById('lab6-student-id')?.value || 1);
+        runLab6Experiment(sid);
+    });
+
+    initAutogradLab();
+    initNeuroSandbox();
+
+    let m6ResizeTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(m6ResizeTimer);
+        m6ResizeTimer = setTimeout(() => {
+            if (document.getElementById('sec-6-7')?.classList.contains('active')) autoGradRenderSVG();
+            if (document.getElementById('sec-6-8')?.classList.contains('active')) nnDrawAll();
+        }, 180);
+    });
+}

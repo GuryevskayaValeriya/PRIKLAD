@@ -1,5 +1,2 @@
-numpy>=1.25.0
-pandas>=2.0.0
-matplotlib>=3.8.0
-plotly>=5.18.0
-streamlit>=1.30.0
+# Для запуска PRIKLAD сторонние Python-пакеты не нужны.
+# server.py использует только стандартную библиотеку Python 3.

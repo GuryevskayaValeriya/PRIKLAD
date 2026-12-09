@@ -93,16 +93,60 @@
             introCardDesc: 'Первая тема: Локальный анализ функции одной переменной и поиск минимума',
             introBtnText: 'Начать тему 4.1: Задача локального анализа →',
             getQuizzes: () => (window.MODULE4_QUIZZES || {})
+        },
+        5: {
+            unlockedKey: 'priklad_mod5_unlocked',
+            completedKey: 'priklad_mod5_completed',
+            activeQKey: 'priklad_mod5_active_q',
+            defaultUnlocked: ['sec-5-intro', 'sec-5-1'],
+            allSections: [
+                'sec-5-intro', 'sec-5-1', 'sec-5-2', 'sec-5-3', 'sec-5-4',
+                'sec-5-5', 'sec-5-6', 'sec-5-7', 'sec-5-8', 'sec-5-9',
+                'sec-5-quiz', 'sec-5-seminar', 'sec-5-lab'
+            ],
+            navGroupId: 'nav-group-mod5',
+            progressContainerId: 'mod5-progress-container',
+            progressTitle: 'Прогресс Модуля 5',
+            totalSubmodules: 9,
+            introSecId: 'sec-5-intro',
+            introNextTarget: 'sec-5-1',
+            introCardTitle: 'Готовы перейти к материалу лекции?',
+            introCardDesc: 'Первая тема: обучение как минимизация функции многих параметров и ландшафт потерь',
+            introBtnText: 'Начать тему 5.1: Задача минимизации →',
+            getQuizzes: () => (window.MODULE5_QUIZZES || {})
+        },
+        6: {
+            unlockedKey: 'priklad_mod6_unlocked',
+            completedKey: 'priklad_mod6_completed',
+            activeQKey: 'priklad_mod6_active_q',
+            defaultUnlocked: ['sec-6-intro', 'sec-6-1'],
+            allSections: [
+                'sec-6-intro', 'sec-6-1', 'sec-6-2', 'sec-6-3', 'sec-6-4',
+                'sec-6-5', 'sec-6-6', 'sec-6-7', 'sec-6-8', 'sec-6-9',
+                'sec-6-10', 'sec-6-11', 'sec-6-quiz', 'sec-6-seminar', 'sec-6-lab'
+            ],
+            navGroupId: 'nav-group-mod6',
+            progressContainerId: 'mod6-progress-container',
+            progressTitle: 'Прогресс Модуля 6',
+            totalSubmodules: 11,
+            introSecId: 'sec-6-intro',
+            introNextTarget: 'sec-6-1',
+            introCardTitle: 'Готовы перейти к материалу лекции?',
+            introCardDesc: 'Первая тема: как продифференцировать функцию с миллионом параметров и зачем нужен обратный проход',
+            introBtnText: 'Начать тему 6.1: Задача с миллионом параметров →',
+            getQuizzes: () => (window.MODULE6_QUIZZES || {})
         }
     };
 
-    const MODULE_IDS = [1, 2, 3, 4];
+    const MODULE_IDS = [1, 2, 3, 4, 5, 6];
 
     function getModuleIdForSection(secId) {
         if (!secId) return 1;
         if (secId.startsWith('sec-2-') || secId === 'sec-2-intro') return 2;
         if (secId.startsWith('sec-3-') || secId === 'sec-3-intro') return 3;
         if (secId.startsWith('sec-4-') || secId === 'sec-4-intro') return 4;
+        if (secId.startsWith('sec-5-') || secId === 'sec-5-intro') return 5;
+        if (secId.startsWith('sec-6-') || secId === 'sec-6-intro') return 6;
         return 1;
     }
 
@@ -298,6 +342,14 @@
             });
         } else if (currentSecId === 'sec-4-10') {
             ['sec-4-quiz', 'sec-4-seminar', 'sec-4-lab'].forEach(id => {
+                if (!unlocked.includes(id)) unlocked.push(id);
+            });
+        } else if (currentSecId === 'sec-5-9') {
+            ['sec-5-quiz', 'sec-5-seminar', 'sec-5-lab'].forEach(id => {
+                if (!unlocked.includes(id)) unlocked.push(id);
+            });
+        } else if (currentSecId === 'sec-6-11') {
+            ['sec-6-quiz', 'sec-6-seminar', 'sec-6-lab'].forEach(id => {
                 if (!unlocked.includes(id)) unlocked.push(id);
             });
         }
