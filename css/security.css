@@ -1,0 +1,184 @@
+/* ==========================================================================
+   Security & Content Protection Styles (Levels 1, 2, 3)
+   Palette: Coffee & Porcelain
+   ========================================================================== */
+
+/* --- Level 1: Anti-Copy & Text Selection --- */
+body,
+.app-container,
+.main-content,
+.sidebar,
+.card,
+.callout,
+.content-section,
+p, span, h1, h2, h3, h4, h5, h6,
+li, td, th, label, div:not(.security-input-allowed) {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+}
+
+/* Explicit exceptions for interactive form elements, code snippets, and formulas */
+input,
+textarea,
+select,
+pre,
+code,
+.formula-box,
+.katex,
+input[type="text"],
+input[type="number"],
+.security-input-allowed,
+.quiz-option-row input,
+.quiz-options-list input {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+    pointer-events: auto !important;
+}
+
+/* --- Level 1 & 2: Anti-Print & PDF Export --- */
+@media print {
+    html, body {
+        display: none !important;
+        visibility: hidden !important;
+    }
+}
+
+/* --- Level 2: Screen Shield (Curtain on blur / mouse leave / screenshot attempts) --- */
+#screen-shield {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9999999;
+    background: rgba(247, 244, 240, 0.95);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    box-sizing: border-box;
+    transition: opacity 0.2s ease;
+}
+
+body.screen-shield-active #screen-shield {
+    display: flex;
+}
+
+body.screen-shield-active .app-container {
+    filter: blur(25px);
+    pointer-events: none;
+}
+
+.screen-shield-box {
+    background: #ffffff;
+    border: 1px solid var(--border-color, #d4c5b9);
+    border-radius: 14px;
+    padding: 2.2rem 2rem;
+    max-width: 460px;
+    box-shadow: 0 16px 40px rgba(60, 36, 21, 0.12);
+    font-family: var(--font-main, 'Inter', sans-serif);
+}
+
+.screen-shield-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #f4ece2;
+    border: 1px solid #d8c7b8;
+    color: #5c3d28;
+    margin-bottom: 1.2rem;
+}
+
+.screen-shield-icon svg {
+    width: 26px;
+    height: 26px;
+}
+
+.screen-shield-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #3c2415;
+    margin-bottom: 0.6rem;
+}
+
+.screen-shield-desc {
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: #75523c;
+    margin-bottom: 1.2rem;
+}
+
+.screen-shield-hint {
+    display: inline-block;
+    padding: 0.45rem 1rem;
+    background: #faf8f5;
+    border: 1px solid #e6ded7;
+    border-radius: 6px;
+    font-size: 0.84rem;
+    color: #8c6751;
+    font-weight: 600;
+}
+
+/* --- Level 1 & 2: Security Toast Notifications --- */
+.security-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1000000;
+    background: #ffffff;
+    border: 1px solid var(--border-color, #d4c5b9);
+    border-left: 4px solid #75523c;
+    border-radius: 8px;
+    padding: 0.85rem 1.2rem;
+    box-shadow: 0 10px 25px rgba(60, 36, 21, 0.14);
+    color: #3c2415;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+    font-family: var(--font-main, 'Inter', sans-serif);
+}
+
+.security-toast.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* --- Level 3: DevTools Detected Shield --- */
+#devtools-shield {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 99999999;
+    background: rgba(247, 244, 240, 0.97);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    box-sizing: border-box;
+}
+
+body.devtools-shield-active #devtools-shield {
+    display: flex;
+}
