@@ -17001,35 +17001,84 @@ function renderM6Forms(kind, x0, y0) {
     if (!el || !window.Plotly) return;
     const D = m6FormData(kind);
     const g = m5Grid(D.f, 65, -2.2, 2.2, -2.2, 2.2);
+    let zMin = Infinity, zMax = -Infinity;
+    g.z.forEach(row => row.forEach(v => {
+        if (v < zMin) zMin = v;
+        if (v > zMax) zMax = v;
+    }));
+    const zSpan = Math.max(1e-6, zMax - zMin);
+    const lift = Math.max(0.04, zSpan * 0.02);
     const z0 = D.f(x0, y0);
     const gr = D.grad(x0, y0);
     const gn = Math.hypot(gr[0], gr[1]) || 1e-9;
-    const scale = 0.85 / gn;
-    const traceArrow = {
-        type: 'scatter3d',
-        x: [x0, x0 + gr[0] * scale],
-        y: [y0, y0 + gr[1] * scale],
-        z: [z0 + 0.02, z0 + 0.02],
-        mode: 'lines', line: { color: M5_GREEN, width: 7 },
-        name: 'направление ∇f'
-    };
+    const ux = gr[0] / gn, uy = gr[1] / gn;
+    let arrowLen = 1.0;
+    const lim = 2.15;
+    if (ux > 0) arrowLen = Math.min(arrowLen, (lim - x0) / ux);
+    if (ux < 0) arrowLen = Math.min(arrowLen, (-lim - x0) / ux);
+    if (uy > 0) arrowLen = Math.min(arrowLen, (lim - y0) / uy);
+    if (uy < 0) arrowLen = Math.min(arrowLen, (-lim - y0) / uy);
+    arrowLen = Math.max(0.12, arrowLen);
+    const tipX = x0 + ux * arrowLen;
+    const tipY = y0 + uy * arrowLen;
+    const headLen = Math.min(0.2, arrowLen * 0.5), headW = Math.min(0.11, arrowLen * 0.3);
+
+    const shaftX = [], shaftY = [], shaftZ = [];
+    for (let i = 0; i <= 10; i++) {
+        const t = arrowLen * i / 10;
+        const px = x0 + ux * t, py = y0 + uy * t;
+        shaftX.push(px);
+        shaftY.push(py);
+        shaftZ.push(D.f(px, py) + lift);
+    }
+    const hbx = tipX - ux * headLen, hby = tipY - uy * headLen;
+    const headX = [tipX, hbx - uy * headW, tipX, hbx + uy * headW];
+    const headY = [tipY, hby + ux * headW, tipY, hby - ux * headW];
+    const headZ = headX.map((px, i) => D.f(px, headY[i]) + lift);
+    const pointZ = z0 + lift * 1.3;
+
     const traces = [
         {
             type: 'surface', x: g.x, y: g.y, z: g.z, colorscale: M5_CS, showscale: false,
-            contours: { z: { show: true, usecolormap: true, project: { z: true } } },
-            lighting: { ambient: 0.72, diffuse: 0.75, specular: 0.12, roughness: 0.9 },
+            contours: { z: { show: true, usecolormap: true, project: { z: false } } },
+            lighting: { ambient: 0.88, diffuse: 0.5, specular: 0.06, roughness: 1.0 },
             name: 'f(x,y)'
         },
-        traceArrow,
         {
-            type: 'scatter3d', x: [x0], y: [y0], z: [z0 + 0.02],
-            mode: 'markers', marker: { size: 6, color: M5_DARK, line: { color: '#fff', width: 1 } },
+            type: 'scatter3d', x: [x0, x0], y: [y0, y0], z: [z0, pointZ],
+            mode: 'lines', line: { color: 'rgba(42,29,23,0.45)', width: 2, dash: 'dot' },
+            name: 'точка на поверхности'
+        },
+        {
+            type: 'scatter3d', x: [x0], y: [y0], z: [pointZ],
+            mode: 'markers', marker: { size: 7, color: M5_RED, line: { color: '#ffffff', width: 1.5 } },
             name: 'точка'
+        },
+        {
+            type: 'scatter3d', x: shaftX, y: shaftY, z: shaftZ,
+            mode: 'lines', line: { color: M5_GREEN, width: 7 },
+            name: 'направление ∇f'
+        },
+        {
+            type: 'scatter3d', x: headX, y: headY, z: headZ,
+            mode: 'lines', line: { color: M5_GREEN, width: 7 },
+            name: 'направление ∇f'
         }
     ];
     const layout = m5Layout3D(520, D.title);
+    layout.showlegend = false;
     layout.scene.zaxis.title = 'f(x,y)';
-    layout.scene.camera = { eye: { x: 1.45, y: -1.55, z: 1.2 } };
+    layout.scene.aspectmode = 'manual';
+    layout.scene.aspectratio = { x: 1.15, y: 1.15, z: 0.65 };
+    layout.scene.camera = { eye: { x: 1.5, y: -1.5, z: 1.3 } };
+    layout.scene.annotations = [{
+        x: tipX + ux * 0.22,
+        y: tipY + uy * 0.22,
+        z: D.f(tipX, tipY) + lift,
+        text: '∇f',
+        showarrow: false,
+        font: { color: M5_GREEN, size: 12 }
+    }];
     Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
 
     m6SetInfo('m6-forms-info', `
@@ -18484,14 +18533,14 @@ function renderM6Convex(key, t) {
     const xs = [], ys = [];
     for (let x = -2; x <= 2.001; x += 0.02) { xs.push(x); ys.push(D.f(x)); }
     const traces = [
-        { x: xs, y: ys, mode: 'lines', line: { color: M5_DARK, width: 2.6 }, name: D.expr },
+        { x: xs, y: ys, mode: 'lines', line: { color: M5_DARK, width: 2.6 }, name: 'f(x)' },
         { x: [x1, x2], y: [y1, y2], mode: 'lines', line: { color: M5_BROWN, width: 2, dash: 'dash' }, name: 'хорда' },
         { x: [x1, x2], y: [y1, y2], mode: 'markers', marker: { size: 8, color: M5_BROWN, line: { color: '#fff', width: 1 } }, showlegend: false },
         { x: [xt], y: [ft], mode: 'markers+text', text: ['f(tx+(1−t)y)'], textposition: 'bottom center', marker: { size: 9, color: M5_GREEN, line: { color: '#fff', width: 1 } }, name: 'точка на графике' },
         { x: [xt, xt], y: [ft, chord], mode: 'lines', line: { color: M5_RED, width: 2 }, name: 'разрыв Йенсена' },
         { x: [xt], y: [chord], mode: 'markers', text: ['хорда'], textposition: 'top center', marker: { size: 7, color: M5_RED }, showlegend: false }
     ];
-    const layout = m5Layout2D(480, D.title + ': хорда и точка на отрезке');
+    const layout = m5Layout2D(480, D.title);
     layout.xaxis = { title: 'x', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
     layout.yaxis = { title: 'f(x)', gridcolor: '#efe7dd', zerolinecolor: '#cdbfae' };
     Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });

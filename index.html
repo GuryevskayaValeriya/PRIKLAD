@@ -3648,10 +3648,8 @@
             <div class="callout callout-algorithm">
                 <div class="callout-title">Алгоритм Грама-Шмидта (Gram-Schmidt Orthogonalization)</div>
                 По произвольной линейно независимой системе $v_1, \dots, v_k$ пошагово строится ортонормированная система $q_1, \dots, q_k$ с той же оболочкой:
-                <div class="formula-box" style="margin-top:0.4rem;">
-                    $$u_1 = v_1, \qquad q_1 = \frac{u_1}{\|u_1\|_2}$$
-                    $$u_j = v_j - \sum_{i=1}^{j-1} \langle v_j, q_i \rangle q_i, \qquad q_j = \frac{u_j}{\|u_j\|_2} \quad (j = 2, \dots, k)$$
-                </div>
+                $$u_1 = v_1, \qquad q_1 = \frac{u_1}{\|u_1\|_2}$$
+                $$u_j = v_j - \sum_{i=1}^{j-1} \langle v_j, q_i \rangle q_i, \qquad q_j = \frac{u_j}{\|u_j\|_2} \quad (j = 2, \dots, k)$$
                 <b>Идея шага:</b> из очередного вектора $v_j$ вычитается его ортогональная проекция на уже натянутое подпространство $\operatorname{Span}(q_1, \dots, q_{j-1})$. Оставшийся вектор $u_j$ гарантированно ортогонален этому подпространству.
             </div>
 
@@ -5935,12 +5933,10 @@
                 Многие операции (матричное умножение, транспонирование, след, батч-умножение) являются частными случаями одной операции: суммирования произведения элементов по повторяющимся индексам.
                 <br><br>
                 <b>Правило чтения строки индексов:</b> индекс, встречающийся в обеих входных строках, но отсутствующий в выходной, <b>суммируется (сворачивается)</b>. Индекс, присутствующий в выходной строке, сохраняется как ось результата.
-                <div class="formula-box" style="margin-top:0.8rem;">
-                    $$\text{Скалярное произведение:} \quad \text{einsum('i, i -> ', u, v)} = \sum_i u_i v_i$$
-                    $$\text{Матричное умножение:} \quad \text{einsum('ik, kj -> ij', A, B)} = \sum_k A_{ik} B_{kj}$$
-                    $$\text{След матрицы:} \quad \text{einsum('ii -> ', A)} = \sum_i A_{ii} = \operatorname{tr}(A)$$
-                    $$\text{Батч-матричное умножение:} \quad \text{einsum('nik, nkj -> nij', X, W)}$$
-                </div>
+                $$\text{Скалярное произведение:} \quad \text{einsum('i, i -> ', u, v)} = \sum_i u_i v_i$$
+                $$\text{Матричное умножение:} \quad \text{einsum('ik, kj -> ij', A, B)} = \sum_k A_{ik} B_{kj}$$
+                $$\text{След матрицы:} \quad \text{einsum('ii -> ', A)} = \sum_i A_{ii} = \operatorname{tr}(A)$$
+                $$\text{Батч-матричное умножение:} \quad \text{einsum('nik, nkj -> nij', X, W)}$$
             </div>
 
             <div class="callout callout-ml">
@@ -7688,9 +7684,12 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
                 </div>
             </div>
 
-            <p>
-                <b>Функция активации</b> — скалярное нелинейное отображение $\mathbb{R} \to \mathbb{R}$, применяемое поэлементно к выходу линейного слоя. Без нелинейности композиция линейных слоёв оставалась бы линейным оператором (Модуль 2), и глубина нейросети не добавляла бы выразительности.
-            </p>
+            <div class="callout callout-definition">
+                <div class="callout-title">Определение функции активации</div>
+                <p>
+                    <b>Функция активации</b> — скалярное нелинейное отображение $\mathbb{R} \to \mathbb{R}$, применяемое поэлементно к выходу линейного слоя. Без нелинейности композиция линейных слоёв оставалась бы линейным оператором (Модуль 2), и глубина нейросети не добавляла бы выразительности.
+                </p>
+            </div>
 
             <div class="callout callout-theory" style="margin-top:1rem;">
                 <div class="callout-title">Почему без активации глубокая сеть схлопывается в один линейный слой</div>
@@ -8784,12 +8783,12 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
                 $$\frac{\partial f}{\partial x_i}(x)
                   = \lim_{h\to 0}\frac{f(x_1,\ldots,x_i+h,\ldots,x_n)-f(x)}{h}.$$
 
-            </div>
+                <p style="margin-top:0.6rem;">
+                    Вычисляется по обычным правилам дифференцирования Модуля 4, где все переменные,
+                    кроме $x_i$, считаются константами.
+                </p>
 
-            <p>
-                Вычисляется по обычным правилам дифференцирования Модуля 4, где все переменные,
-                кроме $x_i$, считаются константами.
-            </p>
+            </div>
 
             <div class="callout callout-definition">
                 <div class="callout-title">Полный дифференциал</div>
@@ -9318,13 +9317,16 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
                 </div>
             </div>
 
-            <p>
-                Для квадратичной функции
-                $f(w)=\frac{1}{2}w^{T}Aw-b^{T}w$ с симметричной $A\succ 0$
-                градиент вычисляется явно: $\nabla f(w)=Aw-b$. Приравнивание градиента нулю
-                даёт $w^{*}=A^{-1}b$ — это в точности нормальное уравнение МНК из Модуля 2
-                при $A=X^{T}X$, $b=X^{T}y$.
-            </p>
+            <div class="callout callout-definition">
+                <div class="callout-title">Квадратичная функция и её градиент</div>
+                <p>
+                    Для квадратичной функции
+                    $f(w)=\frac{1}{2}w^{T}Aw-b^{T}w$ с симметричной $A\succ 0$
+                    градиент вычисляется явно: $\nabla f(w)=Aw-b$. Приравнивание градиента нулю
+                    даёт $w^{*}=A^{-1}b$ — это в точности нормальное уравнение МНК из Модуля 2
+                    при $A=X^{T}X$, $b=X^{T}y$.
+                </p>
+            </div>
 
             <div class="callout callout-theory">
                 <div class="callout-title">Почему возникает зигзаг</div>
@@ -9848,13 +9850,16 @@ scores = torch.einsum('bhid, bhjd -> bhij', Q, K)
                 </div>
             </div>
 
-            <p>
-                Функция потерь глубокой сети $\mathcal{L}(w)$, $w\in\mathbb{R}^d$ при больших $d$,
-                не поддаётся полному изображению или исследованию. Формула Тейлора второго порядка
-                даёт единственный практически доступный инструмент локального анализа: в окрестности
-                текущей точки обучения $w_t$ поведение $\mathcal{L}$ приближается квадратичной
-                моделью с матрицей Гессе $H(w_t)$.
-            </p>
+            <div class="callout callout-definition">
+                <div class="callout-title">Квадратичная модель ландшафта потерь</div>
+                <p>
+                    Функция потерь глубокой сети $\mathcal{L}(w)$, $w\in\mathbb{R}^d$ при больших $d$,
+                    не поддаётся полному изображению или исследованию. Формула Тейлора второго порядка
+                    даёт единственный практически доступный инструмент локального анализа: в окрестности
+                    текущей точки обучения $w_t$ поведение $\mathcal{L}$ приближается квадратичной
+                    моделью с матрицей Гессе $H(w_t)$.
+                </p>
+            </div>
 
             <div class="callout callout-theory">
                 <div class="callout-title">Два наблюдения о спектре Гессе</div>
@@ -10896,8 +10901,8 @@ def newton_method(A, b, w0, n_iters):
 
                 </div>
                 <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:1rem;">
-                    Выберите выражение и точку. Поверхность показывает функцию, тёмная точка —
-                    выбранную точку, стрелка — направление градиента в плоскости $xy$.
+                    Выберите выражение и точку. Поверхность показывает функцию, красная точка —
+                    выбранную точку, зелёная стрелка — направление градиента $\nabla f$ в плоскости $xy$.
                     Для линейной формы поверхность плоская, для квадратичной — чаша,
                     для нормы невязки — вытянутая чаша с минимумом в решении МНК.
                 </p>
@@ -10905,9 +10910,9 @@ def newton_method(A, b, w0, n_iters):
                     <div class="control-group">
                         <label>Выражение:</label>
                         <select id="select-m6-forms">
-                            <option value="linear">$a^{T}x$ — линейная форма</option>
-                            <option value="quadratic" selected>$x^{T}Ax$ — квадратичная форма</option>
-                            <option value="norm">$\|Ax-b\|_2^2$ — норма невязки</option>
+                            <option value="linear">aᵀx — линейная форма</option>
+                            <option value="quadratic" selected>xᵀAx — квадратичная форма</option>
+                            <option value="norm">‖Ax − b‖₂² — норма невязки</option>
                         </select>
                     </div>
                     <div class="control-group">
@@ -11913,9 +11918,9 @@ def newton_method(A, b, w0, n_iters):
                     <div class="control-group">
                         <label>Функция:</label>
                         <select id="select-m6-convex-fn">
-                            <option value="convex" selected>$f(x)=x^2$ — выпуклая</option>
-                            <option value="concave">$f(x)=-x^2$ — вогнутая</option>
-                            <option value="nonconvex">$f(x)=x^4-2x^2$ — невыпуклая</option>
+                            <option value="convex" selected>f(x) = x² — выпуклая</option>
+                            <option value="concave">f(x) = −x² — вогнутая</option>
+                            <option value="nonconvex">f(x) = x⁴ − 2x² — невыпуклая</option>
                         </select>
                     </div>
                     <div class="control-group">
@@ -11973,13 +11978,16 @@ def newton_method(A, b, w0, n_iters):
                 </div>
             </div>
 
-            <p>
-                Функция потерь многослойной сети, в отличие от логистической регрессии,
-                как правило невыпукла по совокупности параметров всех слоёв: композиция
-                линейного слоя с нелинейной активацией и ещё одним линейным слоем в общем
-                случае разрушает выпуклость по параметрам обоих слоёв одновременно.
-                Простейший наглядный пример возникает даже без нелинейности.
-            </p>
+            <div class="callout callout-definition">
+                <div class="callout-title">Невыпуклость функции потерь многослойной сети</div>
+                <p>
+                    Функция потерь многослойной сети, в отличие от логистической регрессии,
+                    как правило невыпукла по совокупности параметров всех слоёв: композиция
+                    линейного слоя с нелинейной активацией и ещё одним линейным слоем в общем
+                    случае разрушает выпуклость по параметрам обоих слоёв одновременно.
+                    Простейший наглядный пример возникает даже без нелинейности.
+                </p>
+            </div>
 
             <div class="callout callout-example">
                 <div class="callout-title">Два слоя без активации: $L(u,v)=(uv-1)^2$</div>
@@ -12739,7 +12747,7 @@ class Tensor:
 
     <script src="js/variants.js"></script>
 
-    <script src="js/app.js?v=4.4"></script>
+    <script src="js/app.js?v=4.6"></script>
 
     <!-- Модуль пошагового обучения и проверочных вопросов -->
     <script src="js/quiz-data.js?v=2.7"></script>
